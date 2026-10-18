@@ -8,6 +8,7 @@ import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 import Breadcrumbs from "@/components/common/Breadcrumbs";
 import BlogCard from "@/components/blog/BlogCard";
+import { LinkedInIcon } from "@/components/common/SocialIcons";
 import {
   getAuthorBySlug,
   getAllAuthors,
@@ -25,13 +26,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-function LinkedInIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} fill="currentColor" viewBox="0 0 24 24">
-      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-    </svg>
-  );
-}
+
 
 export async function generateStaticParams() {
   return getAllAuthors().map((author) => ({ slug: author.slug }));
@@ -134,7 +129,8 @@ export default async function AuthorProfilePage(props: PageProps) {
                     href={author.socialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 px-4 py-2 rounded-xl hover:text-primary hover:border-secondary/40 shadow-xs transition-all"
+                    aria-label={`Connect with ${author.name} on LinkedIn`}
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 px-4 py-2 rounded-xl hover:text-primary hover:border-secondary/40 shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <LinkedInIcon className="w-4 h-4 text-[#0077b5]" />
                     <span>Connect on LinkedIn</span>

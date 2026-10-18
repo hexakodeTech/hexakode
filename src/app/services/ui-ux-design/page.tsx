@@ -286,8 +286,9 @@ export default async function UiUxDesignPage() {
   try {
     const dbProjects = await getPublishedProjects();
     const uiuxProjects = dbProjects.filter((p) => mapDbCategoryToPublic(p.category) === "UI/UX").slice(0, 6);
+    const displayProjects = uiuxProjects.length > 0 ? uiuxProjects : dbProjects.slice(0, 6);
     
-    mappedProjects = uiuxProjects.map((p) => {
+    mappedProjects = displayProjects.map((p) => {
       const publicCategory = mapDbCategoryToPublic(p.category);
       return {
         id: p.id,
@@ -322,6 +323,26 @@ export default async function UiUxDesignPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "What Does a UI/UX Designer Do? A Beginner's Guide (2026)",
+          href: "/blog/what-is-ui-ux-designer",
+          description: "Discover the complete product design process—user research, wireframes, component design systems, and developer handoff best practices.",
+          readTime: "6 MIN READ",
+        },
+        {
+          title: "Web Engineering: Complete Guide to Modern Web Applications",
+          href: "/blog/web-engineering-a-complete-guide-to-building-modern-scalable-web-applications",
+          description: "Learn how UI/UX wireframes and Figma design systems translate into high-performance, accessible Next.js and React frontends.",
+          readTime: "10 MIN READ",
+        },
+        {
+          title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+          href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+          description: "Understand the financial and conversion impact of custom UX design versus off-the-shelf templates when planning an SME website.",
+          readTime: "8 MIN READ",
+        },
+      ]}
       footer={<Footer />}
     />
   );

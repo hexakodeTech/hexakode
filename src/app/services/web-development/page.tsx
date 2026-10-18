@@ -326,6 +326,26 @@ export default async function WebDevelopmentPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+          href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+          description: "A comprehensive pricing guide detailing realistic budgets, architecture tiers, CMS options, and hidden costs for business platforms in Kerala.",
+          readTime: "8 MIN READ",
+        },
+        {
+          title: "Web Engineering: Complete Guide to Modern Web Applications",
+          href: "/blog/web-engineering-a-complete-guide-to-building-modern-scalable-web-applications",
+          description: "Explore the end-to-end web engineering lifecycle—from system architecture and frontend performance to database integrity and cloud infrastructure.",
+          readTime: "10 MIN READ",
+        },
+        {
+          title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+          href: "/blog/hexakode-5-client-promises",
+          description: "Our contractual commitments: complete source code ownership, fixed-price quotes, weekly progress updates, on-time delivery, and post-launch support.",
+          readTime: "6 MIN READ",
+        },
+      ]}
       footer={<Footer />}
     />
   );

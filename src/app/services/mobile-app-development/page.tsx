@@ -326,6 +326,26 @@ export default async function MobileAppDevelopmentPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "Why We Built HexaKode: Our Story, Mission & Engineering Vision",
+          href: "/blog/why-we-built-hexakode",
+          description: "Discover how we build custom cross-platform applications and internal tools that replace fragmented spreadsheets and legacy workflows.",
+          readTime: "7 MIN READ",
+        },
+        {
+          title: "What Does a UI/UX Designer Do? A Beginner's Guide (2026)",
+          href: "/blog/what-is-ui-ux-designer",
+          description: "Understand the interaction design and ergonomics required to deliver intuitive, high-conversion mobile screen flows and design systems.",
+          readTime: "6 MIN READ",
+        },
+        {
+          title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+          href: "/blog/hexakode-5-client-promises",
+          description: "Why full source code ownership, fixed milestone pricing, weekly progress updates, and reliable support are essential before starting a mobile project.",
+          readTime: "6 MIN READ",
+        },
+      ]}
       footer={<Footer />}
     />
   );

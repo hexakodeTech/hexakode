@@ -72,6 +72,13 @@ export interface ProcessStep {
   businessValue: string;
 }
 
+export interface RelatedGuide {
+  title: string;
+  href: string;
+  description: string;
+  readTime?: string;
+}
+
 export interface ServiceLandingPageTemplateProps {
   badge: string;
   h1: string;
@@ -92,6 +99,7 @@ export interface ServiceLandingPageTemplateProps {
   
   projects: Project[]; // Already filtered by the caller
   otherServices?: { name: string; url: string }[];
+  relatedGuides?: RelatedGuide[];
   footer?: React.ReactNode;
 }
 
@@ -167,6 +175,7 @@ export default function ServiceLandingPageTemplate({
   benefits,
   faqs,
   projects,
+  relatedGuides,
   footer,
 }: ServiceLandingPageTemplateProps) {
   const { openDemoModal } = useDemoModal();
@@ -985,6 +994,69 @@ export default function ServiceLandingPageTemplate({
             </motion.div>
           </Container>
         </Section>
+
+        {/* RELATED EDUCATIONAL GUIDES & ARTICLES */}
+        {relatedGuides && relatedGuides.length > 0 && (
+          <Section id="related-guides" variant="white" spacing="large" className="border-t border-outline-variant/10">
+            <Container>
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-100px" }}
+                className="flex flex-col"
+              >
+                <motion.div variants={fadeUp}>
+                  <SectionHeading
+                    badge="Insights & Guides"
+                    title="Related Technical Guides & Articles"
+                    subtitle="In-depth strategies, cost analyses, and engineering insights written by our practitioners."
+                    align="center"
+                    theme="light"
+                  />
+                </motion.div>
+
+                <motion.div
+                  variants={staggerContainer}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mt-4"
+                >
+                  {relatedGuides.map((guide, index) => (
+                    <motion.div key={index} variants={fadeUp} className="h-full">
+                      <Link
+                        href={guide.href}
+                        className="flex flex-col h-full select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-2xl group"
+                        prefetch={true}
+                      >
+                        <Card
+                          variant="light"
+                          className="h-full border-outline-variant/30 hover:border-secondary/40 flex flex-col p-6 md:p-8 justify-between hover-lift hover-glow w-full bg-slate-50/40"
+                        >
+                          <div>
+                            {guide.readTime && (
+                              <span className="text-[11px] font-label-mono text-secondary uppercase tracking-wider mb-2 block">
+                                {guide.readTime}
+                              </span>
+                            )}
+                            <h3 className="text-lg md:text-xl font-bold text-navy-dark mb-3 tracking-tight group-hover:text-primary transition-colors">
+                              {guide.title}
+                            </h3>
+                            <p className="text-slate-500 text-sm leading-relaxed mb-6">
+                              {guide.description}
+                            </p>
+                          </div>
+                          <span className="inline-flex items-center text-secondary group-hover:text-primary text-sm font-semibold transition-colors duration-200 mt-auto">
+                            Read Guide
+                            <ArrowRight className="w-4 h-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+                          </span>
+                        </Card>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </motion.div>
+            </Container>
+          </Section>
+        )}
 
         {/* FAQ ACCORDION SECTION */}
         <Section id="faq" variant="white" spacing="large" className="border-t border-outline-variant/20">

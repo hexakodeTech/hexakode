@@ -326,6 +326,26 @@ export default async function DigitalMarketingPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+          href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+          description: "Learn how search engine optimization, mobile responsiveness, and lead capture funnels determine the true business return of a website.",
+          readTime: "8 MIN READ",
+        },
+        {
+          title: "Why We Built HexaKode: Our Story, Mission & Engineering Vision",
+          href: "/blog/why-we-built-hexakode",
+          description: "Read how our technical marketing and performance engineering approach bridges the gap between software code and commercial growth.",
+          readTime: "7 MIN READ",
+        },
+        {
+          title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+          href: "/blog/hexakode-5-client-promises",
+          description: "Our contractual guarantees ensuring marketing transparency, fixed milestone pricing, and predictable client communications.",
+          readTime: "6 MIN READ",
+        },
+      ]}
       footer={<Footer />}
     />
   );
