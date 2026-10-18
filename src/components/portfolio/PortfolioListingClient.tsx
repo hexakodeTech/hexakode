@@ -64,7 +64,7 @@ export default function PortfolioListingClient({
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[112px] md:pt-[100px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[112px] md:pt-[100px] outline-none">
         <PortfolioHero />
         <PortfolioFilters
           currentFilter={activeFilter}

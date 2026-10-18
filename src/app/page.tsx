@@ -56,7 +56,7 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col pt-[32px] md:pt-[20px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col pt-[32px] md:pt-[20px] outline-none">
         <HeroSection />
         <ServicesSection />
         <ProjectsSection projects={mappedProjects} />

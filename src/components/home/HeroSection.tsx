@@ -20,7 +20,7 @@ export default function HeroSection() {
       <Container className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Left Side text content */}
         <div className="lg:col-span-7 flex flex-col items-start text-left max-w-2xl">
-          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-6 bg-secondary-container text-primary border border-secondary-container/80 shadow-[0_2px_10px_rgba(14,165,233,0.04)]">
+          <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-6 bg-secondary/10 text-secondary border border-secondary/20 shadow-[0_2px_10px_rgba(0,102,136,0.06)]">
             ENGINEERED EXCELLENCE
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-navy-dark leading-[1.08] mb-6">

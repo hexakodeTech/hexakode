@@ -98,9 +98,9 @@ export default function BlogArticleView({
                 {post.category.name}
               </span>
             )}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-400">
-              <span className="flex items-center gap-1.5 text-slate-600">
-                <User className="w-4 h-4 text-secondary" />
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+              <span className="flex items-center gap-1.5 text-slate-700">
+                <User className="w-4 h-4 text-secondary" aria-hidden="true" focusable="false" />
                 <Link
                   href={`/blog/authors/${resolvedAuthor.slug}`}
                   className="hover:text-primary transition-colors font-medium underline-offset-2 hover:underline"
@@ -109,19 +109,19 @@ export default function BlogArticleView({
                 </Link>
               </span>
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4 text-slate-500" aria-hidden="true" focusable="false" />
                 <span>{displayDate}</span>
               </span>
               {displayLastUpdated && (
-                <span className="flex items-center gap-1.5 text-slate-600 bg-slate-200/60 px-2.5 py-0.5 rounded-full border border-slate-300/60 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0" />
+                <span className="flex items-center gap-1.5 text-slate-700 bg-slate-200/80 px-2.5 py-0.5 rounded-full border border-slate-300 font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0" aria-hidden="true" />
                   <span>Last updated: {displayLastUpdated}</span>
                 </span>
               )}
               {readingTime > 0 && (
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  {readingTime} min read
+                  <Clock className="w-4 h-4 text-slate-500" aria-hidden="true" focusable="false" />
+                  <span>{readingTime} min read</span>
                 </span>
               )}
             </div>
@@ -168,9 +168,9 @@ export default function BlogArticleView({
                 {normalizedTags.map((t) => (
                   <span
                     key={t.id}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 text-slate-500 border border-slate-100 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold"
                   >
-                    <Tag className="w-3.5 h-3.5" />
+                    <Tag className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" focusable="false" />
                     {t.name}
                   </span>
                 ))}
@@ -198,9 +198,9 @@ export default function BlogArticleView({
             {!isPreview && (
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors group self-start border border-slate-100 rounded-xl px-4 py-2 bg-slate-50/30"
+                className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-navy-dark transition-colors group self-start border border-slate-200 rounded-xl px-4 py-2 bg-slate-50/70"
               >
-                <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" focusable="false" />
                 <span>Back to Blog</span>
               </Link>
             )}
@@ -208,7 +208,7 @@ export default function BlogArticleView({
             {headings.length > 0 ? (
               <TableOfContents headings={headings} />
             ) : (
-              <div className="bg-slate-50/50 rounded-2xl border border-slate-100 p-5 text-xs text-slate-400 italic">
+              <div className="bg-slate-50/50 rounded-2xl border border-slate-100 p-5 text-xs text-slate-600 italic">
                 Add H2 or H3 headings to auto-generate Table of Contents.
               </div>
             )}

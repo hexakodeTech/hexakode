@@ -87,6 +87,12 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-background font-sans text-on-background antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-navy-dark focus:text-white focus:rounded-lg focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 font-medium text-sm transition-all"
+        >
+          Skip to main content
+        </a>
         <DemoModalProvider>
           {children}
         </DemoModalProvider>

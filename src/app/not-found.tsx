@@ -19,7 +19,7 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col justify-center items-center pt-28 pb-16 md:py-32 relative overflow-hidden bg-white text-navy-dark min-h-[calc(100vh-160px)]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col justify-center items-center pt-28 pb-16 md:py-32 relative overflow-hidden bg-white text-navy-dark min-h-[calc(100vh-160px)] outline-none">
         {/* Background soft glowing elements */}
         <div className="absolute top-1/4 right-0 w-96 h-96 bg-secondary/5 rounded-full filter blur-[100px] pointer-events-none" />
         <div className="absolute bottom-10 left-10 w-80 h-80 bg-cyan-500/5 rounded-full filter blur-[80px] pointer-events-none" />
@@ -30,7 +30,7 @@ export default function NotFound() {
         <Container className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center my-auto">
           {/* Left Side Content */}
           <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left max-w-2xl mx-auto lg:mx-0">
-            <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-4 bg-secondary-container text-primary border border-secondary-container/80 shadow-[0_2px_10px_rgba(14,165,233,0.04)]">
+            <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-4 bg-secondary/10 text-secondary border border-secondary/20 shadow-[0_2px_10px_rgba(0,102,136,0.06)]">
               ERROR 404 • PATH NOT FOUND
             </span>
 
@@ -45,7 +45,7 @@ export default function NotFound() {
               Page Not Found
             </h1>
 
-            <p className="text-slate-500 text-base sm:text-lg leading-relaxed mb-8 font-normal max-w-lg">
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed mb-8 font-normal max-w-lg">
               The page you&apos;re looking for may have been moved, renamed, or no longer exists. Let&apos;s get you back on track.
             </p>
 
@@ -59,8 +59,8 @@ export default function NotFound() {
             </div>
 
             {/* Additional Directory Links for Low Bounce Rate */}
-            <div className="mt-10 pt-6 border-t border-slate-100 w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-              <span className="font-semibold text-slate-400 uppercase tracking-wider">
+            <div className="mt-10 pt-6 border-t border-slate-100 w-full flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+              <span className="font-semibold text-slate-600 uppercase tracking-wider">
                 Lost? Explore HexaKode:
               </span>
               <div className="flex items-center gap-4">

@@ -61,7 +61,7 @@ export default function LegalPageLayout({
                         href={`#${s.id}`}
                         className="flex items-start gap-3 py-1.5 text-sm text-on-surface-variant hover:text-on-surface transition-colors"
                       >
-                        <span className="font-label-mono text-xs text-outline tabular-nums mt-0.5">
+                        <span className="font-label-mono text-xs text-slate-600 tabular-nums mt-0.5">
                           {String(s.number).padStart(2, "0")}
                         </span>
                         {s.title}

@@ -307,7 +307,7 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
     <>
       <Navbar />
       <PortfolioViewTracker projectName={project.title} projectSlug={project.slug} category={project.category} />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-0 outline-none">
         
         {/* Hero Section */}
         <section 

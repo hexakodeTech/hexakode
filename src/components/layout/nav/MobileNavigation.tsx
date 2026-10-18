@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -28,6 +28,16 @@ export default function MobileNavigation({ pathname }: MobileNavigationProps) {
     setDrawerOpen(false);
   }
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const handleClose = () => {
+    setDrawerOpen(false);
+    // Restore focus to the trigger button for keyboard users
+    setTimeout(() => {
+      triggerRef.current?.focus();
+    }, 50);
+  };
+
   return (
     <div className="flex lg:hidden items-center justify-between w-full h-[56px] sm:h-[60px]">
       {/* Mobile Header Logo */}
@@ -48,13 +58,15 @@ export default function MobileNavigation({ pathname }: MobileNavigationProps) {
 
       {/* Mobile Hamburger Button */}
       <button
+        ref={triggerRef}
         onClick={() => setDrawerOpen(true)}
         type="button"
         className="p-2.5 rounded-lg text-on-surface hover:bg-surface-container transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none"
         aria-label="Open mobile menu"
         aria-expanded={isDrawerOpen}
+        aria-controls="mobile-navigation-drawer"
       >
-        <Menu className="w-6 h-6 text-on-surface" />
+        <Menu className="w-6 h-6 text-on-surface" aria-hidden="true" focusable="false" />
       </button>
 
       {/*
@@ -68,7 +80,7 @@ export default function MobileNavigation({ pathname }: MobileNavigationProps) {
         createPortal(
           <MobileDrawer
             isOpen={isDrawerOpen}
-            onClose={() => setDrawerOpen(false)}
+            onClose={handleClose}
             pathname={pathname}
           />,
           document.body

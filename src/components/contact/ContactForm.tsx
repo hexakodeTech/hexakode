@@ -412,14 +412,14 @@ export default function ContactForm({ isDark = false }: { isDark?: boolean }) {
 
                 {/* Success / helper text below referral input */}
                 {showReferralSuccess ? (
-                  <p className="font-body-sm text-[12px] mt-1.5 text-emerald-500 font-semibold flex items-center gap-1">
+                  <p className="font-body-sm text-[12px] mt-1.5 text-emerald-600 font-semibold flex items-center gap-1">
                     ✓ Referral code applied successfully.
                   </p>
                 ) : (
                   <p
                     className={cn(
                       "font-body-sm text-[12px] mt-1.5 transition-colors duration-500",
-                      isDark ? "text-slate-400/80" : "text-on-surface-variant/70"
+                      isDark ? "text-slate-300" : "text-slate-600"
                     )}
                   >
                     Referred by a client or partner? Enter their referral code here.
@@ -428,8 +428,8 @@ export default function ContactForm({ isDark = false }: { isDark?: boolean }) {
 
                 <p
                   className={cn(
-                    "font-body-sm text-[11px] mt-1 opacity-70 italic transition-colors duration-500",
-                    isDark ? "text-slate-500" : "text-on-surface-variant/50"
+                    "font-body-sm text-[11px] mt-1 italic transition-colors duration-500",
+                    isDark ? "text-slate-400" : "text-slate-500"
                   )}
                 >
                   Referral codes may unlock special pricing and consultation benefits.

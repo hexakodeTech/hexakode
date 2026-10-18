@@ -60,7 +60,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+      <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">
         Share Article
       </span>
       <div className="flex flex-wrap gap-2">
@@ -71,7 +71,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Share on ${link.label}`}
-            className={`w-9 h-9 rounded-xl flex items-center justify-center border border-slate-100 bg-white text-slate-500 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${link.color}`}
+            className={`w-9 h-9 rounded-xl flex items-center justify-center border border-slate-100 bg-white text-slate-600 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 ${link.color}`}
           >
             {link.icon}
           </a>
@@ -79,9 +79,9 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
         <button
           onClick={handleCopyLink}
           aria-label="Copy article link to clipboard"
-          className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-100 bg-white text-slate-500 hover:text-primary hover:bg-primary/5 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="w-9 h-9 rounded-xl flex items-center justify-center border border-slate-100 bg-white text-slate-600 hover:text-primary hover:bg-primary/5 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
-          <LinkIcon className="w-4.5 h-4.5" aria-hidden="true" />
+          <LinkIcon className="w-4.5 h-4.5" aria-hidden="true" focusable="false" />
         </button>
       </div>
     </div>

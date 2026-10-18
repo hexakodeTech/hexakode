@@ -73,37 +73,42 @@ export default function ResumeUpload({ file, onChange, error }: ResumeUploadProp
           </button>
         </div>
       ) : (
-        <div
+        <button
+          type="button"
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 cursor-pointer text-center transition-all duration-200 ${
+          aria-describedby={error ? "resume-error" : undefined}
+          className={`w-full flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 cursor-pointer text-center transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 ${
             isDragOver
               ? "border-secondary bg-secondary/5"
               : error
-              ? "border-[#5dcafd]/50 hover:border-[#5dcafd]"
+              ? "border-rose-400/50 hover:border-rose-400"
               : "border-white/10 hover:border-secondary/50 bg-white/[0.01] hover:bg-white/[0.03]"
           }`}
         >
           <input
             type="file"
+            id="resume-input"
             ref={fileInputRef}
             onChange={handleFileChange}
             accept=".pdf,.doc,.docx"
             className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
           />
-          <Upload className="w-7 h-7 text-slate-400 mb-2.5" />
+          <Upload className="w-7 h-7 text-slate-400 mb-2.5" aria-hidden="true" focusable="false" />
           <p className="text-sm text-white font-medium mb-1 select-none">
-            Click to upload or drag & drop
+            Click to upload or drag &amp; drop
           </p>
           <p className="text-xs text-slate-400 select-none">
             PDF, DOC, or DOCX (Max 10MB)
           </p>
-        </div>
+        </button>
       )}
 
-      {error && <span className="text-xs text-[#5dcafd] mt-1 font-medium select-none">{error}</span>}
+      {error && <span id="resume-error" role="alert" className="text-xs text-rose-400 mt-1 font-medium">{error}</span>}
     </div>
   );
 }

@@ -55,21 +55,21 @@ export default function FeaturedBlog({ post }: FeaturedBlogProps) {
             </Link>
           </h2>
           
-          <p className="text-slate-500 text-sm md:text-base leading-relaxed mt-4 line-clamp-4 font-normal">
+          <p className="text-slate-600 text-sm md:text-base leading-relaxed mt-4 line-clamp-4 font-normal">
             {post.shortDescription}
           </p>
         </div>
 
         <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
           {/* Metadata */}
-          <div className="flex items-center gap-4 text-xs font-semibold text-slate-400">
+          <div className="flex items-center gap-4 text-xs font-semibold text-slate-600">
             <span className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4" />
+              <Calendar className="w-4 h-4" aria-hidden="true" focusable="false" />
               {formatPublishDate(post.publishedAt)}
             </span>
             {post.readingTime && (
               <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4" aria-hidden="true" focusable="false" />
                 {post.readingTime} min read
               </span>
             )}
@@ -77,10 +77,11 @@ export default function FeaturedBlog({ post }: FeaturedBlogProps) {
 
           <Link
             href={`/blog/${post.slug}`}
+            aria-label={`Read featured post: ${post.title}`}
             className="inline-flex items-center text-sm font-bold text-navy-dark tracking-wide uppercase group-hover:text-primary transition-colors duration-200 shrink-0"
           >
             <span>Read Post</span>
-            <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 ml-2 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" focusable="false" />
           </Link>
         </div>
       </div>

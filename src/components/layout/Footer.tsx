@@ -57,26 +57,26 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
             </div>
 
             {/* Business Location & Contact Details */}
-            <div className="space-y-2 mb-6 font-body-sm text-body-sm text-on-primary-container/80">
+            <div className="space-y-2 mb-6 font-body-sm text-body-sm text-slate-300">
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Location:</span>
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Location:</span>
                 <span className="text-white font-medium">Kerala, India</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Phone:</span>
-                <a href="tel:+919539828694" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Phone:</span>
+                <a href="tel:+919539828694" className="text-slate-300 hover:text-white transition-colors duration-200">
                   +91 95398 28694
                 </a>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Email:</span>
-                <a href="mailto:contact@hexakode.in" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Email:</span>
+                <a href="mailto:contact@hexakode.in" className="text-slate-300 hover:text-white transition-colors duration-200">
                   contact@hexakode.in
                 </a>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Website:</span>
-                <a href="https://hexakode.in" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Website:</span>
+                <a href="https://hexakode.in" className="text-slate-300 hover:text-white transition-colors duration-200">
                   https://hexakode.in
                 </a>
               </div>
@@ -88,7 +88,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
                   className="inline-flex items-center gap-1.5 text-xs text-[#5dcafd] hover:text-white hover:underline transition-colors duration-200"
                 >
                   <span>View Google Business Profile</span>
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
                 </a>
@@ -106,22 +106,22 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
               </p>
               <ul className="space-y-4 font-body-sm text-body-sm">
                 <li>
-                  <Link href="/services/web-development" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/services/web-development" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Website Development
                   </Link>
                 </li>
                 <li>
-                  <Link href="/services/mobile-app-development" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/services/mobile-app-development" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Mobile App Development
                   </Link>
                 </li>
                 <li>
-                  <Link href="/services/ui-ux-design" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/services/ui-ux-design" className="text-slate-300 hover:text-white transition-colors duration-300">
                     UI/UX Design
                   </Link>
                 </li>
                 <li>
-                  <Link href="/services/digital-marketing" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/services/digital-marketing" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Digital Marketing
                   </Link>
                 </li>
@@ -135,27 +135,27 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
               </p>
               <ul className="space-y-4 font-body-sm text-body-sm text-left">
                 <li>
-                  <Link href="/about" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/about" className="text-slate-300 hover:text-white transition-colors duration-300">
                     About Us
                   </Link>
                 </li>
                 <li>
-                  <Link href="/portfolio" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/portfolio" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Portfolio
                   </Link>
                 </li>
                 <li>
-                  <Link href="/blog" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/blog" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Blog
                   </Link>
                 </li>
                 <li>
-                  <Link href="/careers" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/careers" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Careers
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/contact" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Contact
                   </Link>
                 </li>
@@ -171,7 +171,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
                 {recentPosts.length > 0 ? (
                   recentPosts.map((post) => (
                     <li key={post.id}>
-                      <Link href={`/blog/${post.slug}`} className="text-on-primary-container/70 hover:text-white transition-colors duration-300 block line-clamp-2">
+                      <Link href={`/blog/${post.slug}`} className="text-slate-300 hover:text-white transition-colors duration-300 block line-clamp-2">
                         {post.title}
                       </Link>
                     </li>
@@ -189,17 +189,17 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
               </p>
               <ul className="space-y-4 font-body-sm text-body-sm">
                 <li>
-                  <Link href="/privacy-policy" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/privacy-policy" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms-of-service" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/terms-of-service" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Terms of Service
                   </Link>
                 </li>
                 <li>
-                  <Link href="/cookie-policy" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                  <Link href="/cookie-policy" className="text-slate-300 hover:text-white transition-colors duration-300">
                     Cookie Policy
                   </Link>
                 </li>
@@ -231,7 +231,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
               />
             </div>
             <Brand variant="footer-mobile" />
-            <p className="text-on-primary-container/70 max-w-sm mt-3 text-body-sm leading-relaxed">
+            <p className="text-slate-300 max-w-sm mt-3 text-body-sm leading-relaxed">
               We build websites, mobile apps, and digital solutions that help businesses grow.
             </p>
           </div>
@@ -254,37 +254,37 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
             </p>
             <ul className="flex flex-col items-center space-y-4 font-body-sm text-body-sm">
               <li>
-                <Link href="/" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/services" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/services" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Services
                 </Link>
               </li>
               <li>
-                <Link href="/portfolio" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/portfolio" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Portfolio
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/about" className="text-slate-300 hover:text-white transition-colors duration-300">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/careers" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/careers" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Careers
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/contact" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Contact
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/blog" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Blog
                 </Link>
               </li>
@@ -301,22 +301,22 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
             </p>
             <ul className="flex flex-col items-center space-y-4 font-body-sm text-body-sm">
               <li>
-                <Link href="/services/web-development" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/services/web-development" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Website Development
                 </Link>
               </li>
               <li>
-                <Link href="/services/mobile-app-development" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/services/mobile-app-development" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Mobile App Development
                 </Link>
               </li>
               <li>
-                <Link href="/services/ui-ux-design" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/services/ui-ux-design" className="text-slate-300 hover:text-white transition-colors duration-300">
                   UI/UX Design
                 </Link>
               </li>
               <li>
-                <Link href="/services/digital-marketing" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/services/digital-marketing" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Digital Marketing
                 </Link>
               </li>
@@ -335,7 +335,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
               {recentPosts.length > 0 ? (
                 recentPosts.map((post) => (
                   <li key={post.id} className="w-full truncate max-w-xs">
-                    <Link href={`/blog/${post.slug}`} className="text-on-primary-container/70 hover:text-white transition-colors duration-300 block truncate">
+                    <Link href={`/blog/${post.slug}`} className="text-slate-300 hover:text-white transition-colors duration-300 block truncate">
                       {post.title}
                     </Link>
                   </li>
@@ -356,17 +356,17 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
             </p>
             <ul className="flex flex-col items-center space-y-4 font-body-sm text-body-sm">
               <li>
-                <Link href="/privacy-policy" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/privacy-policy" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms-of-service" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/terms-of-service" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/cookie-policy" className="text-on-primary-container/70 hover:text-white transition-colors duration-300">
+                <Link href="/cookie-policy" className="text-slate-300 hover:text-white transition-colors duration-300">
                   Cookie Policy
                 </Link>
               </li>
@@ -381,26 +381,26 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
             <p className="font-label-mono text-label-mono text-white mb-4 uppercase tracking-wider">
               Contact &amp; Location
             </p>
-            <div className="flex flex-col items-center space-y-2 font-body-sm text-body-sm text-on-primary-container/80">
+            <div className="flex flex-col items-center space-y-2 font-body-sm text-body-sm text-slate-300">
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Location:</span>
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Location:</span>
                 <span className="text-white font-medium">Kerala, India</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Phone:</span>
-                <a href="tel:+919539828694" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Phone:</span>
+                <a href="tel:+919539828694" className="text-slate-300 hover:text-white transition-colors duration-200">
                   +91 95398 28694
                 </a>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Email:</span>
-                <a href="mailto:contact@hexakode.in" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Email:</span>
+                <a href="mailto:contact@hexakode.in" className="text-slate-300 hover:text-white transition-colors duration-200">
                   contact@hexakode.in
                 </a>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-white/50 font-label-mono text-[11px] uppercase tracking-wider">Website:</span>
-                <a href="https://hexakode.in" className="hover:text-white transition-colors duration-200">
+                <span className="text-slate-400 font-label-mono text-[11px] uppercase tracking-wider">Website:</span>
+                <a href="https://hexakode.in" className="text-slate-300 hover:text-white transition-colors duration-200">
                   https://hexakode.in
                 </a>
               </div>
@@ -412,7 +412,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
                   className="inline-flex items-center gap-1.5 text-xs text-[#5dcafd] hover:text-white hover:underline transition-colors duration-200"
                 >
                   <span>View Google Business Profile</span>
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                   </svg>
                 </a>

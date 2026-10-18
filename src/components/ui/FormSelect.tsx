@@ -92,6 +92,7 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
     return (
       <div className="space-y-2 flex flex-col w-full relative" ref={containerRef}>
         <label
+          id={`${id}-label`}
           htmlFor={id}
           className={cn(
             "font-label-mono text-label-mono uppercase transition-colors duration-200 self-start cursor-pointer",
@@ -169,6 +170,7 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
             onKeyDown={handleKeyDown}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
+            aria-labelledby={`${id}-label ${id}-trigger`}
             aria-describedby={error ? `${id}-error` : undefined}
             className={cn(
               "w-full border rounded-lg pl-4 pr-10 py-3 font-body-md text-left transition-all outline-none appearance-none cursor-pointer duration-250 ease-out flex items-center justify-between",
@@ -187,14 +189,14 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
           >
             <span className={cn(
               "truncate",
-              !selectedOption && (isDark ? "text-slate-400" : "text-outline/60")
+              !selectedOption && (isDark ? "text-slate-300" : "text-slate-600")
             )}>
               {displayLabel}
             </span>
             <ChevronDown className={cn(
               "w-4 h-4 text-on-surface-variant/80 transition-transform duration-200 flex-shrink-0 ml-2",
               isOpen && "transform rotate-180"
-            )} />
+            )} aria-hidden="true" focusable="false" />
           </button>
 
           {/* Custom Dropdown Options Menu */}

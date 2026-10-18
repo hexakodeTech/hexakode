@@ -86,7 +86,7 @@ export default async function BlogIndexPage(props: PageProps) {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28 outline-none">
         <Section variant="muted" className="py-16 md:py-20 border-b border-outline-variant/10 text-left">
           <Container className="max-w-4xl">
             <Breadcrumbs
@@ -96,7 +96,7 @@ export default async function BlogIndexPage(props: PageProps) {
               ]}
               className="mb-6"
             />
-            <span className="inline-flex px-3 py-1 rounded-full text-[10px] font-bold bg-secondary-container text-primary border border-secondary-container/40 uppercase tracking-widest mb-4">
+            <span className="inline-flex px-3 py-1 rounded-full text-[10px] font-bold bg-secondary/10 text-secondary border border-secondary/20 uppercase tracking-widest mb-4">
               Latest Insights
             </span>
             <h1 className="font-headline-xl text-display-md md:text-display-lg text-navy-dark font-extrabold tracking-tight leading-none mb-6">

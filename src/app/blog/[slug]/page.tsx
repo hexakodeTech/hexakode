@@ -129,7 +129,7 @@ export default async function BlogDetailPage(props: PageProps) {
       <Navbar />
       <ReadingProgress />
 
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28 outline-none">
         <BlogArticleView post={post} pageUrl={pageUrl} />
       </main>
 

@@ -50,6 +50,17 @@ interface MobileDrawerProps {
 export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawerProps) {
   const [openAccordion, setOpenAccordion] = useState<"services" | "company" | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Auto-focus close button when drawer opens
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        closeButtonRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   // Lock background scroll when drawer is open
   useEffect(() => {
@@ -118,6 +129,10 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
           {/* Drawer Container */}
           <motion.div
             ref={drawerRef}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
             drag="x"
             dragDirectionLock
             dragConstraints={{ left: 0, right: 360 }}
@@ -148,12 +163,13 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
                 <Brand variant="navbar" />
               </div>
               <button
+                ref={closeButtonRef}
                 onClick={onClose}
                 type="button"
-                className="p-2 -mr-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg"
+                className="p-2 -mr-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" focusable="false" />
               </button>
             </div>
 

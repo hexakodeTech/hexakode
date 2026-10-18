@@ -51,7 +51,7 @@ export default function Breadcrumbs({
       <nav
         aria-label="Breadcrumb"
         className={`flex items-center text-xs font-medium select-none ${
-          isDark ? "text-white/70" : "text-slate-500"
+          isDark ? "text-white/70" : "text-slate-600"
         } ${className}`}
       >
         <ol className="flex flex-wrap items-center gap-y-1 list-none p-0 m-0">

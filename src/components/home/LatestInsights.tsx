@@ -69,14 +69,14 @@ export default async function LatestInsights() {
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-3.5 text-[10px] font-semibold text-slate-400 mb-3">
+                    <div className="flex items-center gap-3.5 text-[10px] font-semibold text-slate-600 mb-3">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                         {formatBlogDate(postDate)}
                       </span>
                       {post.readingTime > 0 && (
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" />
+                          <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           {post.readingTime} min read
                         </span>
                       )}

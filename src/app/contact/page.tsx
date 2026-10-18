@@ -64,7 +64,7 @@ export default function ContactPage() {
       />
       <Navbar />
 
-      <main className="flex-1 pt-[112px] md:pt-[100px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[112px] md:pt-[100px] outline-none">
         {/* Hero Area */}
         <ContactHero />
 

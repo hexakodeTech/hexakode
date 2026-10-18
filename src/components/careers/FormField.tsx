@@ -15,7 +15,15 @@ export default function FormField({ label, id, error, required, children }: Form
         {label} {required && <span className="text-[#5dcafd] font-bold">*</span>}
       </label>
       {children}
-      {error && <span className="text-xs text-[#5dcafd] mt-1 font-medium select-none">{error}</span>}
+      {error && (
+        <span
+          id={`${id}-error`}
+          role="alert"
+          className="text-xs text-rose-400 mt-1 font-medium"
+        >
+          {error}
+        </span>
+      )}
     </div>
   );
 }

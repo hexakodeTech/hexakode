@@ -52,7 +52,7 @@ export default function RelatedBlogs({ posts }: RelatedBlogsProps) {
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-3 text-[10px] font-semibold text-slate-400 mb-2.5">
+                  <div className="flex items-center gap-3 text-[10px] font-semibold text-slate-600 mb-2.5">
                     <span>{formatPublishDate(post.publishedAt)}</span>
                     {post.readingTime && <span>• {post.readingTime} min read</span>}
                   </div>
@@ -63,10 +63,11 @@ export default function RelatedBlogs({ posts }: RelatedBlogsProps) {
                 <div className="mt-4 pt-4 border-t border-slate-100 flex items-center">
                   <Link
                     href={`/blog/${post.slug}`}
+                    aria-label={`Read article: ${post.title}`}
                     className="inline-flex items-center text-[10px] font-bold text-navy-dark uppercase group-hover:text-primary transition-colors duration-200"
                   >
                     <span>Read Article</span>
-                    <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" focusable="false" />
                   </Link>
                 </div>
               </div>

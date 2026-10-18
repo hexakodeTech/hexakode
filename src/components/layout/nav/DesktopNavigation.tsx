@@ -102,6 +102,9 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
   const companyRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const servicesTriggerRef = useRef<HTMLAnchorElement>(null);
+  const companyTriggerRef = useRef<HTMLAnchorElement>(null);
+
   const handleMouseEnter = (menu: "services" | "company") => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -165,7 +168,20 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
           onMouseLeave={handleMouseLeave}
         >
           <Link
+            ref={servicesTriggerRef}
             href="/services"
+            aria-haspopup="true"
+            aria-expanded={activeDropdown === "services"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+                if (activeDropdown !== "services") {
+                  setActiveDropdown("services");
+                  e.preventDefault();
+                }
+              } else if (e.key === "Escape") {
+                setActiveDropdown(null);
+              }
+            }}
             className={cn(
               "relative font-body-md text-[13.5px] font-medium tracking-wide transition-colors duration-300 py-1 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-secondary/20 rounded outline-none select-none",
               isServicesActive ? "text-secondary font-semibold" : "text-on-surface-variant hover:text-secondary"
@@ -173,6 +189,8 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
           >
             <span>Services</span>
             <ChevronDown
+              aria-hidden="true"
+              focusable="false"
               className={cn(
                 "w-3.5 h-3.5 transition-transform duration-300",
                 activeDropdown === "services" ? "rotate-180 text-secondary" : "text-on-surface-variant/60"
@@ -196,6 +214,12 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 role="menu"
                 aria-label="Services Submenu"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setActiveDropdown(null);
+                    servicesTriggerRef.current?.focus();
+                  }
+                }}
                 className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[560px] bg-white rounded-2xl border border-outline-variant/20 shadow-premium p-4 z-50 overflow-hidden flex flex-col gap-1"
               >
                 <div className="grid grid-cols-2 gap-2">
@@ -210,7 +234,7 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                         className="flex gap-3.5 p-3 rounded-xl hover:bg-slate-50 transition-colors duration-200 text-left group focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none"
                       >
                         <div className="w-9 h-9 rounded-lg bg-secondary-container/10 text-secondary flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                          <Icon className="w-4 h-4 text-secondary" />
+                          <Icon className="w-4 h-4 text-secondary" aria-hidden="true" focusable="false" />
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5">
@@ -218,12 +242,12 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                               {item.label}
                             </h4>
                             {item.isFutureReady && (
-                              <span className="text-[8px] tracking-wide uppercase bg-slate-100 text-slate-500 font-bold px-1.5 py-0.5 rounded-full scale-90 origin-left">
+                              <span className="text-[8px] tracking-wide uppercase bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded-full scale-90 origin-left">
                                 Soon
                               </span>
                             )}
                           </div>
-                          <p className="text-slate-400 text-[11px] mt-0.5 leading-normal">
+                          <p className="text-slate-600 text-[11px] mt-0.5 leading-normal">
                             {item.description}
                           </p>
                         </div>
@@ -242,18 +266,18 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                       className="flex gap-3 p-3 bg-slate-50 hover:bg-slate-100/80 transition-colors duration-200 text-left group rounded-xl mt-2 border-t border-slate-100 outline-none items-center"
                     >
                       <div className="w-7 h-7 rounded-md bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                        <Icon className="w-3.5 h-3.5" />
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" focusable="false" />
                       </div>
                       <div className="flex-1 flex justify-between items-center">
                         <div>
                           <h4 className="font-bold text-[12px] text-navy-dark group-hover:text-secondary transition-colors">
                             {item.label}
                           </h4>
-                          <p className="text-slate-400 text-[10px] mt-0.5">
+                          <p className="text-slate-600 text-[10px] mt-0.5">
                             {item.description}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform duration-200" />
+                        <ArrowRight className="w-4 h-4 text-slate-500 group-hover:translate-x-1 transition-transform duration-200" aria-hidden="true" focusable="false" />
                       </div>
                     </Link>
                   );
@@ -307,7 +331,20 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
           onMouseLeave={handleMouseLeave}
         >
           <Link
+            ref={companyTriggerRef}
             href="/about"
+            aria-haspopup="true"
+            aria-expanded={activeDropdown === "company"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+                if (activeDropdown !== "company") {
+                  setActiveDropdown("company");
+                  e.preventDefault();
+                }
+              } else if (e.key === "Escape") {
+                setActiveDropdown(null);
+              }
+            }}
             className={cn(
               "relative font-body-md text-[13.5px] font-medium tracking-wide transition-colors duration-300 py-1 flex items-center gap-1.5 focus-visible:ring-2 focus-visible:ring-secondary/20 rounded outline-none select-none",
               isCompanyActive ? "text-secondary font-semibold" : "text-on-surface-variant hover:text-secondary"
@@ -315,6 +352,8 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
           >
             <span>Company</span>
             <ChevronDown
+              aria-hidden="true"
+              focusable="false"
               className={cn(
                 "w-3.5 h-3.5 transition-transform duration-300",
                 activeDropdown === "company" ? "rotate-180 text-secondary" : "text-on-surface-variant/60"
@@ -338,6 +377,12 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 role="menu"
                 aria-label="Company Submenu"
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setActiveDropdown(null);
+                    companyTriggerRef.current?.focus();
+                  }
+                }}
                 className="absolute top-full left-1/2 -translate-x-1/2 mt-2.5 w-[280px] bg-white rounded-2xl border border-outline-variant/20 shadow-premium p-2 z-50 flex flex-col gap-0.5"
               >
                 {COMPANY_ITEMS.map((item) => {
@@ -350,7 +395,7 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                       className="flex gap-3.5 p-2.5 rounded-xl hover:bg-slate-50 transition-colors duration-200 text-left group focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none"
                     >
                       <div className="w-8 h-8 rounded-lg bg-secondary-container/10 text-secondary flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-                        <Icon className="w-4 h-4 text-secondary" />
+                        <Icon className="w-4 h-4 text-secondary" aria-hidden="true" focusable="false" />
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
@@ -358,12 +403,12 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
                             {item.label}
                           </h4>
                           {item.isFutureReady && (
-                            <span className="text-[7px] tracking-wide uppercase bg-slate-100 text-slate-500 font-bold px-1.5 py-0.5 rounded-full scale-90 origin-left">
+                            <span className="text-[7px] tracking-wide uppercase bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded-full scale-90 origin-left">
                               Soon
                             </span>
                           )}
                         </div>
-                        <p className="text-slate-400 text-[10.5px] mt-0.5 leading-normal line-clamp-1">
+                        <p className="text-slate-600 text-[10.5px] mt-0.5 leading-normal line-clamp-1">
                           {item.description}
                         </p>
                       </div>

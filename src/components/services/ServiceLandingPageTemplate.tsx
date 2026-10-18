@@ -240,7 +240,7 @@ export default function ServiceLandingPageTemplate({
 
       <Navbar />
 
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px] outline-none">
         
         {/* HERO SECTION */}
         <section className="relative min-h-[90vh] flex items-center pt-28 pb-16 md:py-32 overflow-hidden bg-white">
@@ -280,7 +280,7 @@ export default function ServiceLandingPageTemplate({
                 </div>
                 {/* Trust Indicators */}
                 <div className="mt-12 pt-8 border-t border-slate-100 flex flex-wrap items-center gap-6">
-                  <p className="text-xs font-semibold tracking-wider uppercase text-slate-400">
+                  <p className="text-xs font-semibold tracking-wider uppercase text-slate-600">
                     Trusted Technology Partner
                   </p>
                   <div className="flex gap-4 text-sm font-bold text-navy-dark/70 items-center">
@@ -517,22 +517,22 @@ export default function ServiceLandingPageTemplate({
                       {/* Header Row */}
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-6 mb-6">
                         <div className="flex items-center gap-4">
-                          <span className="text-4xl md:text-5xl font-extrabold text-slate-200 select-none">
+                          <span className="text-4xl md:text-5xl font-extrabold text-slate-200 select-none" aria-hidden="true">
                             {String(activeIndex + 1).padStart(2, "0")}
                           </span>
                           <div>
                             <h3 className="text-2xl font-bold text-navy-dark">
                               {processSteps[activeIndex].title}
                             </h3>
-                            <p className="text-slate-500 text-sm mt-0.5 font-medium">
+                            <p className="text-slate-600 text-sm mt-0.5 font-medium">
                               {processSteps[activeIndex].summary}
                             </p>
                           </div>
                         </div>
                         
                         {/* Estimated Duration Badge */}
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-secondary-container text-primary border border-secondary-container/50">
-                          <span>⏱</span>
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-secondary/10 text-secondary border border-secondary/20">
+                          <span aria-hidden="true">⏱</span>
                           <span>{processSteps[activeIndex].duration}</span>
                         </span>
                       </div>
@@ -541,13 +541,13 @@ export default function ServiceLandingPageTemplate({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Left Column: Key Activities */}
                         <div>
-                          <p className="text-xs font-bold text-slate-400 tracking-wider uppercase mb-4">
+                          <p className="text-xs font-bold text-slate-600 tracking-wider uppercase mb-4">
                             Key Activities
                           </p>
                           <ul className="space-y-3">
                             {processSteps[activeIndex].bullets.map((bullet, idx) => (
                               <li key={idx} className="flex items-start gap-2.5 text-slate-600 text-sm">
-                                <span className="text-secondary font-bold select-none mt-0.5">✔</span>
+                                <span className="text-secondary font-bold select-none mt-0.5" aria-hidden="true">✔</span>
                                 <span>{bullet}</span>
                               </li>
                             ))}
@@ -557,7 +557,7 @@ export default function ServiceLandingPageTemplate({
                         {/* Right Column: Deliverables & Business Value */}
                         <div className="flex flex-col justify-between gap-6">
                           <div>
-                            <p className="text-xs font-bold text-slate-400 tracking-wider uppercase mb-4">
+                            <p className="text-xs font-bold text-slate-600 tracking-wider uppercase mb-4">
                               Deliverables
                             </p>
                             <div className="flex flex-wrap gap-2.5">
@@ -620,13 +620,15 @@ export default function ServiceLandingPageTemplate({
                                 "w-10 h-10 rounded-full flex items-center justify-center border font-bold text-xs shrink-0 transition-colors",
                                 isOpen
                                   ? "bg-primary border-primary text-white"
-                                  : "bg-slate-50 border-slate-200 text-slate-500"
+                                  : "bg-slate-50 border-slate-200 text-slate-600"
                               )}
                             >
-                              <StepIcon className="w-4 h-4" />
+                              <span aria-hidden="true">
+                                <StepIcon className="w-4 h-4" />
+                              </span>
                             </div>
                             <div>
-                              <span className="text-[9px] font-bold text-slate-400 block tracking-wider uppercase">
+                              <span className="text-[9px] font-bold text-slate-600 block tracking-wider uppercase">
                                 Step {idx + 1}
                               </span>
                               <p className="font-bold text-navy-dark text-base">
@@ -636,12 +638,14 @@ export default function ServiceLandingPageTemplate({
                           </div>
                           
                           <div className="flex items-center gap-2">
-                            <span className="text-[9px] font-semibold px-2 py-0.5 rounded bg-secondary-container text-primary border border-secondary-container/40 shrink-0">
+                            <span className="text-[9px] font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 shrink-0">
                               {step.duration}
                             </span>
                             <ChevronDown
+                              aria-hidden="true"
+                              focusable="false"
                               className={cn(
-                                "w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300",
+                                "w-4 h-4 text-slate-500 shrink-0 transition-transform duration-300",
                                 isOpen ? "rotate-180 text-primary" : ""
                               )}
                             />
@@ -667,25 +671,25 @@ export default function ServiceLandingPageTemplate({
                               className="overflow-hidden border-t border-slate-100"
                             >
                               <div className="p-5 text-left bg-slate-50/40">
-                                <p className="text-slate-500 text-sm font-medium leading-relaxed mb-4">
+                                <p className="text-slate-600 text-sm font-medium leading-relaxed mb-4">
                                   {step.summary}
                                 </p>
                                 
                                 {/* Activities */}
-                                <p className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2">
+                                <p className="text-[10px] font-bold text-slate-600 tracking-wider uppercase mb-2">
                                   Key Activities
                                 </p>
                                 <ul className="space-y-2 mb-4">
                                   {step.bullets.map((bullet, bIdx) => (
                                     <li key={bIdx} className="flex items-start gap-2 text-slate-600 text-xs">
-                                      <span className="text-secondary font-bold">✔</span>
+                                      <span className="text-secondary font-bold" aria-hidden="true">✔</span>
                                       <span>{bullet}</span>
                                     </li>
                                   ))}
                                 </ul>
 
                                 {/* Deliverables */}
-                                <p className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2">
+                                <p className="text-[10px] font-bold text-slate-600 tracking-wider uppercase mb-2">
                                   Deliverables
                                 </p>
                                 <div className="flex flex-wrap gap-1.5 mb-4">
