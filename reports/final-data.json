@@ -43,62 +43,8 @@
     "path": "/services/web-development",
     "url": "http://localhost:3000/services/web-development",
     "mobile": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
       "score": 97,
@@ -110,19 +56,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\">",
+              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\" aria-hidden=\"true\">",
               "selector": "div#process-panel-0 > div.flex > div.flex > span.text-4xl",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.23 (foreground color: #e2e8f0, background color: #ffffff, font size: 36.0pt (48px), font weight: bold). Expected contrast ratio of 3:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div#process-panel-0 > div.grid > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div.grid > div.flex > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -134,62 +70,8 @@
     "path": "/services/mobile-app-development",
     "url": "http://localhost:3000/services/mobile-app-development",
     "mobile": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
       "score": 97,
@@ -201,19 +83,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\">",
+              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\" aria-hidden=\"true\">",
               "selector": "div#process-panel-0 > div.flex > div.flex > span.text-4xl",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.23 (foreground color: #e2e8f0, background color: #ffffff, font size: 36.0pt (48px), font weight: bold). Expected contrast ratio of 3:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div#process-panel-0 > div.grid > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div.grid > div.flex > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -225,62 +97,8 @@
     "path": "/services/ui-ux-design",
     "url": "http://localhost:3000/services/ui-ux-design",
     "mobile": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
       "score": 97,
@@ -292,19 +110,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\">",
+              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\" aria-hidden=\"true\">",
               "selector": "div#process-panel-0 > div.flex > div.flex > span.text-4xl",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.23 (foreground color: #e2e8f0, background color: #ffffff, font size: 36.0pt (48px), font weight: bold). Expected contrast ratio of 3:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div#process-panel-0 > div.grid > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div.grid > div.flex > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -316,57 +124,8 @@
     "path": "/services/digital-marketing",
     "url": "http://localhost:3000/services/digital-marketing",
     "mobile": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2\">",
-              "selector": "div.rounded-2xl > div#step-accordion-content-0 > div.p-5 > p.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.58 (foreground color: #90a1b9, background color: #fcfdfe, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[9px] font-bold text-slate-400 block tracking-wider uppercase\">",
-              "selector": "button.w-full > div.flex > div > span.text-[9px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 6.8pt (9px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
       "score": 97,
@@ -378,19 +137,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\">",
+              "snippet": "<span class=\"text-4xl md:text-5xl font-extrabold text-slate-200 select-none\" aria-hidden=\"true\">",
               "selector": "div#process-panel-0 > div.flex > div.flex > span.text-4xl",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.23 (foreground color: #e2e8f0, background color: #ffffff, font size: 36.0pt (48px), font weight: bold). Expected contrast ratio of 3:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div#process-panel-0 > div.grid > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<p class=\"text-xs font-bold text-slate-400 tracking-wider uppercase mb-4\">",
-              "selector": "div.grid > div.flex > div > p.text-xs",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -461,7 +210,7 @@
             {
               "snippet": "<span class=\"font-label-mono text-[9px] uppercase tracking-widest\">",
               "selector": "section#hero-section > div.max-w-container-max > div#scroll-indicator > span.font-label-mono",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.02 (foreground color: #fcfcfd, background color: #f8f9fa, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #fcfdfd, background color: #f8f9fa, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
             },
             {
               "snippet": "<p class=\"font-body-sm text-xs text-on-surface-variant/70 pl-5\">",
@@ -519,7 +268,7 @@
             {
               "snippet": "<span class=\"font-label-mono text-[9px] uppercase tracking-widest\">",
               "selector": "section#hero-section > div.max-w-container-max > div#scroll-indicator > span.font-label-mono",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #fdfdfd, background color: #f8f9fa, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
+              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 1.03 (foreground color: #fcfdfd, background color: #f8f9fa, font size: 6.8pt (9px), font weight: normal). Expected contrast ratio of 4.5:1"
             },
             {
               "snippet": "<p class=\"font-body-sm text-xs text-on-surface-variant/70 pl-5\">",
@@ -666,64 +415,22 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
               "snippet": "<p class=\"font-body-lg text-body-lg text-slate-500 max-w-2xl leading-relaxed\">",
               "selector": "main#main-content > section.bg-surface-container-low > div.max-w-container-max > p.font-body-lg",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "title": "Elements with visible text labels do not have matching accessible names.",
+          "description": "Visible text labels that do not match the accessible name can result in a confusing experience for screen reader users. [Learn more about accessible names](https://dequeuniversity.com/rules/axe/4.13/label-content-name-mismatch).",
+          "score": 0,
+          "items": [
             {
-              "snippet": "<span class=\"flex items-center gap-1.5\">",
-              "selector": "div.lg:col-span-5 > div.mt-8 > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1.5\">",
-              "selector": "div.lg:col-span-5 > div.mt-8 > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+              "snippet": "<a aria-label=\"Read featured post: HexaKode's 5 Promises to Clients: What to Expect Befor…\" class=\"inline-flex items-center text-sm font-bold text-navy-dark tracking-wide up…\" href=\"/blog/hexakode-5-client-promises\">",
+              "selector": "div.group > div.lg:col-span-5 > div.mt-8 > a.inline-flex",
+              "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
             }
           ]
         }
@@ -739,64 +446,22 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
               "snippet": "<p class=\"font-body-lg text-body-lg text-slate-500 max-w-2xl leading-relaxed\">",
               "selector": "main#main-content > section.bg-surface-container-low > div.max-w-container-max > p.font-body-lg",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "title": "Elements with visible text labels do not have matching accessible names.",
+          "description": "Visible text labels that do not match the accessible name can result in a confusing experience for screen reader users. [Learn more about accessible names](https://dequeuniversity.com/rules/axe/4.13/label-content-name-mismatch).",
+          "score": 0,
+          "items": [
             {
-              "snippet": "<span class=\"flex items-center gap-1.5\">",
-              "selector": "div.lg:col-span-5 > div.mt-8 > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1.5\">",
-              "selector": "div.lg:col-span-5 > div.mt-8 > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+              "snippet": "<a aria-label=\"Read featured post: HexaKode's 5 Promises to Clients: What to Expect Befor…\" class=\"inline-flex items-center text-sm font-bold text-navy-dark tracking-wide up…\" href=\"/blog/hexakode-5-client-promises\">",
+              "selector": "div.group > div.lg:col-span-5 > div.mt-8 > a.inline-flex",
+              "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
             }
           ]
         }
@@ -817,29 +482,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/blog\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
               "snippet": "<p class=\"font-body-lg text-body-lg text-slate-500 leading-relaxed max-w-3xl\">",
               "selector": "div.flex-1 > section.bg-surface-container-low > div.max-w-container-max > p.font-body-lg",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[10px] font-bold text-slate-400 uppercase tracking-widest block font-…\">",
-              "selector": "div.flex > div.flex-1 > div.flex > span.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.55 (foreground color: #90a1b9, background color: #fafcfd, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[10px] font-bold text-slate-400 uppercase tracking-wider\">",
-              "selector": "div.grid > div.flex > div.flex > span.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -855,29 +500,9 @@
           "score": 0,
           "items": [
             {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/blog\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
               "snippet": "<p class=\"font-body-lg text-body-lg text-slate-500 leading-relaxed max-w-3xl\">",
               "selector": "div.flex-1 > section.bg-surface-container-low > div.max-w-container-max > p.font-body-lg",
               "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[10px] font-bold text-slate-400 uppercase tracking-widest block font-…\">",
-              "selector": "div.flex > div.flex-1 > div.flex > span.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.55 (foreground color: #90a1b9, background color: #fafcfd, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[10px] font-bold text-slate-400 uppercase tracking-wider\">",
-              "selector": "div.grid > div.flex > div.flex > span.text-[10px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
             }
           ]
         }
@@ -889,116 +514,12 @@
     "path": "/blog/authors/navaneeth-pp",
     "url": "http://localhost:3000/blog/authors/navaneeth-pp",
     "mobile": {
-      "score": 95,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/blog\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "skip-link",
-          "title": "Skip links are not focusable.",
-          "description": "Including a skip link can help users skip to the main content to save time. [Learn more about skip links](https://dequeuniversity.com/rules/axe/4.13/skip-link).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99…\">",
-              "selector": "body.min-h-full > a.sr-only",
-              "explanation": "Fix any of the following:\n  No skip link target"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
-      "score": 94,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/blog\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.32 (foreground color: #62748e, background color: #f3f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"flex items-center gap-1\">",
-              "selector": "div.flex-1 > div > div.flex > span.flex",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "skip-link",
-          "title": "Skip links are not focusable.",
-          "description": "Including a skip link can help users skip to the main content to save time. [Learn more about skip links](https://dequeuniversity.com/rules/axe/4.13/skip-link).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a href=\"#main-content\" class=\"sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99…\">",
-              "selector": "body.min-h-full > a.sr-only",
-              "explanation": "Fix any of the following:\n  No skip link target"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     }
   },
   {
@@ -1006,40 +527,12 @@
     "path": "/contact",
     "url": "http://localhost:3000/contact",
     "mobile": {
-      "score": 97,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.39 (foreground color: #62748e, background color: #f0f7fa, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
-      "score": 97,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<a class=\"transition-colors duration-200 outline-none focus-visible:ring-1 hover:tex…\" href=\"/\">",
-              "selector": "nav.flex > ol.flex > li.inline-flex > a.transition-colors",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 4.39 (foreground color: #62748e, background color: #f0f7fa, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     }
   },
   {
@@ -1213,86 +706,12 @@
     "path": "/not-found-preview",
     "url": "http://localhost:3000/not-found-preview",
     "mobile": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<div class=\"text-slate-500\">",
-              "selector": "div.w-full > div.rounded-2xl > div.p-5 > div.text-slate-500",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #62748e, background color: #0b1329, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[11px] text-slate-500\">",
-              "selector": "div.rounded-2xl > div.p-5 > div.pt-2 > span.text-[11px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #62748e, background color: #0b1329, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<button type=\"button\" class=\"shrink-0 text-[11px] font-sans font-semibold text-secondary hover:text-cya…\" aria-label=\"Show next developer tip\">",
-              "selector": "div.w-full > div.rounded-2xl > div.px-5 > button.shrink-0",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #006688, background color: #0d1f37, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "label-content-name-mismatch",
-          "title": "Elements with visible text labels do not have matching accessible names.",
-          "description": "Visible text labels that do not match the accessible name can result in a confusing experience for screen reader users. [Learn more about accessible names](https://dequeuniversity.com/rules/axe/4.13/label-content-name-mismatch).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<button type=\"button\" class=\"shrink-0 text-[11px] font-sans font-semibold text-secondary hover:text-cya…\" aria-label=\"Show next developer tip\">",
-              "selector": "div.w-full > div.rounded-2xl > div.px-5 > button.shrink-0",
-              "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     },
     "desktop": {
-      "score": 96,
-      "failingAudits": [
-        {
-          "id": "color-contrast",
-          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
-          "description": "Low-contrast text is difficult or impossible for many users to read. [Learn how to provide sufficient color contrast](https://dequeuniversity.com/rules/axe/4.13/color-contrast).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<div class=\"text-slate-500\">",
-              "selector": "div.w-full > div.rounded-2xl > div.p-5 > div.text-slate-500",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #62748e, background color: #0b1329, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<span class=\"text-[11px] text-slate-500\">",
-              "selector": "div.rounded-2xl > div.p-5 > div.pt-2 > span.text-[11px]",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #62748e, background color: #0b1329, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "snippet": "<button type=\"button\" class=\"shrink-0 text-[11px] font-sans font-semibold text-secondary hover:text-cya…\" aria-label=\"Show next developer tip\">",
-              "selector": "div.w-full > div.rounded-2xl > div.px-5 > button.shrink-0",
-              "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #006688, background color: #0d1f37, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "label-content-name-mismatch",
-          "title": "Elements with visible text labels do not have matching accessible names.",
-          "description": "Visible text labels that do not match the accessible name can result in a confusing experience for screen reader users. [Learn more about accessible names](https://dequeuniversity.com/rules/axe/4.13/label-content-name-mismatch).",
-          "score": 0,
-          "items": [
-            {
-              "snippet": "<button type=\"button\" class=\"shrink-0 text-[11px] font-sans font-semibold text-secondary hover:text-cya…\" aria-label=\"Show next developer tip\">",
-              "selector": "div.w-full > div.rounded-2xl > div.px-5 > button.shrink-0",
-              "explanation": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
-            }
-          ]
-        }
-      ]
+      "score": 100,
+      "failingAudits": []
     }
   }
 ]
