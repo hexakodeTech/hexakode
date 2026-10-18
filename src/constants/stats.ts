@@ -16,9 +16,9 @@ export interface CompanyStatItem {
 export const COMPANY_STATS = {
   completedProjects: {
     id: "completed-projects",
-    value: 3,
+    value: 4,
     suffix: "+",
-    formatted: "3+",
+    formatted: "4+",
     label: "Completed Projects",
     subtext: "Delivered on time & on scope",
     tags: ["Revopz"],
