@@ -4,7 +4,6 @@ import Footer from "../../components/layout/Footer";
 import AboutHero from "../../components/about/AboutHero";
 import CompanyStory from "../../components/about/CompanyStory";
 import FoundersSection from "../../components/about/FoundersSection";
-import TeamSection from "../../components/about/TeamSection";
 import WorkingModel from "../../components/about/WorkingModel";
 import AboutApproachSection from "../../components/about/AboutApproachSection";
 import CoreValues from "../../components/about/CoreValues";
@@ -16,7 +15,7 @@ import {
   constructAboutPageJsonLd,
   safeJsonLdStringify,
 } from "@/lib/seo";
-import { FOUNDERS, TEAM_MEMBERS } from "@/constants/about";
+import { FOUNDERS } from "@/constants/about";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = constructMetadata({
@@ -36,12 +35,6 @@ export default function AboutPage() {
       imageUrl: f.imageUrl,
       socialUrl: f.socialUrl,
     })),
-    teamMembers: TEAM_MEMBERS.map((m) => ({
-      name: m.name,
-      role: m.role,
-      imageUrl: m.imageUrl,
-      socialUrl: m.socialUrl,
-    })),
   });
 
   return (
@@ -57,7 +50,6 @@ export default function AboutPage() {
         <AboutHero />
         <CompanyStory />
         <FoundersSection />
-        <TeamSection />
         <AboutApproachSection />
         <WorkingModel />
         <CoreValues />
