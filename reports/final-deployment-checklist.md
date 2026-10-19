@@ -1,0 +1,127 @@
+# HexaKode — Final Pre-Deployment Approval Checklist
+
+This checklist provides a prioritized, actionable roadmap for engineering leads and stakeholders before approving production deployment of the HexaKode web platform (`https://hexakode.in`).
+
+---
+
+## 1. Actionable Pre-Deployment Checklist
+
+### 🔴 Phase A: Critical Security Blockers (Must Complete Before Deployment)
+
+- [ ] **A1. Approve & Apply Next.js Security Patch (HK-SEC-003)**
+  - **Severity:** Critical (9.8 CVSS)
+  - **Status:** Open (Pending Approval)
+  - **Affected Files:** `package.json`, `package-lock.json`
+  - **Action:** Authorize upgrading `next` and `@next/third-parties` from `16.2.9` to `16.3.3` (or `16.3.8`) to patch RCE advisories `GHSA-p293-qw3h-jr36` and `GHSA-2xp9-vwfh-vxw4`.
+  - **Verification:** Re-run `npm run build` to confirm compatibility.
+
+- [ ] **A2. Execute Database Role Schema Migration (HK-SEC-001)**
+  - **Severity:** Critical
+  - **Status:** Partially Fixed (Application logic active; database migration pending)
+  - **Affected Files:** `prisma/schema.prisma`, Supabase PostgreSQL database
+  - **Action:** Add `enum Role { ADMIN, USER }` and `role Role @default(USER)` to `prisma/schema.prisma`. Run Prisma migration against the production database and backfill existing legitimate administrator accounts with `role = 'ADMIN'`.
+  - **Verification:** Confirm non-admin accounts receive HTTP 403 / redirect when attempting administrative operations.
+
+---
+
+### 🟠 Phase B: High-Priority Hardening (Recommended Before Deployment)
+
+- [ ] **B1. Image Optimization SSRF Hardening (HK-SEC-006)**
+  - **Severity:** High
+  - **Status:** Open
+  - **Affected Files:** `next.config.ts`
+  - **Action:** Remove `dangerouslyAllowLocalIP: true` and remove wildcard `{ hostname: "**" }` in `next.config.ts`.
+  - **Verification:** Confirm remote images from Google user content, Unsplash, Supabase, and LinkedIn load properly.
+
+- [ ] **B2. Stored XSS Protection in Blog Articles (HK-SEC-005)**
+  - **Severity:** High
+  - **Status:** Open
+  - **Affected Files:** `src/components/blog/HTMLRenderer.tsx`
+  - **Action:** Wrap rendered HTML with `DOMPurify.sanitize()` before passing into `dangerouslySetInnerHTML`.
+  - **Verification:** Verify blog formatting and heading anchors render without hydration errors.
+
+- [ ] **B3. Upload Endpoint Path Traversal Protection (HK-SEC-007)**
+  - **Severity:** High
+  - **Status:** Open
+  - **Affected Files:** `src/app/api/blog/media/upload/route.ts`, `src/app/api/portfolio/upload/route.ts`
+  - **Action:** Sanitize `folder` and `slug` inputs with regex `replace(/[^a-zA-Z0-9_-]/g, '')`.
+  - **Verification:** Automated unit test verifying traversal attempts (`../../`) are stripped.
+
+- [ ] **B4. Close Edge Middleware Development Bypass (HK-SEC-004)**
+  - **Severity:** High
+  - **Status:** Open
+  - **Affected Files:** `src/middleware.ts`
+  - **Action:** Remove `process.env.NODE_ENV !== 'development'` exception to enforce authentication across all deployment environments.
+  - **Verification:** Confirm unauthenticated access to `/admin/dashboard` consistently redirects to `/admin`.
+
+---
+
+### 🟡 Phase C: Production Infrastructure & Environment Setup
+
+- [ ] **C1. Environment Variables in Vercel Production Settings**
+  - **Severity:** Critical
+  - **Status:** Open (Requires manual dashboard verification)
+  - **Variables to Confirm:**
+    - `DATABASE_URL` (Direct/pooled PostgreSQL connection string)
+    - `SUPABASE_SERVICE_ROLE_KEY` (Keep secret; do NOT prefix with `NEXT_PUBLIC_`)
+    - `NEXT_PUBLIC_SUPABASE_URL`
+    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+    - `ADMIN_EMAILS` (Comma-separated list of approved admin email addresses)
+    - `NEXT_PUBLIC_CLARITY_ID` (Optional Microsoft Clarity analytics)
+  - **Action:** Ensure all variables are configured for Production and Preview environments.
+
+- [ ] **C2. Verification of Domain & SSL**
+  - **Severity:** High
+  - **Status:** Fixed and verified
+  - **Items:**
+    - Canonical domain: `https://hexakode.in`
+    - 301 redirect from `www.hexakode.in` to `hexakode.in` active in middleware
+    - `next-sitemap` runs automatically post-build producing `https://hexakode.in/sitemap.xml`
+
+---
+
+### 🟢 Phase D: Content & Portfolio Verification
+
+- [ ] **D1. Company-Wide Project Count Consistency**
+  - **Severity:** Medium
+  - **Status:** **Fixed and verified**
+  - **Metric:** `4+ Completed Projects` active in `src/constants/stats.ts`
+  - **Verified Consumers:**
+    - `/` (Why Choose HexaKode)
+    - `/about` (Why Clients Partner With Us)
+    - `/careers` (Careers Hero Statistics)
+
+- [ ] **D2. Case Studies & Testimonials Integrity**
+  - **Severity:** Low
+  - **Status:** **Verified**
+  - **Details:** 2 verified published case studies in database (`revopz-internal-management-system`, `revopz-website`). Unrelated metrics (`3+` Industries Served, `10+` Technologies, `100%` Satisfaction) kept distinct and preserved.
+
+---
+
+### 🔵 Phase E: Post-Deployment Verification (Smoke Testing)
+
+- [ ] **E1. Contact Form End-to-End Submission**
+  - **Action:** Submit a test enquiry with a unique test email; verify record appears in admin dashboard (`/admin/enquiries`) and audit log is recorded.
+- [ ] **E2. Demo Booking Modal**
+  - **Action:** Open booking modal on homepage and test submission.
+- [ ] **E3. Admin Authentication Login Flow**
+  - **Action:** Log in with verified administrative account; confirm session persistence and dashboard metric display.
+- [ ] **E4. 404 Error Handling**
+  - **Action:** Visit an invalid URL (`https://hexakode.in/test-404`); verify custom branded 404 page returns HTTP 404.
+
+---
+
+## 2. Summary Status Tracking Table
+
+| Finding / Item | Category | Severity | Current Status | Blocker for Deploy? |
+| :--- | :--- | :---: | :---: | :---: |
+| Next.js Dependency CVEs (HK-SEC-003) | Security | Critical | Open | **YES** |
+| Database Role Column Migration (HK-SEC-001) | Security | Critical | Partially Fixed | **YES** |
+| Storage Deletion Allowlist (HK-SEC-002) | Security | Critical | **Fixed and Verified** | NO |
+| Middleware Dev Bypass (HK-SEC-004) | Security | High | Open | Recommended Fix |
+| Stored XSS in Blog Renderer (HK-SEC-005) | Security | High | Open | Recommended Fix |
+| Image SSRF / Local IP (HK-SEC-006) | Security | High | Open | Recommended Fix |
+| Upload Path Traversal (HK-SEC-007) | Security | High | Open | Recommended Fix |
+| 4+ Completed Projects Consistency | Content | Medium | **Fixed and Verified** | NO |
+| 100/100 Lighthouse Accessibility | Quality | Medium | **Fixed and Verified** | NO |
+| Canonical HTTPS & Sitemap Validation | SEO | Medium | **Fixed and Verified** | NO |
