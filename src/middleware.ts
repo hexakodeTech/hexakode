@@ -113,7 +113,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Protect all other admin/studio routes
-    if (!user && process.env.NODE_ENV !== 'development') {
+    if (!user) {
       // Redirect unauthenticated users to login
       const loginUrl = new URL('/admin', request.url);
       return NextResponse.redirect(loginUrl);

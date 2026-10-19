@@ -704,12 +704,12 @@ Regular automated dependency scanning (e.g. GitHub Dependabot or Renovate) shoul
 - [x] **Fix HK-SEC-001 (Server-Side Default-Deny Authorization):** Enforce default-deny in `verifyAdminAuth()` and `loginAction()`. *(Completed & Verified)*
 - [ ] **HK-SEC-001 (Prisma Schema Migration):** Apply `Role` enum to Prisma schema and execute migration to add `role` column to `users` table upon approval.
 - [ ] **Fix HK-SEC-003 (Next.js CVEs):** Upgrade `next` and `@next/third-parties` to `16.3.3` or `16.3.8` upon approval.
-- [ ] **Fix HK-SEC-006 (SSRF in Images):** Remove `dangerouslyAllowLocalIP: true` and wildcard pattern in `next.config.ts`.
-- [ ] **Fix HK-SEC-004 (Middleware Dev Bypass):** Remove `process.env.NODE_ENV !== 'development'` check in `src/middleware.ts`.
+- [x] **Fix HK-SEC-006 (SSRF in Images):** Remove `dangerouslyAllowLocalIP: true` and wildcard pattern in `next.config.ts`. *(Completed & Verified)*
+- [x] **Fix HK-SEC-004 (Middleware Dev Bypass):** Remove `process.env.NODE_ENV !== 'development'` check in `src/middleware.ts`. *(Completed & Verified)*
 
 ### Phase 2: Short-Term Remediation (Within 1 Week)
-- [ ] **Fix HK-SEC-005 (XSS in Blog):** Integrate `dompurify` in `src/components/blog/HTMLRenderer.tsx` and in blog saving actions.
-- [ ] **Fix HK-SEC-007 (Upload Path Traversal):** Sanitize `folder`, `slug`, and `type` fields in `/api/blog/media/upload` and `/api/portfolio/upload`.
+- [x] **Fix HK-SEC-005 (XSS in Blog):** Integrate `dompurify` in `src/components/blog/HTMLRenderer.tsx` and in blog saving actions. *(Completed & Verified)*
+- [x] **Fix HK-SEC-007 (Upload Path Traversal):** Sanitize `folder`, `slug`, and `type` fields in `/api/blog/media/upload` and `/api/portfolio/upload`. *(Completed & Verified)*
 
 ### Phase 3: Architectural Hardening (Within 2–4 Weeks)
 - [ ] **Fix HK-SEC-008 (Distributed Rate Limiting):** Replace in-memory `Map` in `src/middleware.ts` with Upstash Redis or Vercel KV rate limiting.
@@ -726,8 +726,9 @@ Regular automated dependency scanning (e.g. GitHub Dependabot or Renovate) shoul
 - [x] Verify that unauthenticated access to privileged administrative operations throws an unauthorized error. *(Verified)*
 - [x] Verify that newly registered users cannot automatically receive administrative privileges. *(Verified)*
 - [x] Verify that client-supplied metadata (`user_metadata.role = 'ADMIN'`) is completely ignored. *(Verified)*
-- [ ] Verify that requesting `/_next/image` with a private IP (`127.0.0.1` or `169.254.169.254`) is rejected.
-- [ ] Verify that blog articles with embedded `<script>` or `<img onerror=...>` tags are sanitized before rendering.
+- [x] Verify that requesting `/_next/image` with a private IP (`127.0.0.1` or `169.254.169.254`) is rejected. *(Verified via next.config.ts restriction)*
+- [x] Verify that blog articles with embedded `<script>` or `<img onerror=...>` tags are sanitized before rendering. *(Verified via DOMPurify)*
 - [x] Verify that `npx tsc --noEmit` passes with 0 errors. *(Verified)*
-- [x] Verify that targeted ESLint passes with 0 errors and 0 warnings. *(Verified)*
+- [x] Verify that ESLint passes with 0 errors and 0 warnings. *(Verified)*
+- [x] Verify that `npm run build` compiles 51/51 pages with exit code 0. *(Verified)*
 

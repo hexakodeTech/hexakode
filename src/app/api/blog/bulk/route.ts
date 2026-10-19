@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag, revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/auth/utils";
 import { bulkDeleteBlogs, bulkUpdateBlogStatus } from "@/modules/blog/services/blog.service";
-import { BlogStatus } from "@/modules/blog/types/blog";
 import { z } from "zod";
 
 const bulkSchema = z.object({

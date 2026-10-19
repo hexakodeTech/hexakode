@@ -4,23 +4,26 @@ import React, { useState, useEffect } from "react";
 import DataTable from "@/components/admin/DataTable";
 import {
   Plus,
-  Eye,
   Trash2,
   Copy,
-  CheckCircle,
   FileEdit,
   Star,
-  MoreVertical,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { BlogListItem, BlogStatus } from "@/modules/blog/types/blog";
+import { BlogListItem } from "@/modules/blog/types/blog";
 import { formatBlogDate } from "@/modules/blog/utils/helpers";
+
+interface BlogCategoryItem {
+  id: string;
+  name: string;
+  slug?: string;
+}
 
 export default function BlogsTable() {
   const [blogs, setBlogs] = useState<BlogListItem[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<BlogCategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -43,7 +46,7 @@ export default function BlogsTable() {
 
         if (blogRes.success) setBlogs(blogRes.posts);
         if (catRes.success) setCategories(catRes.categories);
-      } catch (err) {
+      } catch {
         toast.error("Failed to load CMS data");
       } finally {
         setIsLoading(false);
@@ -147,13 +150,6 @@ export default function BlogsTable() {
     }
   };
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedIds(filteredBlogs.map((b) => b.id));
-    } else {
-      setSelectedIds([]);
-    }
-  };
 
   const handleSelectRow = (id: string, checked: boolean) => {
     if (checked) {
@@ -361,14 +357,16 @@ export default function BlogsTable() {
                     </button>
                     <button
                       onClick={() => handleDuplicate(post.id)}
-                      className="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-secondary transition-colors cursor-pointer"
+                      disabled={actionInProgress !== null}
+                      className="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-secondary transition-colors cursor-pointer disabled:opacity-40"
                       title="Duplicate as draft"
                     >
-                      <Copy className="w-3.5 h-3.5" />
+                      {actionInProgress === post.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                     <button
                       onClick={() => handleDelete(post.id)}
-                      className="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-error transition-colors cursor-pointer"
+                      disabled={actionInProgress !== null}
+                      className="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-error transition-colors cursor-pointer disabled:opacity-40"
                       title="Delete post"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

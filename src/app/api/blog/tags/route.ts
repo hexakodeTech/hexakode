@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const tags = await getAllTags();
     return NextResponse.json({ success: true, tags });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ success: false, error: "Failed to fetch tags" }, { status: 500 });
   }
 }
@@ -20,8 +20,8 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 });
     const tag = await createTag(parsed.data);
     return NextResponse.json({ success: true, tag }, { status: 201 });
-  } catch (error: any) {
-    if (error?.code === "P2002") return NextResponse.json({ success: false, error: "Tag with this slug already exists" }, { status: 409 });
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === "P2002") return NextResponse.json({ success: false, error: "Tag with this slug already exists" }, { status: 409 });
     return NextResponse.json({ success: false, error: "Failed to create tag" }, { status: 500 });
   }
 }

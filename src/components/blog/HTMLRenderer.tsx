@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useMemo } from "react";
+import DOMPurify from "dompurify";
 import { injectHeadingIds } from "@/modules/blog/utils/helpers";
 
 interface HTMLRendererProps {
@@ -17,7 +18,17 @@ export default function HTMLRenderer({ html, className = "" }: HTMLRendererProps
   const ref = useRef<HTMLDivElement>(null);
 
   const processedHtml = useMemo(() => {
-    return injectHeadingIds(html);
+    const withIds = injectHeadingIds(html);
+    if (typeof window !== "undefined" && typeof DOMPurify?.sanitize === "function") {
+      return DOMPurify.sanitize(withIds, {
+        ADD_ATTR: ["target", "rel", "id", "class"],
+      });
+    }
+    // Server-side baseline: strip script blocks and inline event handlers
+    return withIds
+      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+      .replace(/\s+on\w+="[^"]*"/gi, "")
+      .replace(/\s+on\w+='[^']*'/gi, "");
   }, [html]);
 
   useEffect(() => {

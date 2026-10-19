@@ -254,6 +254,7 @@ export default function BlogLivePreview({
               </div>
               <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden max-w-md">
                 <div className="relative w-full aspect-[1.91/1] bg-slate-100 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Live client preview renders uncommitted arbitrary user-entered URLs requiring native error handling */}
                   <img
                     src={displayOgImage}
                     alt={displaySeoTitle}

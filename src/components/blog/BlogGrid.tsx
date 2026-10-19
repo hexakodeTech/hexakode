@@ -2,12 +2,16 @@
 
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import BlogCard from "./BlogCard";
+import BlogCard, { BlogCardProps } from "./BlogCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+type BlogGridPost = BlogCardProps["post"] & {
+  _id?: string;
+};
+
 interface BlogGridProps {
-  posts: any[];
+  posts: BlogGridPost[];
   total: number;
   limit: number;
 }

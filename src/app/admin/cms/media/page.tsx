@@ -6,14 +6,24 @@ import { Toaster, toast } from "sonner";
 import { Upload, Trash2, Copy, ExternalLink, Image as ImageIcon, Loader2, Check } from "lucide-react";
 import Image from "next/image";
 
+interface MediaFileItem {
+  id: string;
+  name: string;
+  url: string;
+  path: string;
+  bucket?: string;
+  size?: number;
+  metadata?: { size?: number } | null;
+  createdAt?: string;
+}
+
 export default function AdminMediaLibraryPage() {
-  const [files, setFiles] = useState<any[]>([]);
+  const [files, setFiles] = useState<MediaFileItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadMedia = async () => {
-    setIsLoading(true);
     try {
       const res = await fetch("/api/blog/media").then((r) => r.json());
       if (res.success) {
@@ -21,13 +31,25 @@ export default function AdminMediaLibraryPage() {
       }
     } catch {
       toast.error("Failed to fetch media assets");
-    } finally {
-      setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadMedia();
+    let cancelled = false;
+    async function initLoad() {
+      try {
+        const res = await fetch("/api/blog/media").then((r) => r.json());
+        if (!cancelled && res.success) {
+          setFiles(res.files);
+        }
+      } catch {
+        if (!cancelled) toast.error("Failed to fetch media assets");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    initLoad();
+    return () => { cancelled = true; };
   }, []);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,7 +93,7 @@ export default function AdminMediaLibraryPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleDelete = async (file: any) => {
+  const handleDelete = async (file: MediaFileItem) => {
     if (!confirm("Are you sure you want to delete this asset? This cannot be undone.")) return;
     try {
       const res = await fetch("/api/blog/media/delete", {
