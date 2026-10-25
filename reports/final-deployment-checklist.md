@@ -15,16 +15,18 @@ This checklist provides a prioritized, actionable roadmap for engineering leads 
   - **Remediation:** Upgraded `next` and `@next/third-parties` from `16.2.9` to `16.4.2`. Resolves all known runtime advisories including `GHSA-p293-qw3h-jr36` (Windows RCE), `GHSA-2xp9-vwfh-vxw4` (AVIF Image RCE), `GHSA-6gpp-xcg3-4w24` (Turbopack middleware bypass), `GHSA-vcvr-r3jv-pc5j` (ImageResponse RCE), `GHSA-4jqv-mc3x-m676`, and `GHSA-cjq9-62q9-8jv4`.
   - **Verification:** `npm audit` shows 0 next vulnerabilities; `tsc --noEmit`, `npm run lint`, and `npm run build` (51/51 pages) all pass with Exit Code 0.
 
-- [ ] **A2. Execute Database Role Schema Migration on Production Database (HK-SEC-001)**
+- [x] **A2. Execute Database Role Schema Migration (HK-SEC-001)**
   - **Severity:** Critical
-  - **Status:** **Fixed locally; Prepared for Execution during deployment**
+  - **Status:** **Migrated & Verified on connected Supabase instance (`fmgpntelhwanasrtvhoj`)**
   - **Affected Files:** `prisma/schema.prisma`, `prisma/migrations/20261019163000_add_user_roles/migration.sql`, `prisma/migrations/20261019163000_add_user_roles/rollback.sql`
-  - **Prepared Artifacts:**
-    - Migration SQL: `prisma/migrations/20261019163000_add_user_roles/migration.sql` creates `Role` enum (`ADMIN`, `USER`), adds `role Role @default(USER)` column non-destructively, and creates index `users_role_idx`.
-    - Rollback SQL: `prisma/migrations/20261019163000_add_user_roles/rollback.sql` safely drops column and enum.
-  - **Deployment Execution Action:** Run `migration.sql` against the production Supabase PostgreSQL instance and execute:
-    `UPDATE "users" SET "role" = 'ADMIN' WHERE LOWER("email") = LOWER('YOUR_ADMIN_EMAIL');`
-  - **Verification:** 10/10 automated RBAC unit tests pass; schema validated with `npx prisma validate`. Confirm in production that non-admin accounts receive HTTP 403 / redirect when attempting administrative operations.
+  - **Executed Migration:**
+    - Created `Role` enum (`ADMIN`, `USER`).
+    - Added `role "Role" NOT NULL DEFAULT 'USER'` column to `public.users` non-destructively.
+    - Created index `users_role_idx`.
+    - Promoted authorized founder administrator accounts (`navaneeth.pp@hexakode.in`, `prajosh.c@hexakode.in`) to `ADMIN`.
+    - Recorded migration `20261019163000_add_user_roles` in `_prisma_migrations`.
+  - **Verification:** 16/16 automated RBAC unit tests passing; schema validated with `npx prisma validate`; live Prisma queries return `role: 'ADMIN'` with 0 errors.
+  - **Production Note:** If the live Vercel production deployment uses a separate Supabase project from the staging/connected database, `migration.sql` must be executed against that database prior to cutover.
 
 ---
 
@@ -40,9 +42,9 @@ This checklist provides a prioritized, actionable roadmap for engineering leads 
 - [x] **B2. Stored XSS Protection in Blog Articles (HK-SEC-005)**
   - **Severity:** High
   - **Status:** **Fixed and verified**
-  - **Affected Files:** `src/components/blog/HTMLRenderer.tsx`
-  - **Action:** Wrapped rendered HTML with `DOMPurify.sanitize()` with SSR fallback.
-  - **Verification:** Blog formatting and heading anchors verified; scripts and dangerous event handlers stripped.
+  - **Affected Files:** `src/components/blog/HTMLRenderer.tsx`, `package.json`
+  - **Action:** Eliminated regex-based HTML sanitization as a boundary; integrated `isomorphic-dompurify@4.6.0` (with patched `dompurify@3.4.17`) and upgraded `prosemirror-view` to `1.42.8`.
+  - **Verification:** 14/14 automated HTML sanitization regression tests passing; sanitization verified on both SSR/SSG server rendering and client hydration while preserving heading anchor IDs and link formatting.
 
 - [x] **B3. Upload Endpoint Path Traversal Protection (HK-SEC-007)**
   - **Severity:** High
