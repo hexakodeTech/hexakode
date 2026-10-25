@@ -725,8 +725,9 @@ Regular automated dependency scanning (e.g. GitHub Dependabot or Renovate) shoul
 - [ ] **Deploy HK-SEC-001 (Execute Migration on Production PostgreSQL):** Run `migration.sql` and administrator provisioning query on live database during deployment maintenance window.
 
 ### Phase 2: Short-Term Remediation (Within 1 Week)
-- [x] **Fix HK-SEC-005 (XSS in Blog):** Integrate `dompurify` in `src/components/blog/HTMLRenderer.tsx` and in blog saving actions. *(Completed & Verified)*
+- [x] **Fix HK-SEC-005 (XSS in Blog):** Eliminate regex-based sanitization and integrate `isomorphic-dompurify@4.6.0` in `src/components/blog/HTMLRenderer.tsx`. Sanitization executes on both SSR/SSG server rendering and client hydration. *(Completed & Verified, 14/14 tests passing)*
 - [x] **Fix HK-SEC-007 (Upload Path Traversal):** Sanitize `folder`, `slug`, and `type` fields in `/api/blog/media/upload` and `/api/portfolio/upload`. *(Completed & Verified)*
+- [x] **Supply Chain Hardening (DOMPurify & ProseMirror):** Upgrade `dompurify` to `3.4.17` (remediating all critical CVEs) and `prosemirror-view` to `1.42.8` (remediating GHSA-c8x8-7fp4-3x9w). *(Completed & Verified, 0 Critical vulnerabilities in npm audit)*
 
 ### Phase 3: Architectural Hardening (Within 2–4 Weeks)
 - [ ] **Fix HK-SEC-008 (Distributed Rate Limiting):** Replace in-memory `Map` in `src/middleware.ts` with Upstash Redis or Vercel KV rate limiting.
@@ -740,12 +741,18 @@ Regular automated dependency scanning (e.g. GitHub Dependabot or Renovate) shoul
 - [x] Verify that unauthenticated requests to `/api/blog/media/delete` return HTTP 401 Unauthorized. *(Verified)*
 - [x] Verify that storage deletion requests targeting arbitrary buckets (e.g., `private-invoices`, `resumes`) return HTTP 400 Bad Request. *(Verified)*
 - [x] Verify that directory traversal paths (`../../`) in storage deletion are rejected. *(Verified)*
+- [x] Verify that path validation is aligned for both `blog-assets` and `portfolio-assets`. *(Verified)*
 - [x] Verify that unauthenticated access to privileged administrative operations throws an unauthorized error. *(Verified)*
 - [x] Verify that newly registered users cannot automatically receive administrative privileges. *(Verified)*
 - [x] Verify that client-supplied metadata (`user_metadata.role = 'ADMIN'`) is completely ignored. *(Verified)*
+- [x] Verify that empty `ADMIN_EMAILS` configurations strictly require explicit database admin roles. *(Verified)*
 - [x] Verify that requesting `/_next/image` with a private IP (`127.0.0.1` or `169.254.169.254`) is rejected. *(Verified via next.config.ts restriction)*
-- [x] Verify that blog articles with embedded `<script>` or `<img onerror=...>` tags are sanitized before rendering. *(Verified via DOMPurify)*
+- [x] Verify that blog articles with embedded `<script>`, inline event handlers, `javascript:` URLs, or malicious SVG payloads are neutralized on both server and client before rendering. *(Verified via isomorphic-dompurify, 14/14 tests passing)*
+- [x] Verify that legitimate blog formatting, links, and heading anchor IDs are preserved. *(Verified)*
+- [x] Verify that all 42 automated security tests pass (`tests/security/*.test.ts`). *(Verified: 42/42 passed)*
 - [x] Verify that `npx tsc --noEmit` passes with 0 errors. *(Verified)*
 - [x] Verify that ESLint passes with 0 errors and 0 warnings. *(Verified)*
+- [x] Verify that `npx prisma validate` passes with exit code 0. *(Verified)*
 - [x] Verify that `npm run build` compiles 51/51 pages with exit code 0. *(Verified)*
+- [x] Verify that `git diff --check` passes with exit code 0. *(Verified)*
 

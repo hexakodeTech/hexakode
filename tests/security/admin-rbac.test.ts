@@ -196,6 +196,122 @@ describe('HK-SEC-001: Server-Side Default-Deny RBAC & Authorization Tests', () =
     });
   });
 
+  describe('Missing or Empty ADMIN_EMAILS Behavior', () => {
+    it('should permit an active user with explicit role: ADMIN when allowlist is empty', () => {
+      const adminNoAllowlistContext = {
+        user: { id: 'admin-standalone', email: 'verified-admin@hexakode.in' },
+        localUser: {
+          id: 'admin-standalone-local',
+          email: 'verified-admin@hexakode.in',
+          status: 'ACTIVE',
+          role: 'ADMIN',
+        },
+      };
+
+      const result = assertAdminAuthorization(adminNoAllowlistContext, []);
+      assert.equal(result.localUser.role, 'ADMIN');
+      assert.equal(result.localUser.status, 'ACTIVE');
+    });
+
+    it('should reject non-admin users (role: USER) when allowlist is empty', () => {
+      const userNoAllowlistContext = {
+        user: { id: 'user-id', email: 'user@example.com' },
+        localUser: {
+          id: 'user-local',
+          email: 'user@example.com',
+          status: 'ACTIVE',
+          role: 'USER',
+        },
+      };
+
+      assert.throws(
+        () => assertAdminAuthorization(userNoAllowlistContext, []),
+        /Unauthorized: Administrator role is required/
+      );
+    });
+
+    it('should reject unprovisioned accounts without database role when allowlist is empty', () => {
+      const unprovisionedContext = {
+        user: { id: 'random-id', email: 'random@example.com' },
+        localUser: {
+          id: 'random-local',
+          email: 'random@example.com',
+          status: 'ACTIVE',
+        },
+      };
+
+      assert.throws(
+        () => assertAdminAuthorization(unprovisionedContext, []),
+        /Unauthorized: Administrator role is required/
+      );
+    });
+
+    it('should reject inactive/suspended administrators even when allowlist is empty', () => {
+      const inactiveAdminContext = {
+        user: { id: 'admin-inactive', email: 'admin@hexakode.in' },
+        localUser: {
+          id: 'admin-inactive-local',
+          email: 'admin@hexakode.in',
+          status: 'INACTIVE',
+          role: 'ADMIN',
+        },
+      };
+
+      assert.throws(
+        () => assertAdminAuthorization(inactiveAdminContext, []),
+        /Unauthorized: Account is inactive or suspended/
+      );
+
+      const suspendedAdminContext = {
+        user: { id: 'admin-suspended', email: 'admin@hexakode.in' },
+        localUser: {
+          id: 'admin-suspended-local',
+          email: 'admin@hexakode.in',
+          status: 'SUSPENDED',
+          role: 'ADMIN',
+        },
+      };
+
+      assert.throws(
+        () => assertAdminAuthorization(suspendedAdminContext, []),
+        /Unauthorized: Account is inactive or suspended/
+      );
+    });
+  });
+
+  describe('Mixed-Case and Whitespace Email Normalization', () => {
+    it('should normalize and match mixed-case allowlist emails against lowercase user emails', () => {
+      const mixedCaseAllowlist = ['Admin@HexaKode.In', '  Founder@HexaKode.IN  '];
+      const lowercaseContext = {
+        user: { id: 'admin-1', email: 'admin@hexakode.in' },
+        localUser: {
+          id: 'admin-1',
+          email: 'admin@hexakode.in',
+          status: 'ACTIVE',
+          role: 'ADMIN',
+        },
+      };
+
+      const result = assertAdminAuthorization(lowercaseContext, mixedCaseAllowlist);
+      assert.equal(result.localUser.email, 'admin@hexakode.in');
+    });
+
+    it('should normalize and match user emails with leading or trailing whitespace', () => {
+      const whitespaceContext = {
+        user: { id: 'admin-2', email: '  admin@hexakode.in  ' },
+        localUser: {
+          id: 'admin-2',
+          email: '  admin@hexakode.in  ',
+          status: 'ACTIVE',
+          role: 'ADMIN',
+        },
+      };
+
+      const result = assertAdminAuthorization(whitespaceContext, allowedAdminList);
+      assert.equal(result.localUser.status, 'ACTIVE');
+    });
+  });
+
   describe('isAuthorizedAdminEmail Helper Function', () => {
     it('should return true for configured admin emails and false for unauthorized emails', () => {
       assert.equal(isAuthorizedAdminEmail('admin@hexakode.in', allowedAdminList), true);
@@ -205,6 +321,12 @@ describe('HK-SEC-001: Server-Side Default-Deny RBAC & Authorization Tests', () =
       assert.equal(isAuthorizedAdminEmail('', allowedAdminList), false);
       assert.equal(isAuthorizedAdminEmail(null, allowedAdminList), false);
       assert.equal(isAuthorizedAdminEmail(undefined, allowedAdminList), false);
+    });
+
+    it('should handle mixed-case and whitespace strings in isAuthorizedAdminEmail', () => {
+      assert.equal(isAuthorizedAdminEmail('  ADMIN@HEXAKODE.IN  ', allowedAdminList), true);
+      assert.equal(isAuthorizedAdminEmail('FOUNDER@hexakode.in', allowedAdminList), true);
+      assert.equal(isAuthorizedAdminEmail('admin@hexakode.in', ['  Admin@HexaKode.In  ']), true);
     });
   });
 });

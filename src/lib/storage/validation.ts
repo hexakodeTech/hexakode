@@ -3,7 +3,20 @@ export const ALLOWED_STORAGE_BUCKETS = Object.freeze([
   "portfolio-assets",
 ] as const);
 
-export const ALLOWED_PATH_PATTERN = /^blog\/[a-zA-Z0-9_\-]+\/[a-zA-Z0-9_\-.]+\.(jpg|jpeg|png|webp|gif|svg)$/i;
+export type AllowedStorageBucket = (typeof ALLOWED_STORAGE_BUCKETS)[number];
+
+export const ALLOWED_PATH_PATTERN =
+  /^(blog\/[a-zA-Z0-9_\-]+\/[a-zA-Z0-9_\-.]+|portfolio\/[a-zA-Z0-9_\-]+\/(?:(?:cover|gallery)\/)?[a-zA-Z0-9_\-.]+)\.(jpg|jpeg|png|webp|gif|svg)$/i;
+
+export const BUCKET_PATH_PATTERNS: Record<AllowedStorageBucket, RegExp[]> = {
+  "blog-assets": [
+    /^blog\/[a-zA-Z0-9_\-]+\/[a-zA-Z0-9_\-.]+\.(jpg|jpeg|png|webp|gif|svg)$/i,
+  ],
+  "portfolio-assets": [
+    /^portfolio\/[a-zA-Z0-9_\-]+\/(?:(?:cover|gallery)\/)?[a-zA-Z0-9_\-.]+\.(jpg|jpeg|png|webp|gif|svg)$/i,
+    /^blog\/[a-zA-Z0-9_\-]+\/[a-zA-Z0-9_\-.]+\.(jpg|jpeg|png|webp|gif|svg)$/i,
+  ],
+};
 
 export interface ValidationResult {
   valid: boolean;
@@ -42,7 +55,11 @@ export function validateDeletePayload(data: unknown): ValidationResult {
     return { valid: false, error: "Invalid path: directory traversal or malformed characters detected" };
   }
 
-  if (!ALLOWED_PATH_PATTERN.test(path)) {
+  // Validate path against bucket-specific allowed patterns
+  const allowedPatterns = BUCKET_PATH_PATTERNS[bucket as AllowedStorageBucket];
+  const isMatch = allowedPatterns?.some((pattern) => pattern.test(path));
+
+  if (!isMatch) {
     return {
       valid: false,
       error: "Path outside permitted media content scope or unsupported file format",

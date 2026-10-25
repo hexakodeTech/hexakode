@@ -101,20 +101,35 @@ describe('HK-SEC-002: Storage Deletion Security & Validation Tests', () => {
       }
     });
 
-    it('should reject paths outside the blog/ prefix', () => {
-      const outOfScopePaths = [
+    it('should reject paths outside permitted bucket scopes', () => {
+      const outOfScopePathsForBlog = [
         'portfolio/projects/cover.png',
         'invoices/2026/inv-001.pdf',
         'general/image.png',
         'uploads/photo.jpg',
       ];
 
-      for (const path of outOfScopePaths) {
+      for (const path of outOfScopePathsForBlog) {
         const result = validateDeletePayload({
           bucket: 'blog-assets',
           path,
         });
-        assert.equal(result.valid, false, `Expected path "${path}" to be rejected as out-of-scope`);
+        assert.equal(result.valid, false, `Expected path "${path}" to be rejected in blog-assets`);
+      }
+
+      const outOfScopePathsForPortfolio = [
+        'invoices/2026/inv-001.pdf',
+        'general/image.png',
+        'uploads/photo.jpg',
+        'users/avatar.png',
+      ];
+
+      for (const path of outOfScopePathsForPortfolio) {
+        const result = validateDeletePayload({
+          bucket: 'portfolio-assets',
+          path,
+        });
+        assert.equal(result.valid, false, `Expected path "${path}" to be rejected in portfolio-assets`);
       }
     });
 
@@ -125,11 +140,14 @@ describe('HK-SEC-002: Storage Deletion Security & Validation Tests', () => {
         'blog/general/shell.sh',
         'blog/general/config.json',
         'blog/general/binary.exe',
+        'portfolio/project/cover/payload.php',
+        'portfolio/project/gallery/shell.sh',
       ];
 
       for (const path of maliciousExtensions) {
+        const bucket = path.startsWith('portfolio/') ? 'portfolio-assets' : 'blog-assets';
         const result = validateDeletePayload({
-          bucket: 'blog-assets',
+          bucket,
           path,
         });
         assert.equal(result.valid, false, `Expected file "${path}" to be rejected for invalid extension`);
@@ -137,7 +155,7 @@ describe('HK-SEC-002: Storage Deletion Security & Validation Tests', () => {
     });
 
     it('should accept properly formatted paths with allowed image extensions', () => {
-      const validPaths = [
+      const validBlogPaths = [
         'blog/covers/hero-banner-2026.jpg',
         'blog/editor/diagram-1.png',
         'blog/general/photo_sample.webp',
@@ -145,13 +163,31 @@ describe('HK-SEC-002: Storage Deletion Security & Validation Tests', () => {
         'blog/general/vector-graphic.svg',
       ];
 
-      for (const path of validPaths) {
+      for (const path of validBlogPaths) {
         const result = validateDeletePayload({
           bucket: 'blog-assets',
           path,
         });
-        assert.equal(result.valid, true, `Expected path "${path}" to be accepted`);
+        assert.equal(result.valid, true, `Expected blog path "${path}" to be accepted`);
         assert.equal(result.path, path);
+      }
+
+      const validPortfolioPaths = [
+        'portfolio/revopz-website/cover/hero-image.png',
+        'portfolio/revopz-internal-management-system/gallery/screenshot-1.webp',
+        'portfolio/mobile-app/cover/mockup.jpg',
+        'portfolio/branding/logo.svg',
+        'blog/fallback/uploaded-image.png', // allowed fallback to portfolio-assets
+      ];
+
+      for (const path of validPortfolioPaths) {
+        const result = validateDeletePayload({
+          bucket: 'portfolio-assets',
+          path,
+        });
+        assert.equal(result.valid, true, `Expected portfolio path "${path}" to be accepted`);
+        assert.equal(result.path, path);
+        assert.equal(result.bucket, 'portfolio-assets');
       }
     });
   });

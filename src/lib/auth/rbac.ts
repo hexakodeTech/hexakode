@@ -29,7 +29,10 @@ export function isAuthorizedAdminEmail(
   if (!email) return false;
   const normalized = email.trim().toLowerCase();
   if (allowlist.length > 0) {
-    return allowlist.includes(normalized);
+    const normalizedList = allowlist
+      .map((e) => (typeof e === 'string' ? e.trim().toLowerCase() : ''))
+      .filter(Boolean);
+    return normalizedList.includes(normalized);
   }
   return false;
 }
@@ -59,17 +62,26 @@ export function assertAdminAuthorization(
     throw new Error('Unauthorized: Account is inactive or suspended.');
   }
 
+  const hasDbAdminRole = localUser.role === 'ADMIN' || localUser.role === 'SUPER_ADMIN';
+
   // Explicit role verification (database role)
-  if (localUser.role && localUser.role !== 'ADMIN' && localUser.role !== 'SUPER_ADMIN') {
+  if (localUser.role && !hasDbAdminRole) {
     throw new Error('Unauthorized: Administrator role is required.');
   }
 
+  const normalizedEmails = configuredEmails
+    .map((e) => (typeof e === 'string' ? e.trim().toLowerCase() : ''))
+    .filter(Boolean);
+
   // If ADMIN_EMAILS environment allowlist is defined, enforce it strictly
-  if (configuredEmails.length > 0) {
-    const userEmail = (localUser.email || user.email || '').toLowerCase();
-    if (!configuredEmails.includes(userEmail)) {
+  if (normalizedEmails.length > 0) {
+    const userEmail = (localUser.email || user.email || '').trim().toLowerCase();
+    if (!userEmail || !normalizedEmails.includes(userEmail)) {
       throw new Error('Unauthorized: Email is not authorized for administrative access.');
     }
+  } else if (!hasDbAdminRole) {
+    // When no allowlist is configured, user MUST have explicit database ADMIN role
+    throw new Error('Unauthorized: Administrator role is required.');
   }
 
   return { user, localUser };

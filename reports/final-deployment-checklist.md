@@ -117,15 +117,15 @@ This checklist provides a prioritized, actionable roadmap for engineering leads 
 
 ## 2. Summary Status Tracking Table
 
-| Finding / Item                              | Category | Severity |     Current Status     | Blocker for Deploy? |
-| :------------------------------------------ | :------- | :------: | :--------------------: | :-----------------: |
-| Next.js Dependency CVEs (HK-SEC-003)        | Security | Critical |          Open          |       **YES**       |
-| Database Role Column Migration (HK-SEC-001) | Security | Critical |    Partially Fixed     |       **YES**       |
-| Storage Deletion Allowlist (HK-SEC-002)     | Security | Critical | **Fixed and Verified** |         NO          |
-| Middleware Dev Bypass (HK-SEC-004)          | Security |   High   |          Open          |   Recommended Fix   |
-| Stored XSS in Blog Renderer (HK-SEC-005)    | Security |   High   |          Open          |   Recommended Fix   |
-| Image SSRF / Local IP (HK-SEC-006)          | Security |   High   |          Open          |   Recommended Fix   |
-| Upload Path Traversal (HK-SEC-007)          | Security |   High   |          Open          |   Recommended Fix   |
-| 4+ Completed Projects Consistency           | Content  |  Medium  | **Fixed and Verified** |         NO          |
-| 100/100 Lighthouse Accessibility            | Quality  |  Medium  | **Fixed and Verified** |         NO          |
-| Canonical HTTPS & Sitemap Validation        | SEO      |  Medium  | **Fixed and Verified** |         NO          |
+| Finding / Item                              | Category | Severity |                   Current Status                   | Blocker for Deploy? |
+| :------------------------------------------ | :------- | :------: | :------------------------------------------------: | :-----------------: |
+| Next.js Dependency CVEs (HK-SEC-003)        | Security | Critical |               **Fixed and Verified**               |         NO          |
+| Database Role Column Migration (HK-SEC-001) | Security | Critical | **Prepared (Pending Staging/Production Execution)** |       **YES**       |
+| Storage Deletion Allowlist (HK-SEC-002)     | Security | Critical |               **Fixed and Verified**               |         NO          |
+| Middleware Dev Bypass (HK-SEC-004)          | Security |   High   |               **Fixed and Verified**               |         NO          |
+| Stored XSS in Blog Renderer (HK-SEC-005)    | Security |   High   |               **Fixed and Verified**               |         NO          |
+| Image SSRF / Local IP (HK-SEC-006)          | Security |   High   |               **Fixed and Verified**               |         NO          |
+| Upload Path Traversal (HK-SEC-007)          | Security |   High   |               **Fixed and Verified**               |         NO          |
+| 4+ Completed Projects Consistency           | Content  |  Medium  |               **Fixed and Verified**               |         NO          |
+| 100/100 Lighthouse Accessibility            | Quality  |  Medium  |               **Fixed and Verified**               |         NO          |
+| Canonical HTTPS & Sitemap Validation        | SEO      |  Medium  |               **Fixed and Verified**               |         NO          |
