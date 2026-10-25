@@ -1,4 +1,4 @@
-1# HexaKode — Final Pre-Deployment Approval Checklist
+# HexaKode — Final Pre-Deployment Approval Checklist
 
 This checklist provides a prioritized, actionable roadmap for engineering leads and stakeholders before approving production deployment of the HexaKode web platform (`https://hexakode.in`).
 
@@ -6,21 +6,25 @@ This checklist provides a prioritized, actionable roadmap for engineering leads 
 
 ## 1. Actionable Pre-Deployment Checklist
 
-### 🔴 Phase A: Critical Security Blockers (Must Complete Before Deployment)
+### 🔴 Phase A: Critical Security Blockers
 
-- [ ] **A1. Approve & Apply Next.js Security Patch (HK-SEC-003)**
+- [x] **A1. Next.js Security Upgrades (HK-SEC-003)**
   - **Severity:** Critical (9.8 CVSS)
-  - **Status:** Open (Pending Approval)
+  - **Status:** **Fixed and verified**
   - **Affected Files:** `package.json`, `package-lock.json`
-  - **Action:** Authorize upgrading `next` and `@next/third-parties` from `16.2.9` to `16.3.3` (or `16.3.8`) to patch RCE advisories `GHSA-p293-qw3h-jr36` and `GHSA-2xp9-vwfh-vxw4`.
-  - **Verification:** Re-run `npm run build` to confirm compatibility.
+  - **Remediation:** Upgraded `next` and `@next/third-parties` from `16.2.9` to `16.4.2`. Resolves all known runtime advisories including `GHSA-p293-qw3h-jr36` (Windows RCE), `GHSA-2xp9-vwfh-vxw4` (AVIF Image RCE), `GHSA-6gpp-xcg3-4w24` (Turbopack middleware bypass), `GHSA-vcvr-r3jv-pc5j` (ImageResponse RCE), `GHSA-4jqv-mc3x-m676`, and `GHSA-cjq9-62q9-8jv4`.
+  - **Verification:** `npm audit` shows 0 next vulnerabilities; `tsc --noEmit`, `npm run lint`, and `npm run build` (51/51 pages) all pass with Exit Code 0.
 
-- [ ] **A2. Execute Database Role Schema Migration (HK-SEC-001)**
+- [ ] **A2. Execute Database Role Schema Migration on Production Database (HK-SEC-001)**
   - **Severity:** Critical
-  - **Status:** Partially Fixed (Application logic active; database migration pending)
-  - **Affected Files:** `prisma/schema.prisma`, Supabase PostgreSQL database
-  - **Action:** Add `enum Role { ADMIN, USER }` and `role Role @default(USER)` to `prisma/schema.prisma`. Run Prisma migration against the production database and backfill existing legitimate administrator accounts with `role = 'ADMIN'`.
-  - **Verification:** Confirm non-admin accounts receive HTTP 403 / redirect when attempting administrative operations.
+  - **Status:** **Fixed locally; Prepared for Execution during deployment**
+  - **Affected Files:** `prisma/schema.prisma`, `prisma/migrations/20261019163000_add_user_roles/migration.sql`, `prisma/migrations/20261019163000_add_user_roles/rollback.sql`
+  - **Prepared Artifacts:**
+    - Migration SQL: `prisma/migrations/20261019163000_add_user_roles/migration.sql` creates `Role` enum (`ADMIN`, `USER`), adds `role Role @default(USER)` column non-destructively, and creates index `users_role_idx`.
+    - Rollback SQL: `prisma/migrations/20261019163000_add_user_roles/rollback.sql` safely drops column and enum.
+  - **Deployment Execution Action:** Run `migration.sql` against the production Supabase PostgreSQL instance and execute:
+    `UPDATE "users" SET "role" = 'ADMIN' WHERE LOWER("email") = LOWER('YOUR_ADMIN_EMAIL');`
+  - **Verification:** 10/10 automated RBAC unit tests pass; schema validated with `npx prisma validate`. Confirm in production that non-admin accounts receive HTTP 403 / redirect when attempting administrative operations.
 
 ---
 

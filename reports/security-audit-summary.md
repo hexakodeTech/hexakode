@@ -17,9 +17,9 @@ Targeted remediation has commenced focusing on the **Critical** findings (HK-SEC
 ### Vulnerability Remediation Tracking Matrix
 | Finding ID | Severity | Remediation Status | Summary & Verification |
 | :--- | :---: | :---: | :--- |
-| **HK-SEC-001** | **Critical** | **Partially remediated** | Server-side default-deny authorization implemented in `src/lib/auth/rbac.ts`, `src/lib/auth/utils.ts`, and `src/lib/auth/actions.ts`. Auto-provisioning of arbitrary active users blocked. Client metadata spoofing rejected. 10/10 security tests passing. Database schema `role` migration prepared and awaiting approval. |
+| **HK-SEC-001** | **Critical** | **Fixed but not fully verified** | Server-side default-deny authorization implemented in `src/lib/auth/rbac.ts`, `src/lib/auth/utils.ts`, and `src/lib/auth/actions.ts`. Auto-provisioning of arbitrary active users blocked. Client metadata spoofing rejected. 10/10 security tests passing. Prisma schema updated with `Role` enum and `role` column; migration and rollback SQL prepared in `prisma/migrations/20261019163000_add_user_roles/`. Execution pending production database deployment approval. |
 | **HK-SEC-002** | **Critical** | **Fixed and verified** | Storage deletion endpoint (`/api/blog/media/delete`) secured with explicit bucket allowlist (`blog-assets`, `portfolio-assets`), strict path traversal prevention, content scope regex, and safe error masking. 11/11 security tests passing. Live endpoint returns HTTP 401 Unauthorized for unauthenticated requests. |
-| **HK-SEC-003** | **Critical** | **Open (Pending Approval)** | Official advisory ranges verified against GitHub Security Database (`GHSA-p293-qw3h-jr36`, `GHSA-2xp9-vwfh-vxw4`, `GHSA-6gpp-xcg3-4w24`). Smallest compatible patched release identified as `16.3.3` (or `16.3.8` for complete 16.3.x patch coverage). Awaiting user authorization to apply dependency upgrade. |
+| **HK-SEC-003** | **Critical** | **Fixed and verified** | Upgraded `next` and `@next/third-parties` from `16.2.9` to `16.4.2`. Resolves `GHSA-p293-qw3h-jr36` (Windows RCE), `GHSA-2xp9-vwfh-vxw4` (AVIF Image RCE), `GHSA-6gpp-xcg3-4w24` (Turbopack middleware bypass), `GHSA-vcvr-r3jv-pc5j` (ImageResponse RCE), `GHSA-4jqv-mc3x-m676`, `GHSA-cjq9-62q9-8jv4` (SSRF), and all other branch advisories. Verified clean with `npm audit`, `tsc --noEmit`, `npm run lint`, and `npm run build` (51/51 pages generated). |
 | **HK-SEC-004** | **High** | **Fixed and verified** | Removed `&& process.env.NODE_ENV !== 'development'` in `src/middleware.ts`. Authentication and authorization are enforced consistently across all development, staging, preview, and production environments. |
 | **HK-SEC-005** | **High** | **Fixed and verified** | Integrated DOMPurify sanitization in `src/components/blog/HTMLRenderer.tsx` with safe isomorphic fallback, preventing stored XSS while preserving legitimate heading anchor IDs. |
 | **HK-SEC-006** | **High** | **Fixed and verified** | Removed `dangerouslyAllowLocalIP: true` and wildcard `{ protocol: "https", hostname: "**" }` in `next.config.ts`. Only approved remote patterns (Unsplash, Supabase, Google, LinkedIn, GitHub) are permitted. |
@@ -35,36 +35,52 @@ Targeted remediation has commenced focusing on the **Critical** findings (HK-SEC
 ## 2. Details of Remediated Critical & High Findings
 
 ### 🔴 HK-SEC-001: Universal Admin Escalation & Missing RBAC
-- **Status:** `Partially remediated`
-- **Files Modified:**
-  - `src/lib/auth/rbac.ts` (created): Pure server-side authorization policy with `assertAdminAuthorization` and `isAuthorizedAdminEmail`.
-  - `src/lib/auth/utils.ts` (updated): Enforces server-side checks in `verifyAdminAuth()`, rejecting inactive users, non-admin roles, and unlisted emails. Ignores client metadata claims.
-  - `src/lib/auth/actions.ts` (updated): Completely removed auto-provisioning of unvetted users into active administrative profiles; signs out unauthorized users immediately.
+- **Status:** `Fixed but not fully verified`
+- **Application Hardening Completed:**
+  - `src/lib/auth/rbac.ts`: Pure server-side authorization policy with `assertAdminAuthorization` and `isAuthorizedAdminEmail`.
+  - `src/lib/auth/utils.ts`: Enforces server-side checks in `verifyAdminAuth()`, rejecting inactive users, non-admin roles, and unlisted emails. Completely ignores client metadata claims.
+  - `src/lib/auth/actions.ts`: Completely removed auto-provisioning of unvetted users into active administrative profiles; signs out unauthorized users immediately upon login.
+  - `prisma/schema.prisma`: Added `enum Role { ADMIN, USER }` and `role Role @default(USER)` to `User` model, with index `@@index([role])`. Verified with `npx prisma validate`.
+  - `prisma/migrations/20261019163000_add_user_roles/`: Prepared `migration.sql` (adds `Role` enum and `role` column with safe `USER` default, non-destructive to existing users) and `rollback.sql` (safely drops column and enum if reverted).
+- **Administrator Provisioning Approach:**
+  - Server allowlist enforced via `ADMIN_EMAILS` environment variable.
+  - Migration script includes templated admin promotion query: `UPDATE "users" SET "role" = 'ADMIN' WHERE LOWER("email") = LOWER('YOUR_ADMIN_EMAIL');`.
+  - Placeholder `YOUR_ADMIN_EMAIL` used to avoid guessing administrator credentials or exposing secrets.
 - **Verification Evidence:**
-  - `tests/security/admin-rbac.test.ts`: 10 test cases covering unauthenticated access, newly registered users, non-admin roles, client-side metadata manipulation, and authorized admin logins (All 10 PASSED).
-- **Remaining Action Requiring User Approval:**
-  - Database schema migration adding `enum Role { ADMIN, USER }` and `role Role @default(USER)` to `prisma/schema.prisma` and backfilling existing legitimate admin accounts.
+  - `tests/security/admin-rbac.test.ts`: 10/10 test cases passing (unauthenticated access rejection, newly registered user denial, non-admin role rejection, client metadata spoofing resistance, and case-insensitive admin email matching).
+  - Schema validated with `npx prisma validate` (Exit Code: 0).
+- **Environment & Execution Isolation:**
+  - In accordance with safety rules, no migrations were executed against shared or production databases. An isolated local PostgreSQL database was not available.
+  - The migration is prepared locally and left unapplied pending authorized execution on the target database during deployment.
 
 ### 🔴 HK-SEC-002: Arbitrary Storage Deletion via Service Role
 - **Status:** `Fixed and verified`
 - **Files Modified:**
-  - `src/lib/storage/validation.ts` (created): Strict storage payload validation module enforcing bucket allowlists, traversal rejection (`..`, `\`, `//`, `\0`), and media path format.
-  - `src/app/api/blog/media/delete/route.ts` (updated): Hardened with `validateDeletePayload()`, `verifyAdminAuth()`, supports both `POST` and `DELETE`, and masks internal storage errors into safe generic responses.
+  - `src/lib/storage/validation.ts`: Strict storage payload validation module enforcing bucket allowlists (`blog-assets`, `portfolio-assets`), traversal rejection (`..`, `\`, `//`, `\0`), and media path format.
+  - `src/app/api/blog/media/delete/route.ts`: Hardened with `validateDeletePayload()`, `verifyAdminAuth()`, supports both `POST` and `DELETE`, and masks internal storage errors into safe generic responses.
 - **Verification Evidence:**
   - `tests/security/storage-delete.test.ts`: 11 test cases covering arbitrary bucket targeting, path traversal attacks, malicious extensions, malformed JSON, and valid deletion payloads (All 11 PASSED).
   - Live local test: Unauthenticated request to `POST /api/blog/media/delete` returns `401 Unauthorized` with `{"success":false,"error":"Unauthorized"}`.
 
 ### 🔴 HK-SEC-003: Known Next.js Runtime CVEs
-- **Status:** `Open (Pending Approval)`
-- **Authoritative Advisory Verification:**
-  - `GHSA-6gpp-xcg3-4w24` (High): App Router middleware bypass using Turbopack — affected `>=16.0.0 <16.2.11`.
-  - `GHSA-p293-qw3h-jr36` (Critical): Unauthenticated RCE on Windows servers — affected `>=16.0.0 <16.3.3`.
-  - `GHSA-2xp9-vwfh-vxw4` (Critical): Unauthenticated RCE in Image Optimization via AVIF — affected `>=16.0.0 <16.3.3`.
-  - Additional advisories in branch: `GHSA-vcvr-r3jv-pc5j` (affects `<16.3.6`), `GHSA-4jqv-mc3x-m676` & `GHSA-cjq9-62q9-8jv4` (affects `<16.3.8`).
-- **Proposed Patch Options:**
-  - **Option 1 (Smallest compatible patch):** Upgrade `next` and `@next/third-parties` from `16.2.9` to `16.3.3`. Resolves all 3 specified advisories with minimal changes.
-  - **Option 2 (Comprehensive 16.3 patch):** Upgrade to `16.3.8`. Resolves all known advisories across the 16.3 branch.
-- **Awaiting:** User confirmation to modify `package.json` and `package-lock.json`.
+- **Status:** `Fixed and verified`
+- **Version Upgrade:**
+  - `next`: `16.2.9` → `16.4.2`
+  - `@next/third-parties`: `^16.2.9` → `^16.4.2`
+- **Verified Advisories Remediated:**
+  - `GHSA-p293-qw3h-jr36` (Critical, CVSS 9.8): Unauthenticated RCE on Windows servers (affected `>=16.0.0 <16.3.3`, patched in `16.3.3+`).
+  - `GHSA-2xp9-vwfh-vxw4` (Critical, CVSS 9.0): Unauthenticated RCE in Image Optimization via AVIF (affected `>=16.0.0 <16.3.3`, patched in `16.3.3+`).
+  - `GHSA-6gpp-xcg3-4w24` (High): App Router middleware bypass using Turbopack (affected `>=16.0.0 <16.2.11`, patched in `16.2.11+`).
+  - `GHSA-vcvr-r3jv-pc5j` (Critical, CVSS 9.8): Unauthenticated RCE in `next/og` `ImageResponse` (affected `>=16.2.0 <16.3.6`, patched in `16.3.6+`).
+  - `GHSA-4jqv-mc3x-m676` (Moderate): Cache-key injection (affected `<16.3.8`, patched in `16.3.8+`).
+  - `GHSA-cjq9-62q9-8jv4` (High): SSRF in Image Optimization (affected `<16.3.8`, patched in `16.3.8+`).
+  - `GHSA-f87g-xv8r-7p7x`, `GHSA-mcj8-r9mp-w47p`, `GHSA-39w2-rjm5-chcv`: All resolved in `16.4.2`.
+- **Verification Evidence:**
+  - `npm ls next @next/third-parties`: Confirmed `16.4.2` installed cleanly.
+  - `npm audit`: Clean (0 vulnerabilities in Next.js).
+  - `npx tsc --noEmit`: Clean (Exit Code: 0, 0 errors).
+  - `npm run lint`: Clean (Exit Code: 0, 0 errors, 0 warnings).
+  - `npm run build`: Success (Exit Code: 0, 51/51 pages compiled, sitemaps generated).
 
 ### 🟠 HK-SEC-004: Edge Middleware Development Bypass
 - **Status:** `Fixed and verified`
@@ -92,20 +108,21 @@ Targeted remediation has commenced focusing on the **Critical** findings (HK-SEC
 
 - **TypeScript Compilation (`npx tsc --noEmit`):** PASSED (Exit Code: 0, 0 errors).
 - **ESLint Quality Check (`npm run lint`):** PASSED (Exit Code: 0, 0 errors, 0 warnings).
-  - All 74 errors and 25 warnings fully remediated with strict typing and React 19 hook purity standards.
 - **Automated Security Unit Tests (`node --test`):** 21/21 PASSED (Exit Code: 0).
-  - 10 tests in `tests/security/admin-rbac.test.ts`
-  - 11 tests in `tests/security/storage-delete.test.ts`
+  - 10 tests in `tests/security/admin-rbac.test.ts` (Exit Code: 0).
+  - 11 tests in `tests/security/storage-delete.test.ts` (Exit Code: 0).
+- **Prisma Schema Validation (`npx prisma validate`):** PASSED (Exit Code: 0).
 - **Production Build (`npm run build`):** PASSED (Exit Code: 0).
   - All 51 static/SSG pages successfully compiled.
   - Sitemaps successfully generated.
 
 ---
 
-## 4. Pending Actions Requiring User Approval
+## 4. Pending Actions Before Production Deployment
 
-1. **Approval for Database Schema Migration & Role Backfill (Task A):**
-   - Apply `Role` enum to Prisma schema and execute migration to add `role` column to `users` table.
-   - Designate existing administrative email addresses in database / `ADMIN_EMAILS` environment variable.
-2. **Approval for Next.js Upgrade (Task C):**
-   - Approve upgrading `next` and `@next/third-parties` to `16.3.3` (or `16.3.8`).
+1. **Production Database Role Migration Execution (HK-SEC-001):**
+   - Execute prepared migration `prisma/migrations/20261019163000_add_user_roles/migration.sql` against the production PostgreSQL instance during the deployment maintenance window.
+   - Execute administrator provisioning query for the authorized administrator:
+     `UPDATE "users" SET "role" = 'ADMIN' WHERE LOWER("email") = LOWER('YOUR_ADMIN_EMAIL');`
+   - Configure `ADMIN_EMAILS` environment variable in Vercel project settings with the authorized administrator email(s).
+   - In case of unexpected issues, apply `prisma/migrations/20261019163000_add_user_roles/rollback.sql`.

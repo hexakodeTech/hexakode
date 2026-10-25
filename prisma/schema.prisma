@@ -16,6 +16,11 @@ datasource db {
 // Enums
 // ─────────────────────────────────────────────
 
+enum Role {
+  ADMIN
+  USER
+}
+
 enum UserStatus {
   ACTIVE
   INACTIVE
@@ -58,6 +63,7 @@ model User {
   name         String
   email        String     @unique
   passwordHash String?
+  role         Role       @default(USER)
   status       UserStatus @default(ACTIVE)
   lastLoginAt  DateTime?
   createdAt    DateTime   @default(now())
@@ -68,6 +74,7 @@ model User {
   approvedResets        PasswordResetRequest[] @relation("PasswordResetApprover")
 
   @@index([email])
+  @@index([role])
   @@index([status])
   @@map("users")
 }

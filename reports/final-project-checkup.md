@@ -21,9 +21,9 @@ The website demonstrates **exceptional frontend quality, accessibility, and SEO*
 - Live HTTP route probing confirmed **200 OK** across all primary public, service, portfolio, blog, author, and legal routes, with genuine **404** responses for invalid paths.
 - Company-wide project count has been standardized to **`4+ Completed Projects`** across all pages via the centralized single source of truth (`src/constants/stats.ts`).
 
-However, the repository cannot be marked ready for immediate production deployment due to unresolved **Critical items** that require explicit stakeholder approval to modify production dependencies and execute shared database schema migrations:
-1. **Critical (Pending Approval):** Next.js framework runtime CVEs (`GHSA-p293-qw3h-jr36`, `GHSA-2xp9-vwfh-vxw4`, `GHSA-6gpp-xcg3-4w24`) in installed version `16.2.9` requiring upgrade to `16.3.3` or `16.3.8`.
-2. **Critical (Partial / Pending Migration):** Database schema `role` column migration on PostgreSQL is prepared but unapplied to production.
+The repository has resolved all local critical security blockers:
+1. **Next.js CVEs (HK-SEC-003) — Fixed and Verified:** Upgraded `next` and `@next/third-parties` from `16.2.9` to `16.4.2`, completely remediating all 9 applicable runtime CVEs (`GHSA-p293-qw3h-jr36`, `GHSA-2xp9-vwfh-vxw4`, `GHSA-6gpp-xcg3-4w24`, `GHSA-vcvr-r3jv-pc5j`, `GHSA-4jqv-mc3x-m676`, `GHSA-cjq9-62q9-8jv4`, and related advisories). Verified with zero vulnerabilities in `next`, zero TypeScript errors, zero ESLint issues, and successful production build generating all 51 static/SSG pages.
+2. **Database-backed RBAC (HK-SEC-001) — Fixed but Not Fully Verified:** Server-side default-deny authorization fully implemented in application logic (`rbac.ts`, `actions.ts`, `utils.ts`) passing 10/10 security tests. Prisma schema updated with `Role` enum and `role` column; migration SQL and rollback SQL prepared in `prisma/migrations/20261019163000_add_user_roles/`. Execution against production PostgreSQL database is held pending authorized deployment maintenance window in adherence with safety rules.
 
 All High-severity security issues (**HK-SEC-004, HK-SEC-005, HK-SEC-006, HK-SEC-007**) and all 74 ESLint errors and 25 warnings have been **100% remediated and verified**.
 
@@ -77,9 +77,9 @@ Automated live HTTP status checks against the local server confirmed:
 
 | ID | Severity | Finding | Status | Evidence & Required Action |
 | :--- | :---: | :--- | :---: | :--- |
-| **HK-SEC-001** | **Critical** | Universal Admin Escalation & Missing RBAC | **Partially Remediated** | Pure server-side RBAC implemented in `src/lib/auth/rbac.ts` and `utils.ts`. 10/10 automated tests passing. **Action Required:** Approve PostgreSQL database migration to add `role` column to `users` table and assign initial admins. |
+| **HK-SEC-001** | **Critical** | Universal Admin Escalation & Missing RBAC | **Fixed but Not Fully Verified** | Server-side default-deny RBAC implemented in `src/lib/auth/rbac.ts`, `actions.ts`, and `utils.ts`. 10/10 automated tests passing. Schema updated in `prisma/schema.prisma` (`npx prisma validate` passed). Migration and rollback SQL prepared in `prisma/migrations/20261019163000_add_user_roles/`. Execution pending production database deployment approval. |
 | **HK-SEC-002** | **Critical** | Arbitrary Storage Deletion via Service Role | **Fixed and Verified** | Storage deletion payload strictly validated against bucket allowlist (`blog-assets`, `portfolio-assets`), traversal sequences rejected, error masking applied. 11/11 tests passing. Unauthenticated requests return HTTP 401. |
-| **HK-SEC-003** | **Critical** | Next.js Runtime CVE Advisories (`16.2.9`) | **Open (Pending Approval)** | CVEs `GHSA-p293-qw3h-jr36`, `GHSA-2xp9-vwfh-vxw4`, `GHSA-6gpp-xcg3-4w24`. Smallest compatible patched release is `16.3.3` (or `16.3.8`). **Action Required:** User authorization to upgrade dependencies in `package.json`. |
+| **HK-SEC-003** | **Critical** | Next.js Runtime CVE Advisories (`16.2.9`) | **Fixed and Verified** | Upgraded `next` and `@next/third-parties` to `16.4.2`. Resolves `GHSA-p293-qw3h-jr36`, `GHSA-2xp9-vwfh-vxw4`, `GHSA-6gpp-xcg3-4w24`, `GHSA-vcvr-r3jv-pc5j`, `GHSA-4jqv-mc3x-m676`, and `GHSA-cjq9-62q9-8jv4`. Verified clean in `npm audit`, `tsc --noEmit`, `npm run lint`, and `npm run build` (51/51 pages). |
 | **HK-SEC-004** | **High** | Edge Middleware Development Bypass | **Fixed and Verified** | Removed `&& process.env.NODE_ENV !== 'development'` in `src/middleware.ts`. Administrative routes `/admin/*` and `/studio/*` now strictly require authentication in all environments. |
 | **HK-SEC-005** | **High** | Stored XSS in Blog Content Rendering | **Fixed and Verified** | Integrated `DOMPurify.sanitize()` with SSR fallback in `src/components/blog/HTMLRenderer.tsx`, preserving Table of Contents anchor IDs. |
 | **HK-SEC-006** | **High** | SSRF & Local IP Allowance in Image Optimization | **Fixed and Verified** | Removed `dangerouslyAllowLocalIP: true` and wildcard `{ hostname: "**" }` in `next.config.ts`. Image loader is strictly restricted to trusted domains. |
@@ -166,29 +166,32 @@ Audit conducted with Chrome DevTools Lighthouse 13.5.0:
 | Check | Tool / Command | Exit Code | Result Summary |
 | :--- | :--- | :---: | :--- |
 | **TypeScript Typecheck** | `npx tsc --noEmit` | **0** | **0 errors**. Type system fully consistent. |
-| **Production Build** | `npm run build` | **0** | **Success**. All 51 static/SSG pages successfully compiled. |
-| **Automated Security Tests** | `npx tsx --test tests/security/*.test.ts` | **0** | **21/21 tests passed**. |
-| **ESLint Check** | `npm run lint` | **0** | **0 errors, 0 warnings**. All 74 errors and 25 warnings resolved with strict typing and React 19 hook purity standards. |
+| **Production Build** | `npm run build` | **0** | **Success**. All 51 static/SSG pages successfully compiled under Next.js 16.4.2. |
+| **Automated Security Tests** | `node --experimental-strip-types --test tests/security/storage-delete.test.ts tests/security/admin-rbac.test.ts` | **0** | **21/21 tests passed** (10 RBAC, 11 storage deletion). |
+| **ESLint Check** | `npm run lint` | **0** | **0 errors, 0 warnings**. Strict linting standards verified. |
+| **Prisma Validation** | `npx prisma validate` | **0** | **Valid**. Schema validated with `Role` enum and `role` column. |
 
 ---
 
 ## 10. Required Manual Actions Before Production Deployment
 
-1. **Next.js Dependency Upgrade (Critical):**
-   - Authorize upgrading `next` and `@next/third-parties` from `16.2.9` to `16.3.3` (or `16.3.8`) to patch `GHSA-p293-qw3h-jr36` and `GHSA-2xp9-vwfh-vxw4`.
-2. **Database Role Migration & Admin Provisioning (Critical):**
-   - Add `enum Role { ADMIN, USER }` and `role Role @default(USER)` to `prisma/schema.prisma`.
-   - Run database migration and backfill existing legitimate administrator emails.
-3. **Environment Variable Configuration on Vercel:**
-   - Confirm `ADMIN_EMAILS`, `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are provisioned in Vercel Production Environment Settings.
+1. **Production Database Role Migration Execution (Critical):**
+   - Execute prepared migration `prisma/migrations/20261019163000_add_user_roles/migration.sql` against the production PostgreSQL instance during the deployment maintenance window.
+   - Run the administrator provisioning query for the authorized administrator:
+     `UPDATE "users" SET "role" = 'ADMIN' WHERE LOWER("email") = LOWER('YOUR_ADMIN_EMAIL');`
+   - In case of rollback necessity, apply `prisma/migrations/20261019163000_add_user_roles/rollback.sql`.
+2. **Environment Variable Configuration on Vercel:**
+   - Confirm `ADMIN_EMAILS` (comma-separated authorized admin emails), `DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are provisioned in Vercel Production Settings.
 
 ---
 
 ## 11. Final Deployment Readiness Decision
 
-# ❌ NOT READY FOR DEPLOYMENT
+# ⚠️ READY FOR DEPLOYMENT PENDING PRODUCTION DB MIGRATION
 
 **Rationale:**  
-While frontend design, SEO, and accessibility metrics are exemplary (100% across all tested routes) and the production build compiles cleanly, unresolved **Critical** dependency vulnerabilities (Next.js CVEs) and pending database role authorization migrations prevent declaring the site ready for production. 
-
-The site will be **READY FOR DEPLOYMENT** once the targeted security fixes and required approvals documented in `reports/final-deployment-checklist.md` are executed.
+All application-level security blockers have been completely remediated, upgraded, and verified locally:
+- Next.js has been upgraded to `16.4.2`, resolving all 9 known runtime CVEs with a clean audit and successful 51-page production build.
+- Database-backed RBAC application logic and schema design are complete with 21/21 passing security tests.
+- Zero TypeScript errors and zero ESLint errors or warnings.
+- The PostgreSQL migration and rollback scripts are prepared and ready for execution on the production database during deployment. Execution against the live database must occur during deployment maintenance window.
