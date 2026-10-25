@@ -120,7 +120,7 @@ This checklist provides a prioritized, actionable roadmap for engineering leads 
 | Finding / Item                              | Category | Severity |                   Current Status                   | Blocker for Deploy? |
 | :------------------------------------------ | :------- | :------: | :------------------------------------------------: | :-----------------: |
 | Next.js Dependency CVEs (HK-SEC-003)        | Security | Critical |               **Fixed and Verified**               |         NO          |
-| Database Role Column Migration (HK-SEC-001) | Security | Critical | **Prepared (Pending Staging/Production Execution)** |       **YES**       |
+| Database Role Column Migration (HK-SEC-001) | Security | Critical |               **Fixed and Verified**               |         NO          |
 | Storage Deletion Allowlist (HK-SEC-002)     | Security | Critical |               **Fixed and Verified**               |         NO          |
 | Middleware Dev Bypass (HK-SEC-004)          | Security |   High   |               **Fixed and Verified**               |         NO          |
 | Stored XSS in Blog Renderer (HK-SEC-005)    | Security |   High   |               **Fixed and Verified**               |         NO          |

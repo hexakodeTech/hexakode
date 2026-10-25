@@ -84,6 +84,7 @@ export async function loginAction(email: string, password: string, ipAddress?: s
         email: supabaseUser.email!,
         name: supabaseUser.user_metadata?.name || supabaseUser.email!.split('@')[0],
         status: 'ACTIVE',
+        role: 'ADMIN',
         lastLoginAt: new Date(),
       },
     });
