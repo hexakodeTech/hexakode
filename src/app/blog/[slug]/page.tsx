@@ -7,11 +7,11 @@ import ReadingProgress from "@/components/blog/ReadingProgress";
 import BlogArticleView from "@/components/blog/BlogArticleView";
 import {
   getPublishedBlogBySlug,
-  getRelatedBlogs,
   getAllPublishedBlogSlugs,
   incrementBlogViews,
 } from "@/modules/blog/services/blog.service";
 import { extractFaqEntries } from "@/modules/blog/utils/helpers";
+import { resolveAuthor } from "@/modules/blog/constants/authors";
 
 export const revalidate = 60;
 
@@ -19,38 +19,45 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+import {
+  constructMetadata,
+  clampTitle,
+  clampDescription,
+  constructBlogPostingJsonLd,
+  constructBreadcrumbJsonLd,
+  safeJsonLdStringify,
+} from "@/lib/seo";
+
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const { slug } = await props.params;
   const post = await getPublishedBlogBySlug(slug).catch(() => null);
-  if (!post) return { title: "Article Not Found | HexaKode" };
+  if (!post) {
+    return {
+      title: "Blog Post Not Found | HexaKode",
+      robots: { index: false, follow: false },
+    };
+  }
 
-  const title = post.seoTitle || `${post.title} | HexaKode Blog`;
-  const description = post.metaDescription || post.excerpt || "";
-  const canonical = post.canonicalUrl || `/blog/${post.slug}`;
-  const ogImage = post.ogImage || post.featuredImage || undefined;
+  const fallbackTitle = post.title.length + 11 <= 59 ? `${post.title} | HexaKode` : post.title;
+  const title = clampTitle(post.seoTitle || fallbackTitle);
+  const description = clampDescription(post.metaDescription || post.excerpt || "");
+  const rawCanonical = post.canonicalUrl?.trim();
+  const canonical = rawCanonical
+    ? rawCanonical.replace(/^https?:\/\/www\.hexakode\.in/, "https://hexakode.in")
+    : `/blog/${post.slug}`;
+  const image = post.ogImage || post.featuredImage;
 
-  return {
+  return constructMetadata({
     title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      title,
-      description,
-      url: canonical,
-      type: "article",
-      publishedTime: post.publishedAt?.toISOString(),
-      modifiedTime: post.updatedAt.toISOString(),
-      authors: [post.authorName],
-      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630, alt: title }] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-    robots: { index: true, follow: true },
-  };
+    path: canonical,
+    image,
+    imageAlt: title,
+    type: "article",
+    publishedTime: post.publishedAt?.toISOString(),
+    modifiedTime: (post.contentUpdatedAt || post.publishedAt || post.createdAt).toISOString(),
+    authors: [resolveAuthor(post.authorName).name],
+  });
 }
 
 export async function generateStaticParams() {
@@ -67,53 +74,29 @@ export default async function BlogDetailPage(props: PageProps) {
   // Async: increment views (non-blocking)
   incrementBlogViews(post.id).catch(() => {});
 
+  const resolvedAuthor = resolveAuthor(post.authorName);
   const faqEntries = extractFaqEntries(post.content);
   const pageUrl = `/blog/${post.slug}`;
   const displayImage = post.featuredImage || "/images/blog-placeholder.svg";
 
-  // Article JSON-LD
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
+  // BlogPosting JSON-LD
+  const blogPostingJsonLd = constructBlogPostingJsonLd({
+    slug: post.slug,
     headline: post.title,
     description: post.excerpt || post.metaDescription,
+    datePublished: post.publishedAt || post.createdAt,
+    dateModified: post.contentUpdatedAt || post.publishedAt || post.createdAt,
+    authorName: resolvedAuthor.name,
+    authorSlug: resolvedAuthor.slug,
     image: displayImage,
-    datePublished: post.publishedAt?.toISOString(),
-    dateModified: post.updatedAt.toISOString(),
-    author: { "@type": "Person", name: post.authorName },
-    publisher: {
-      "@type": "Organization",
-      name: "HexaKode",
-      logo: { "@type": "ImageObject", url: "/logo.svg" },
-    },
-    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
-  };
+  });
 
   // Breadcrumb JSON-LD
-  const SITE_URL = "https://www.hexakode.in";
-  const breadcrumbJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: new URL("/", SITE_URL).toString(),
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Blog",
-        item: new URL("/blog", SITE_URL).toString(),
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: post.title,
-      },
-    ],
-  };
+  const breadcrumbJsonLd = constructBreadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Blog", path: "/blog" },
+    { name: post.title, path: `/blog/${post.slug}` },
+  ]);
 
   // FAQ JSON-LD
   const faqJsonLd = faqEntries.length > 0 ? {
@@ -128,14 +111,25 @@ export default async function BlogDetailPage(props: PageProps) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      {faqJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(blogPostingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(breadcrumbJsonLd) }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqJsonLd) }}
+        />
+      )}
 
       <Navbar />
       <ReadingProgress />
 
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-28 outline-none">
         <BlogArticleView post={post} pageUrl={pageUrl} />
       </main>
 

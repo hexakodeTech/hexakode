@@ -9,7 +9,7 @@ export interface BlogCardProps {
     title: string;
     slug: string;
     shortDescription: string;
-    featuredImage: any;
+    featuredImage: string | null | undefined | Record<string, unknown>;
     _featuredImageUrl?: string;
     publishedAt: string;
     readingTime?: number;
@@ -31,7 +31,7 @@ export default function BlogCard({ post }: BlogCardProps) {
           src={imageUrl}
           alt={post.title}
           fill
-          sizes="(max-width: 768px) 100vw, 33vw"
+          sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) 50vw, 33vw"
           className="object-cover group-hover:scale-105 transition-transform duration-500"
           loading="lazy"
         />
@@ -46,14 +46,14 @@ export default function BlogCard({ post }: BlogCardProps) {
       <div className="flex-1 p-6 flex flex-col justify-between">
         <div>
           {/* Metadata Row */}
-          <div className="flex items-center gap-4 text-[11px] font-medium text-slate-400 mb-4">
+          <div className="flex items-center gap-4 text-[11px] font-medium text-slate-600 mb-4">
             <span className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" focusable="false" />
               {formatPublishDate(post.publishedAt)}
             </span>
             {post.readingTime && (
               <span className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" focusable="false" />
                 {post.readingTime} min read
               </span>
             )}
@@ -64,7 +64,7 @@ export default function BlogCard({ post }: BlogCardProps) {
               {post.title}
             </Link>
           </h3>
-          <p className="text-slate-500 text-sm leading-relaxed mt-3 line-clamp-3">
+          <p className="text-slate-600 text-sm leading-relaxed mt-3 line-clamp-3">
             {post.shortDescription}
           </p>
         </div>
@@ -73,10 +73,11 @@ export default function BlogCard({ post }: BlogCardProps) {
         <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between">
           <Link
             href={`/blog/${post.slug}`}
+            aria-label={`Read article: ${post.title}`}
             className="inline-flex items-center text-xs font-bold text-navy-dark tracking-wide uppercase group-hover:text-primary transition-colors duration-200"
           >
             <span>Read Article</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+            <ArrowRight className="w-3.5 h-3.5 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" focusable="false" />
           </Link>
         </div>
       </div>

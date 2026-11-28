@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag, revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/auth/utils";
 import { getBlogs, createBlog } from "@/modules/blog/services/blog.service";
 import { createBlogSchema } from "@/modules/blog/validation/schemas";
-import { BlogStatus } from "@/modules/blog/types/blog";
+import { BlogStatus, CreateBlogInput } from "@/modules/blog/types/blog";
 
 // GET /api/blog — list blogs
 export async function GET(req: NextRequest) {
@@ -44,10 +45,14 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 });
     }
-    const blog = await createBlog(parsed.data as any);
+    const blog = await createBlog(parsed.data as CreateBlogInput);
+    try {
+      revalidateTag("recent-posts", "max");
+      revalidatePath("/", "layout");
+    } catch {}
     return NextResponse.json({ success: true, blog }, { status: 201 });
-  } catch (error: any) {
-    if (error?.code === "P2002") {
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === "P2002") {
       return NextResponse.json({ success: false, error: "A blog with this slug already exists" }, { status: 409 });
     }
     console.error("[POST /api/blog]", error);

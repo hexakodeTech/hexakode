@@ -34,9 +34,9 @@ export default function PortfolioGallery({ images }: PortfolioGalleryProps) {
   return (
     <div className="flex flex-col gap-6 mt-12 pt-12 border-t border-outline-variant/10">
       <div>
-        <h3 className="font-headline-md text-headline-sm text-on-background mb-2 uppercase tracking-wider border-l-2 border-secondary pl-4">
+        <h2 className="font-headline-md text-headline-sm text-on-background mb-2 uppercase tracking-wider border-l-2 border-secondary pl-4">
           Project Gallery
-        </h3>
+        </h2>
         <p className="font-body-sm text-xs text-on-surface-variant/70 pl-5">
           Visual documentation and platform highlights. Click any image to enlarge.
         </p>
@@ -51,9 +51,6 @@ export default function PortfolioGallery({ images }: PortfolioGalleryProps) {
         )}
       >
         {activeImages.map((img, idx) => {
-          const isSupabase =
-            img.url.includes("supabase.co") || img.url.includes("/storage/v1/object/");
-
           return (
             <button
               key={img.url}
@@ -70,13 +67,11 @@ export default function PortfolioGallery({ images }: PortfolioGalleryProps) {
                 src={img.url}
                 alt={img.alt}
                 fill
-                priority={isSingle}
-                loading={isSingle ? undefined : "lazy"}
-                unoptimized={isSupabase}
+                loading="lazy"
                 sizes={
                   isSingle
-                    ? "(max-width: 1024px) 100vw, 66vw"
-                    : "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    ? "(max-width: 1024px) calc(100vw - 32px), 66vw"
+                    : "(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) 50vw, 33vw"
                 }
                 onError={() => handleImageError(img.url)}
                 className="object-cover grayscale-[15%] group-hover:grayscale-0 group-hover:scale-103 transition-all duration-500 ease-out z-10"

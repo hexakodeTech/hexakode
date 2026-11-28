@@ -1,9 +1,7 @@
-"use client";
-
-import React, { useMemo } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, Tag } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Tag, User } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 import Breadcrumb from "@/components/blog/Breadcrumb";
@@ -12,10 +10,12 @@ import TableOfContents from "@/components/blog/TableOfContents";
 import ShareButtons from "@/components/blog/ShareButtons";
 import AuthorCard from "@/components/blog/AuthorCard";
 import NewsletterCTA from "@/components/blog/NewsletterCTA";
+import { resolveAuthor } from "@/modules/blog/constants/authors";
 import {
   formatBlogDate,
   calculateReadingTime,
   extractTableOfContents,
+  normalizeBlogHeadingHierarchy,
 } from "@/modules/blog/utils/helpers";
 
 export interface BlogArticleViewData {
@@ -26,6 +26,7 @@ export interface BlogArticleViewData {
   featuredImage?: string | null;
   publishedAt?: Date | string | null;
   createdAt?: Date | string | null;
+  contentUpdatedAt?: Date | string | null;
   category?: { name: string; slug?: string } | null;
   tags?: Array<{ id?: string; name: string } | { tagId?: string; tag: { name: string } }>;
   authorName?: string | null;
@@ -41,7 +42,7 @@ interface BlogArticleViewProps {
 export default function BlogArticleView({
   post,
   isPreview = false,
-  pageUrl = "https://www.hexakode.in/blog/preview",
+  pageUrl = "https://hexakode.in/blog/preview",
 }: BlogArticleViewProps) {
   const displayTitle = post.title || "Untitled Article";
   const displayImage =
@@ -49,28 +50,32 @@ export default function BlogArticleView({
       ? post.featuredImage
       : "/images/blog-placeholder.svg";
 
-  const readingTime = useMemo(
-    () => calculateReadingTime(post.content || ""),
-    [post.content]
-  );
+  const normalizedContent = normalizeBlogHeadingHierarchy(post.content || "", displayTitle);
+  const resolvedAuthor = resolveAuthor(post.authorName);
+  const readingTime = calculateReadingTime(normalizedContent);
+  const headings = extractTableOfContents(normalizedContent);
 
-  const headings = useMemo(
-    () => extractTableOfContents(post.content || ""),
-    [post.content]
-  );
-
-  const normalizedTags = useMemo(() => {
-    if (!post.tags) return [];
-    return post.tags.map((t: any, idx: number) => {
-      if (t.name) return { id: t.id || `tag-${idx}`, name: t.name };
-      if (t.tag?.name) return { id: t.tagId || `tag-${idx}`, name: t.tag.name };
-      return { id: `tag-${idx}`, name: String(t) };
-    });
-  }, [post.tags]);
+  const normalizedTags = !post.tags
+    ? []
+    : post.tags.map((t, idx: number) => {
+        if ("name" in t && typeof t.name === "string") return { id: t.id || `tag-${idx}`, name: t.name };
+        if ("tag" in t && t.tag?.name) return { id: t.tagId || `tag-${idx}`, name: t.tag.name };
+        return { id: `tag-${idx}`, name: String(t) };
+      });
 
   const displayDate = formatBlogDate(
     post.publishedAt || post.createdAt || new Date()
   );
+
+  // Reliable editorial last-updated date (only show when genuinely distinct from publication)
+  let displayLastUpdated: string | null = null;
+  if (post.contentUpdatedAt) {
+    const pubTime = (post.publishedAt ? new Date(post.publishedAt) : post.createdAt ? new Date(post.createdAt) : null)?.getTime();
+    const updatedTime = new Date(post.contentUpdatedAt).getTime();
+    if (!isNaN(updatedTime) && (!pubTime || updatedTime > pubTime)) {
+      displayLastUpdated = formatBlogDate(post.contentUpdatedAt);
+    }
+  }
 
   return (
     <div className="flex-1 flex flex-col w-full bg-background overflow-x-hidden">
@@ -83,7 +88,7 @@ export default function BlogArticleView({
           <Breadcrumb
             items={[
               { label: "Blog", href: "/blog" },
-              { label: displayTitle },
+              { label: displayTitle, href: pageUrl },
             ]}
           />
 
@@ -93,15 +98,30 @@ export default function BlogArticleView({
                 {post.category.name}
               </span>
             )}
-            <div className="flex items-center gap-4 text-xs font-semibold text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <Calendar className="w-4 h-4" />
-                {displayDate}
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+              <span className="flex items-center gap-1.5 text-slate-700">
+                <User className="w-4 h-4 text-secondary" aria-hidden="true" focusable="false" />
+                <Link
+                  href={`/blog/authors/${resolvedAuthor.slug}`}
+                  className="hover:text-primary transition-colors font-medium underline-offset-2 hover:underline"
+                >
+                  {resolvedAuthor.name}
+                </Link>
               </span>
+              <span className="flex items-center gap-1.5">
+                <Calendar className="w-4 h-4 text-slate-500" aria-hidden="true" focusable="false" />
+                <span>{displayDate}</span>
+              </span>
+              {displayLastUpdated && (
+                <span className="flex items-center gap-1.5 text-slate-700 bg-slate-200/80 px-2.5 py-0.5 rounded-full border border-slate-300 font-medium">
+                  <span className="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0" aria-hidden="true" />
+                  <span>Last updated: {displayLastUpdated}</span>
+                </span>
+              )}
               {readingTime > 0 && (
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-4 h-4" />
-                  {readingTime} min read
+                  <Clock className="w-4 h-4 text-slate-500" aria-hidden="true" focusable="false" />
+                  <span>{readingTime} min read</span>
                 </span>
               )}
             </div>
@@ -131,14 +151,15 @@ export default function BlogArticleView({
                 alt={displayTitle}
                 fill
                 priority
-                sizes="(max-width: 768px) 100vw, 800px"
+                fetchPriority="high"
+                sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) calc(100vw - 48px), 800px"
                 className="object-cover"
               />
             </div>
 
             {/* Rich Content Renderer */}
             <div className="mt-2">
-              <HTMLRenderer html={post.content || "<p className='text-slate-400 italic'>No content written yet.</p>"} />
+              <HTMLRenderer html={normalizedContent || "<p class='text-slate-400 italic'>No content written yet.</p>"} />
             </div>
 
             {/* Article Tags */}
@@ -147,9 +168,9 @@ export default function BlogArticleView({
                 {normalizedTags.map((t) => (
                   <span
                     key={t.id}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-50 text-slate-500 border border-slate-100 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold"
                   >
-                    <Tag className="w-3.5 h-3.5" />
+                    <Tag className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" focusable="false" />
                     {t.name}
                   </span>
                 ))}
@@ -160,8 +181,10 @@ export default function BlogArticleView({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10 pt-8 border-t border-slate-100 items-center">
               <AuthorCard
                 author={{
-                  name: post.authorName || "HexaKode Team",
-                  avatar: post.authorAvatar || undefined,
+                  name: resolvedAuthor.name,
+                  slug: resolvedAuthor.slug,
+                  role: resolvedAuthor.role,
+                  bio: resolvedAuthor.bio,
                 }}
               />
               <div className="flex md:justify-end">
@@ -175,9 +198,9 @@ export default function BlogArticleView({
             {!isPreview && (
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors group self-start border border-slate-100 rounded-xl px-4 py-2 bg-slate-50/30"
+                className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-navy-dark transition-colors group self-start border border-slate-200 rounded-xl px-4 py-2 bg-slate-50/70"
               >
-                <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" focusable="false" />
                 <span>Back to Blog</span>
               </Link>
             )}
@@ -185,7 +208,7 @@ export default function BlogArticleView({
             {headings.length > 0 ? (
               <TableOfContents headings={headings} />
             ) : (
-              <div className="bg-slate-50/50 rounded-2xl border border-slate-100 p-5 text-xs text-slate-400 italic">
+              <div className="bg-slate-50/50 rounded-2xl border border-slate-100 p-5 text-xs text-slate-600 italic">
                 Add H2 or H3 headings to auto-generate Table of Contents.
               </div>
             )}

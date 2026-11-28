@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createBlogSchema } from "@/modules/blog/validation/schemas";
 import { BlogListItem, BlogStatus } from "@/modules/blog/types/blog";
@@ -28,6 +27,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { getAllAuthors } from "@/modules/blog/constants/authors";
+
+interface BlogTaxonomyItem {
+  id: string;
+  name: string;
+  slug?: string;
+}
 
 interface BlogFormProps {
   initialData?: BlogListItem & {
@@ -41,7 +47,6 @@ interface BlogFormProps {
 }
 
 export default function BlogForm({ initialData }: BlogFormProps) {
-  const router = useRouter();
   const isEdit = !!initialData;
   const [currentPostId, setCurrentPostId] = useState<string | null>(initialData?.id || null);
 
@@ -57,7 +62,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
   const [featured, setFeatured] = useState(initialData?.featured || false);
   const [categoryId, setCategoryId] = useState(initialData?.category?.id || "");
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(
-    initialData?.tags?.map((t: any) => t.tag?.id || t.tagId) || []
+    initialData?.tags?.map((t: { tag?: { id: string }; tagId?: string }) => t.tag?.id || t.tagId || "") || []
   );
 
   // SEO states
@@ -68,8 +73,8 @@ export default function BlogForm({ initialData }: BlogFormProps) {
   const [ogImage, setOgImage] = useState(initialData?.ogImage || "");
 
   // Taxonomies
-  const [categories, setCategories] = useState<any[]>([]);
-  const [tags, setTags] = useState<any[]>([]);
+  const [categories, setCategories] = useState<BlogTaxonomyItem[]>([]);
+  const [tags, setTags] = useState<BlogTaxonomyItem[]>([]);
 
   // UI state
   const [activeTab, setActiveTab] = useState<"content" | "seo" | "author">("content");
@@ -89,8 +94,9 @@ export default function BlogForm({ initialData }: BlogFormProps) {
   // Refs for race-condition-free saving and queuing
   const isSavingRef = useRef(false);
   const hasPendingChangesRef = useRef(false);
-  const lastEditTimestampRef = useRef<number>(Date.now());
+  const lastEditTimestampRef = useRef<number>(0);
   const initialLoadRef = useRef(true);
+  const executeSaveRef = useRef<((targetStatus?: BlogStatus, isAutoSave?: boolean) => Promise<void>) | null>(null);
 
   // Create initial data snapshot string for dirty comparison
   const buildDataSnapshot = useCallback(
@@ -152,12 +158,20 @@ export default function BlogForm({ initialData }: BlogFormProps) {
     loadTaxonomies();
   }, []);
 
-  // Sync slug with title when title changes and slug is auto
-  useEffect(() => {
+  const handleTitleChange = (newTitle: string) => {
+    setTitle(newTitle);
     if (isSlugAuto && !isEdit) {
+      setSlug(generateSlug(newTitle));
+    }
+  };
+
+  const handleToggleSlugAuto = () => {
+    const next = !isSlugAuto;
+    setIsSlugAuto(next);
+    if (next && !isEdit) {
       setSlug(generateSlug(title));
     }
-  }, [title, isSlugAuto, isEdit]);
+  };
 
   // ── Mark Form Dirty on User Edits ──────────────────────────────────────────
   useEffect(() => {
@@ -285,7 +299,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
         } else {
           throw new Error(res.error || "Save failed");
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         setSaveStatus("error");
         if (targetStatus === "PUBLISHED") {
           setPublishButtonState("error");
@@ -295,7 +309,8 @@ export default function BlogForm({ initialData }: BlogFormProps) {
           setTimeout(() => setSaveButtonState("idle"), 3000);
         }
         if (!isAutoSave) {
-          toast.error(err?.message || "Save failed. Keep editing or retry.");
+          const message = err instanceof Error ? err.message : "Save failed. Keep editing or retry.";
+          toast.error(message);
         }
       } finally {
         isSavingRef.current = false;
@@ -303,7 +318,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
         // Execute queued save if user made edits while save was processing
         if (hasPendingChangesRef.current) {
           hasPendingChangesRef.current = false;
-          setTimeout(() => executeSave(undefined, true), 1000);
+          setTimeout(() => executeSaveRef.current?.(undefined, true), 1000);
         }
       }
     },
@@ -327,6 +342,10 @@ export default function BlogForm({ initialData }: BlogFormProps) {
       ogImage,
     ]
   );
+
+  useEffect(() => {
+    executeSaveRef.current = executeSave;
+  }, [executeSave]);
 
   // ── Auto Save Interval (Triggers after 60s of inactivity or dirty state) ──
   useEffect(() => {
@@ -657,7 +676,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                 <input
                   type="text"
                   value={title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  onChange={(e) => handleTitleChange(e.target.value)}
                   placeholder="Enter the title of the article..."
                   className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-2.5 text-sm text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 transition-all font-medium"
                   required
@@ -670,7 +689,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                   <label className="text-xs font-semibold text-primary">URL Slug</label>
                   <button
                     type="button"
-                    onClick={() => setIsSlugAuto(!isSlugAuto)}
+                    onClick={handleToggleSlugAuto}
                     className="text-[10px] text-secondary font-semibold hover:underline flex items-center gap-1"
                   >
                     <RefreshCw className="w-3 h-3" />
@@ -757,8 +776,14 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                 ) : (
                   <label className="flex flex-col items-center justify-center w-full aspect-video rounded-xl border-2 border-dashed border-outline-variant/50 hover:border-secondary/40 transition-all cursor-pointer bg-surface-container-low/20">
                     <div className="flex flex-col items-center p-4 text-center">
-                      <Upload className="w-5 h-5 text-on-surface-variant/45 mb-1.5" />
-                      <span className="text-xs font-bold text-primary">Upload Cover</span>
+                      {isUploading ? (
+                        <Loader2 className="w-5 h-5 text-secondary mb-1.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-5 h-5 text-on-surface-variant/45 mb-1.5" />
+                      )}
+                      <span className="text-xs font-bold text-primary">
+                        {isUploading ? "Uploading..." : "Upload Cover"}
+                      </span>
                       <span className="text-[9px] text-on-surface-variant/50 mt-0.5">
                         JPEG, PNG, WebP · Max 5MB
                       </span>
@@ -766,6 +791,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                     <input
                       type="file"
                       accept="image/*"
+                      disabled={isUploading}
                       onChange={(e) => handleImageUpload(e, "featured")}
                       className="hidden"
                     />
@@ -859,7 +885,7 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                   type="url"
                   value={canonicalUrl}
                   onChange={(e) => setCanonicalUrl(e.target.value)}
-                  placeholder="https://www.hexakode.in/blog/slug"
+                  placeholder="https://hexakode.in/blog/slug"
                   className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-2 text-xs text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 transition-all"
                 />
               </div>
@@ -878,10 +904,11 @@ export default function BlogForm({ initialData }: BlogFormProps) {
                     <input
                       type="file"
                       accept="image/*"
+                      disabled={isUploading}
                       onChange={(e) => handleImageUpload(e, "og")}
                       className="hidden"
                     />
-                    <Upload className="w-3.5 h-3.5" />
+                    {isUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                   </label>
                 </div>
               </div>
@@ -898,10 +925,27 @@ export default function BlogForm({ initialData }: BlogFormProps) {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-primary">Author Display Name</label>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {getAllAuthors().map((a) => (
+                    <button
+                      key={a.slug}
+                      type="button"
+                      onClick={() => setAuthorName(a.name)}
+                      className={`px-2.5 py-1 text-[11px] rounded-lg border transition-all ${
+                        authorName === a.name
+                          ? "bg-secondary text-primary font-bold border-secondary shadow-xs"
+                          : "bg-surface-container-lowest text-on-surface-variant border-outline-variant/30 hover:border-secondary/40"
+                      }`}
+                    >
+                      {a.name}
+                    </button>
+                  ))}
+                </div>
                 <input
                   type="text"
                   value={authorName}
                   onChange={(e) => setAuthorName(e.target.value)}
+                  placeholder="e.g. Navaneeth P P, Prajosh C, Prajith"
                   className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded-xl px-4 py-2 text-xs text-on-surface focus:outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 transition-all"
                 />
               </div>

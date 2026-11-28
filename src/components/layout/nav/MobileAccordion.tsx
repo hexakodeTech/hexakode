@@ -41,17 +41,19 @@ export default function MobileAccordion({
         aria-expanded={isOpen}
         type="button"
         className={cn(
-          "flex items-center justify-between min-h-[52px] px-3.5 rounded-xl text-[16px] font-medium tracking-tight transition-all duration-200 border-l-2 cursor-pointer text-left w-full select-none",
+          "flex items-center justify-between min-h-[52px] px-3.5 rounded-xl text-[16px] font-medium tracking-tight transition-all duration-200 border-l-2 cursor-pointer text-left w-full select-none focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none",
           isParentActive
             ? "text-secondary bg-secondary/5 border-secondary font-semibold"
             : "text-on-surface-variant hover:text-primary hover:bg-slate-50 border-transparent"
         )}
       >
         <div className="flex items-center gap-3">
-          <Icon className="w-4.5 h-4.5 text-secondary/80 shrink-0" />
+          <Icon className="w-4.5 h-4.5 text-secondary/80 shrink-0" aria-hidden="true" focusable="false" />
           <span>{title}</span>
         </div>
         <ChevronDown
+          aria-hidden="true"
+          focusable="false"
           className={cn(
             "w-4 h-4 transition-transform duration-300 shrink-0",
             isOpen ? "rotate-180 text-secondary" : "text-on-surface-variant/60"
@@ -77,14 +79,14 @@ export default function MobileAccordion({
                   href={item.href}
                   onClick={onCloseDrawer}
                   className={cn(
-                    "flex items-center gap-3 min-h-[48px] px-3.5 rounded-lg text-[14px] text-on-surface-variant hover:text-secondary hover:bg-slate-50 transition-colors select-none",
+                    "flex items-center gap-3 min-h-[48px] px-3.5 rounded-lg text-[14px] text-on-surface-variant hover:text-secondary hover:bg-slate-50 transition-colors select-none focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none",
                     isItemActive && "text-secondary font-semibold bg-secondary/5"
                   )}
                 >
-                  <ItemIcon className="w-4 h-4 text-secondary/70 shrink-0" />
+                  <ItemIcon className="w-4 h-4 text-secondary/70 shrink-0" aria-hidden="true" focusable="false" />
                   <span>{item.label}</span>
                   {item.isFutureReady && (
-                    <span className="text-[7.5px] uppercase tracking-wide bg-slate-100 text-slate-500 font-bold px-1.5 py-0.5 rounded-full scale-90 ml-auto">
+                    <span className="text-[7.5px] uppercase tracking-wide bg-slate-100 text-slate-600 font-bold px-1.5 py-0.5 rounded-full scale-90 ml-auto">
                       Soon
                     </span>
                   )}

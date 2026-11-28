@@ -236,8 +236,11 @@ export default function AdminHeader({ onMenuToggle }: HeaderProps) {
   }, [showProfile]);
 
   // ── Dynamic page title from path ──
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => { setMounted(true); }, []);
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const getPageTitle = () => {
     if (!mounted) return null;

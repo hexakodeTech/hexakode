@@ -1,37 +1,35 @@
 import React from "react";
+import dynamic from "next/dynamic";
 import { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import ServicesHero from "@/components/services/ServicesHero";
-import CompetenciesSection from "@/components/services/CompetenciesSection";
-import CloudInfrastructureSection from "@/components/services/CloudInfrastructureSection";
-import CTASection from "@/components/services/CTASection";
 import Footer from "@/components/layout/Footer";
 
-export const metadata: Metadata = {
+const CompetenciesSection = dynamic(() => import("@/components/services/CompetenciesSection"));
+const CloudInfrastructureSection = dynamic(() => import("@/components/services/CloudInfrastructureSection"));
+const ServicesEditorialGuide = dynamic(() => import("@/components/services/ServicesEditorialGuide"));
+const CTASection = dynamic(() => import("@/components/services/CTASection"));
+
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
   title: "Services | HexaKode Engineering",
   description:
-    "HexaKode delivers high-performance engineering solutions designed for scale. From cloud-native architectures to intuitive user experiences, explore our web, mobile, design, and API competencies.",
-  keywords: [
-    "Web Engineering",
-    "Mobile Apps",
-    "UI/UX Design",
-    "Cloud Infrastructure",
-    "API Development",
-    "HexaKode Services",
-  ],
-  alternates: {
-    canonical: "/services",
-  },
-};
+    "Explore HexaKode's engineering services: custom web applications, mobile apps, UI/UX design, and digital marketing built to scale your business.",
+  path: "/services",
+  image: "/og-image.png",
+  imageAlt: "HexaKode Software & Engineering Services",
+});
 
 export default function ServicesPage() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px] outline-none">
         <ServicesHero />
         <CompetenciesSection />
         <CloudInfrastructureSection />
+        <ServicesEditorialGuide />
         <CTASection />
       </main>
       <Footer />

@@ -3,28 +3,56 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import AboutHero from "../../components/about/AboutHero";
 import CompanyStory from "../../components/about/CompanyStory";
+import FoundersSection from "../../components/about/FoundersSection";
+import WorkingModel from "../../components/about/WorkingModel";
+import AboutApproachSection from "../../components/about/AboutApproachSection";
 import CoreValues from "../../components/about/CoreValues";
-import TeamSection from "../../components/about/TeamSection";
 import TrustMetrics from "../../components/about/TrustMetrics";
 import FinalCTA from "../../components/about/FinalCTA";
 
-export const metadata = {
+import {
+  constructMetadata,
+  constructAboutPageJsonLd,
+  safeJsonLdStringify,
+} from "@/lib/seo";
+import { FOUNDERS } from "@/constants/about";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = constructMetadata({
   title: "About Us | HexaKode Engineering",
-  description: "We bridge the gap between complex engineering challenges and elegant digital solutions, delivering scalable excellence for global enterprises.",
-  alternates: {
-    canonical: "/about",
-  },
-};
+  description:
+    "We bridge the gap between complex engineering challenges and elegant digital solutions, delivering scalable excellence for global enterprises.",
+  path: "/about",
+  image: "/og-image.png",
+  imageAlt: "About HexaKode Engineering",
+});
 
 export default function AboutPage() {
+  const aboutPageJsonLd = constructAboutPageJsonLd({
+    founders: FOUNDERS.map((f) => ({
+      name: f.name,
+      role: f.role,
+      imageUrl: f.imageUrl,
+      socialUrl: f.socialUrl,
+    })),
+  });
+
   return (
     <div className="flex flex-col min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLdStringify(aboutPageJsonLd),
+        }}
+      />
       <Navbar />
-      <main className="flex-1 pt-[112px] md:pt-[100px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 pt-[112px] md:pt-[100px] outline-none">
         <AboutHero />
         <CompanyStory />
+        <FoundersSection />
+        <AboutApproachSection />
+        <WorkingModel />
         <CoreValues />
-        {/* <TeamSection /> */}
         <TrustMetrics />
         <FinalCTA />
       </main>

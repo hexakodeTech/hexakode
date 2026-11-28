@@ -69,7 +69,7 @@ export default function PrivacyTableOfContents({
               >
                 <span
                   className={`mt-0.5 shrink-0 font-label-mono text-xs tabular-nums transition-colors duration-200 ${
-                    isActive ? "text-secondary" : "text-outline"
+                    isActive ? "text-secondary" : "text-slate-600"
                   }`}
                 >
                   {String(section.number).padStart(2, "0")}
@@ -86,7 +86,7 @@ export default function PrivacyTableOfContents({
         aria-hidden="true"
         className="mt-8 h-px bg-gradient-to-r from-outline-variant/40 to-transparent"
       />
-      <p className="mt-5 font-body-sm text-body-sm text-on-surface-variant/50 text-xs leading-relaxed">
+      <p className="mt-5 font-body-sm text-body-sm text-slate-600 text-xs leading-relaxed">
         Questions? Email{" "}
         <a
           href="mailto:contact@hexakode.in"

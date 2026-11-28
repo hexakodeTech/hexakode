@@ -42,6 +42,22 @@ function isRateLimited(ip: string, actionKey: string, limit: number, windowMs: n
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // 1. Retired service route consolidation: 301 permanent redirect to /services/web-development
+  if (pathname === '/services/web-engineering' || pathname.startsWith('/services/web-engineering/')) {
+    return NextResponse.redirect(new URL('/services/web-development', 'https://hexakode.in'), { status: 301 });
+  }
+
+  // 2. Canonical host consolidation: 301 permanent redirect from www.hexakode.in to hexakode.in
+  const host = request.headers.get('host') || request.nextUrl.host;
+  if (host && host.toLowerCase().startsWith('www.hexakode.in')) {
+    const url = request.nextUrl.clone();
+    url.host = 'hexakode.in';
+    url.protocol = 'https';
+    url.port = '';
+    return NextResponse.redirect(url, { status: 301 });
+  }
+
   const isPost = request.method === 'POST';
 
   // Apply rate limiting on state-changing (POST) sensitive routes
@@ -97,7 +113,7 @@ export async function middleware(request: NextRequest) {
     }
 
     // Protect all other admin/studio routes
-    if (!user && process.env.NODE_ENV !== 'development') {
+    if (!user) {
       // Redirect unauthenticated users to login
       const loginUrl = new URL('/admin', request.url);
       return NextResponse.redirect(loginUrl);

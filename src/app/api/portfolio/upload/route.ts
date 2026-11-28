@@ -29,7 +29,8 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
-    const slug = formData.get("slug") as string | null;
+    const rawSlug = formData.get("slug") as string | null;
+    const slug = rawSlug ? rawSlug.trim().replace(/[^a-zA-Z0-9_-]/g, "") : null;
     const type = formData.get("type") as "cover" | "gallery" | null;
 
     if (!file) {

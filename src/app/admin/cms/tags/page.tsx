@@ -6,8 +6,15 @@ import { Toaster, toast } from "sonner";
 import { Plus, Trash2, Edit2, Check, X, Loader2, Tag } from "lucide-react";
 import { generateSlug } from "@/modules/blog/utils/helpers";
 
+interface TagItem {
+  id: string;
+  name: string;
+  slug: string;
+  _count?: { blogs: number };
+}
+
 export default function AdminTagsPage() {
-  const [tags, setTags] = useState<any[]>([]);
+  const [tags, setTags] = useState<TagItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -21,26 +28,44 @@ export default function AdminTagsPage() {
   const [editName, setEditName] = useState("");
   const [editSlug, setEditSlug] = useState("");
 
-  useEffect(() => {
+  const handleNameChange = (val: string) => {
+    setName(val);
     if (isSlugAuto) {
+      setSlug(generateSlug(val));
+    }
+  };
+
+  const handleToggleAutoSlug = () => {
+    const next = !isSlugAuto;
+    setIsSlugAuto(next);
+    if (next) {
       setSlug(generateSlug(name));
     }
-  }, [name, isSlugAuto]);
+  };
 
   const loadTags = async () => {
-    setIsLoading(true);
     try {
       const res = await fetch("/api/blog/tags").then((r) => r.json());
       if (res.success) setTags(res.tags);
     } catch {
       toast.error("Failed to load tags");
-    } finally {
-      setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadTags();
+    let cancelled = false;
+    async function initLoad() {
+      try {
+        const res = await fetch("/api/blog/tags").then((r) => r.json());
+        if (!cancelled && res.success) setTags(res.tags);
+      } catch {
+        if (!cancelled) toast.error("Failed to load tags");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    initLoad();
+    return () => { cancelled = true; };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,7 +95,7 @@ export default function AdminTagsPage() {
     }
   };
 
-  const handleStartEdit = (tag: any) => {
+  const handleStartEdit = (tag: TagItem) => {
     setEditingId(tag.id);
     setEditName(tag.name);
     setEditSlug(tag.slug);
@@ -140,7 +165,7 @@ export default function AdminTagsPage() {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="e.g. Next.js"
                   className="w-full bg-surface-container border border-outline-variant/30 rounded-lg px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-secondary"
                   required
@@ -152,7 +177,7 @@ export default function AdminTagsPage() {
                   <label className="text-[11px] font-semibold text-primary">Slug</label>
                   <button
                     type="button"
-                    onClick={() => setIsSlugAuto(!isSlugAuto)}
+                    onClick={handleToggleAutoSlug}
                     className="text-[9px] text-secondary font-semibold hover:underline"
                   >
                     {isSlugAuto ? "Manual" : "Auto"}

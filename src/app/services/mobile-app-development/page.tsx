@@ -1,33 +1,21 @@
 import React from "react";
 import { Metadata } from "next";
 import ServiceLandingPageTemplate from "@/components/services/ServiceLandingPageTemplate";
+import Footer from "@/components/layout/Footer";
 import { getPublishedProjects } from "@/modules/portfolio/services/portfolio.service";
 import { mapDbCategoryToPublic } from "@/modules/portfolio/types/portfolio";
 import { Project } from "@/types/home";
 
-export const metadata: Metadata = {
-  title: "Mobile App Development Company in Kerala | App Developers | HexaKode",
-  description: "Seeking a Mobile App Development Company in Kerala? HexaKode designs high-performance iOS and Android applications using Flutter and clean architecture.",
-  keywords: [
-    "Mobile App Development Company in Kerala",
-    "App Developers Kerala",
-    "Mobile App Development Company in Palakkad",
-    "Mobile App Development Company near me",
-    "Flutter App Development Company",
-    "Android App Development",
-    "iOS App Development",
-    "Cross Platform App Development",
-    "Flutter Developers Kerala",
-    "Business Mobile Apps",
-    "Startup App Development",
-    "Mobile Application Development Services",
-    "Custom Mobile App Development",
-    "React Native Developers",
-  ],
-  alternates: {
-    canonical: "/services/mobile-app-development",
-  }
-};
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
+  title: "Mobile App Development Company in Kerala | HexaKode",
+  description:
+    "Seeking a Mobile App Development Company in Kerala? HexaKode designs high-performance iOS and Android applications using Flutter and clean architecture.",
+  path: "/services/mobile-app-development",
+  image: "/og-mobile-development.png",
+  imageAlt: "HexaKode Mobile App Development Services",
+});
 
 const CHALLENGES = [
   {
@@ -327,6 +315,8 @@ export default async function MobileAppDevelopmentPage() {
       heroDescription="High-performance, cross-platform Android and iOS applications built with Flutter and React Native. We develop feature-rich mobile apps that stream live data, operate offline, and deliver native-like user experiences for startups and enterprises."
       serviceName="Mobile App Development"
       serviceUrl="/services/mobile-app-development"
+      serviceType="Mobile Application Development"
+      serviceImage="/og-mobile-development.png"
       metaDescription="Seeking a Mobile App Development Company in Kerala? HexaKode designs high-performance iOS and Android applications using Flutter and clean architecture."
       challenges={CHALLENGES}
       whyChooseDesc="We do not compromise on mobile performance. We compile Flutter apps directly to native machine code using clean, testable architectural patterns."
@@ -336,6 +326,27 @@ export default async function MobileAppDevelopmentPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "Why We Built HexaKode: Our Story, Mission & Engineering Vision",
+          href: "/blog/why-we-built-hexakode",
+          description: "Discover how we build custom cross-platform applications and internal tools that replace fragmented spreadsheets and legacy workflows.",
+          readTime: "7 MIN READ",
+        },
+        {
+          title: "What Does a UI/UX Designer Do? A Beginner's Guide (2026)",
+          href: "/blog/what-is-ui-ux-designer",
+          description: "Understand the interaction design and ergonomics required to deliver intuitive, high-conversion mobile screen flows and design systems.",
+          readTime: "6 MIN READ",
+        },
+        {
+          title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+          href: "/blog/hexakode-5-client-promises",
+          description: "Why full source code ownership, fixed milestone pricing, weekly progress updates, and reliable support are essential before starting a mobile project.",
+          readTime: "6 MIN READ",
+        },
+      ]}
+      footer={<Footer />}
     />
   );
 }

@@ -33,7 +33,7 @@ export default function GoogleReviewCTA({ variant, className }: GoogleReviewCTAP
 
   if (variant === "card") {
     return (
-      <div className="max-w-md mx-auto w-full px-4">
+      <div className={`max-w-md mx-auto w-full px-4 ${className || ""}`}>
         <Card
           variant="light"
           className="p-6 md:p-8 flex flex-col items-center text-center border-outline-variant/30 hover:border-secondary/40 transition-all duration-300"
@@ -45,7 +45,7 @@ export default function GoogleReviewCTA({ variant, className }: GoogleReviewCTAP
             Enjoyed your experience?
           </h4>
           <p className="text-on-surface-variant font-body-md mb-6">
-            We'd love to hear your feedback.
+            We&apos;d love to hear your feedback.
           </p>
           <motion.a
             href={reviewUrl}
@@ -65,7 +65,7 @@ export default function GoogleReviewCTA({ variant, className }: GoogleReviewCTAP
 
   // variant === "section"
   return (
-    <Section id="google-reviews" variant="white" spacing="medium" className="border-t border-outline-variant/20 relative">
+    <Section id="google-reviews" variant="white" spacing="medium" className={`border-t border-outline-variant/20 relative ${className || ""}`}>
       {/* Background glow decoration */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-[radial-gradient(circle,rgba(251,191,36,0.03)_0%,transparent_70%)] pointer-events-none filter blur-2xl z-0" />
 

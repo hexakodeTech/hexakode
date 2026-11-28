@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
-    dangerouslyAllowLocalIP: true,
+    deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 80, 96, 128, 256, 384],
+    qualities: [60, 75],
     remotePatterns: [
       {
         protocol: "https",
@@ -65,10 +67,6 @@ const nextConfig: NextConfig = {
         hostname: "*.supabase.co",
         pathname: "/**",
       },
-      {
-        protocol: "https",
-        hostname: "**",
-      },
     ],
   },
   experimental: {
@@ -76,6 +74,31 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: "20mb",
     },
+  },
+  async redirects() {
+    return [
+      {
+        source: "/services/web-engineering",
+        destination: "https://hexakode.in/services/web-development",
+        statusCode: 301,
+      },
+      {
+        source: "/services/web-engineering/:path*",
+        destination: "https://hexakode.in/services/web-development",
+        statusCode: 301,
+      },
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "www.hexakode.in",
+          },
+        ],
+        destination: "https://hexakode.in/:path*",
+        statusCode: 301,
+      },
+    ];
   },
   async headers() {
     return [

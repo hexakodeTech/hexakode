@@ -3,28 +3,30 @@ import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import HeroSection from "@/components/home/HeroSection";
-import ServicesSection from "@/components/home/ServicesSection";
-import ProjectsSection from "@/components/home/ProjectsSection";
-import LatestInsights from "@/components/home/LatestInsights";
 import Footer from "@/components/layout/Footer";
 import { getPublishedProjects } from "@/modules/portfolio/services/portfolio.service";
 import { mapDbCategoryToPublic } from "@/modules/portfolio/types/portfolio";
 import { Project } from "@/types/home";
 
+const ServicesSection = dynamic(() => import("@/components/home/ServicesSection"));
+const ProjectsSection = dynamic(() => import("@/components/home/ProjectsSection"));
+const LatestInsights = dynamic(() => import("@/components/home/LatestInsights"));
 const WhyChooseHexaKode = dynamic(() => import("@/components/home/WhyChooseHexaKode"));
 const HomepageFAQ = dynamic(() => import("@/components/home/HomepageFAQ"));
 const ProcessSection = dynamic(() => import("@/components/home/ProcessSection"));
 const CTASection = dynamic(() => import("@/components/home/CTASection"));
 const GoogleReviewCTA = dynamic(() => import("@/components/common/GoogleReviewCTA"));
 
-export const metadata: Metadata = {
-  title: "HexaKode | Code that powers growth",
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
+  title: "Web and Mobile App Development, Palakkad, Kerala | HexaKode",
   description:
-    "Custom software, web applications, mobile apps, and digital experiences built to help businesses scale with technical precision and market-leading innovation.",
-  alternates: {
-    canonical: "/",
-  },
-};
+    "HexaKode builds websites and mobile apps for businesses in Palakkad, Kerala, with UI/UX design and digital marketing services.",
+  path: "/",
+  image: "/og-image.png",
+  imageAlt: "HexaKode — Web and Mobile App Development in Palakkad, Kerala",
+});
 
 export const revalidate = 3600;
 
@@ -54,7 +56,7 @@ export default async function Home() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col pt-[32px] md:pt-[20px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col pt-[32px] md:pt-[20px] outline-none">
         <HeroSection />
         <ServicesSection />
         <ProjectsSection projects={mappedProjects} />

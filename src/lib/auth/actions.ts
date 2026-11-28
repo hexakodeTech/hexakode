@@ -57,50 +57,81 @@ export async function loginAction(email: string, password: string, ipAddress?: s
     supabaseId: localUser.supabaseId,
   } : "Not Found");
 
-  if (!localUser) {
-    console.log("[DEBUG] Starting automatic user provisioning flow (user not found in local DB).");
+  const configuredAdminEmails = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
 
+  const isExplicitAdmin =
+    configuredAdminEmails.length > 0 &&
+    configuredAdminEmails.includes(supabaseUser.email!.toLowerCase());
+
+  if (!localUser) {
+    // Default-Deny: If the user is neither pre-registered in the database nor on the explicit admin allowlist, deny access immediately.
+    if (!isExplicitAdmin) {
+      console.warn(`[SECURITY] Blocked unauthorized login attempt for unprovisioned user: ${supabaseUser.email}`);
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Unauthorized: You do not have permission to access the HexaKode Admin Console.',
+      };
+    }
+
+    console.log("[DEBUG] Provisioning authorized administrator user profile.");
     localUser = await prisma.user.create({
       data: {
         supabaseId: supabaseUser.id,
         email: supabaseUser.email!,
         name: supabaseUser.user_metadata?.name || supabaseUser.email!.split('@')[0],
         status: 'ACTIVE',
+        role: 'ADMIN',
         lastLoginAt: new Date(),
       },
     });
-    
-    console.log("[DEBUG] Automatically provisioned local user profile successfully:", {
+
+    console.log("[DEBUG] Provisioned authorized administrator profile successfully:", {
       id: localUser.id,
       email: localUser.email,
     });
 
     // Create audit log for user provisioning
-    console.log("[DEBUG] Creating USER_PROVISIONED audit log entry.");
     await prisma.auditLog.create({
       data: {
         userId: localUser.id,
-        action: 'USER_PROVISIONED',
+        action: 'ADMIN_USER_PROVISIONED',
         entityType: 'User',
         entityId: localUser.id,
         ipAddress,
       },
     });
-    console.log("[DEBUG] USER_PROVISIONED audit log created successfully.");
   } else {
+    // Check that existing user is active
+    if (localUser.status !== 'ACTIVE') {
+      console.warn(`[SECURITY] Blocked login attempt for non-active user account: ${localUser.email}`);
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Unauthorized: Account is inactive or suspended.',
+      };
+    }
+
+    // If an administrator allowlist is configured, enforce that existing user is listed
+    if (configuredAdminEmails.length > 0 && !isExplicitAdmin) {
+      console.warn(`[SECURITY] Blocked login attempt for non-admin email: ${localUser.email}`);
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: 'Unauthorized: You do not have administrative privileges.',
+      };
+    }
+
     // Update existing user with supabaseId and lastLoginAt
-    console.log("[DEBUG] User already exists locally. Updating supabaseId and lastLoginAt.");
     localUser = await prisma.user.update({
       where: { id: localUser.id },
       data: {
         supabaseId: supabaseUser.id,
         lastLoginAt: new Date(),
       },
-    });
-    console.log("[DEBUG] Updated local user profile successfully:", {
-      id: localUser.id,
-      email: localUser.email,
-      lastLoginAt: localUser.lastLoginAt,
     });
   }
 

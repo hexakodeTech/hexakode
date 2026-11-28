@@ -1,8 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/modules/portfolio/lib/supabaseAdmin";
 import { verifyAdminAuth } from "@/lib/auth/utils";
 
-export async function GET(req: NextRequest) {
+interface MediaFileItem {
+  name: string;
+  id: string;
+  bucket: string;
+  path: string;
+  url: string;
+  metadata?: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export async function GET() {
   try {
     await verifyAdminAuth();
   } catch {
@@ -11,7 +21,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const supabase = createSupabaseAdminClient();
-    const mediaFiles: any[] = [];
+    const mediaFiles: MediaFileItem[] = [];
 
     // Let's try listing from both blog-assets and portfolio-assets under blog/ subfolders
     const buckets = ["blog-assets", "portfolio-assets"];
@@ -33,12 +43,12 @@ export async function GET(req: NextRequest) {
 
           mediaFiles.push({
             name: file.name,
-            id: file.id,
+            id: file.id || file.name,
             bucket,
             path,
-            url: publicUrlData?.publicUrl,
-            metadata: file.metadata,
-            createdAt: file.created_at,
+            url: publicUrlData?.publicUrl || "",
+            metadata: file.metadata as Record<string, unknown> | null,
+            createdAt: file.created_at || new Date().toISOString(),
           });
         }
       }
@@ -48,7 +58,7 @@ export async function GET(req: NextRequest) {
     mediaFiles.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     return NextResponse.json({ success: true, files: mediaFiles });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[GET /api/blog/media]", error);
     return NextResponse.json({ success: false, files: [] });
   }

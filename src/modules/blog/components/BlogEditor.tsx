@@ -42,6 +42,41 @@ interface BlogEditorProps {
   onChange: (html: string) => void;
 }
 
+interface MenuButtonProps {
+  onClick: () => void;
+  isActive?: boolean;
+  disabled?: boolean;
+  title: string;
+  children: React.ReactNode;
+}
+
+function MenuButton({
+  onClick,
+  isActive = false,
+  disabled = false,
+  title,
+  children,
+}: MenuButtonProps) {
+  return (
+    <button
+      type="button"
+      onMouseDown={(e) => {
+        e.preventDefault();
+        onClick();
+      }}
+      disabled={disabled}
+      title={title}
+      aria-label={title}
+      aria-pressed={isActive}
+      className={`p-2 rounded-lg hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0 ${
+        isActive ? "bg-secondary/15 text-secondary hover:bg-secondary/20 font-bold" : "text-on-surface-variant/80"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function BlogEditor({ content, onChange }: BlogEditorProps) {
   const editor = useEditor({
     immediatelyRender: false,
@@ -176,37 +211,6 @@ export default function BlogEditor({ content, onChange }: BlogEditorProps) {
   }, [editor]);
 
   if (!editor) return null;
-
-  const MenuButton = ({
-    onClick,
-    isActive = false,
-    disabled = false,
-    title,
-    children,
-  }: {
-    onClick: () => void;
-    isActive?: boolean;
-    disabled?: boolean;
-    title: string;
-    children: React.ReactNode;
-  }) => (
-    <button
-      type="button"
-      onMouseDown={(e) => {
-        e.preventDefault();
-        onClick();
-      }}
-      disabled={disabled}
-      title={title}
-      aria-label={title}
-      aria-pressed={isActive}
-      className={`p-2 rounded-lg hover:bg-surface-container-high hover:text-primary transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed shrink-0 ${
-        isActive ? "bg-secondary/15 text-secondary hover:bg-secondary/20 font-bold" : "text-on-surface-variant/80"
-      }`}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div className="relative border border-outline-variant/30 rounded-xl bg-surface-container-lowest focus-within:border-secondary focus-within:ring-2 focus-within:ring-secondary/15 transition-all">

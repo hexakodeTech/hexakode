@@ -8,30 +8,16 @@ import { termsMeta, termsSections } from "@/data/terms-of-service";
 
 // ─── SEO Metadata ────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
   title: "Terms of Service | HexaKode",
   description:
     "Read the Terms of Service governing the use of HexaKode's website, services, software solutions, and digital platforms.",
-  alternates: {
-    canonical: "/terms-of-service",
-  },
-  openGraph: {
-    title: "Terms of Service | HexaKode",
-    description:
-      "Read the Terms of Service governing the use of HexaKode's website, services, software solutions, and digital platforms.",
-    url: "/terms-of-service",
-    siteName: "HexaKode",
-    locale: "en_IN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Terms of Service | HexaKode",
-    description:
-      "Read the Terms of Service governing the use of HexaKode's website and services.",
-  },
-  robots: { index: true, follow: true },
-};
+  path: "/terms-of-service",
+  image: "/og-image.png",
+  imageAlt: "HexaKode Terms of Service",
+});
 
 // ─── JSON-LD ─────────────────────────────────────────────────────────────────
 
@@ -44,10 +30,9 @@ const jsonLd = {
   url: "/terms-of-service",
   publisher: {
     "@type": "Organization",
+    "@id": "https://hexakode.in/#organization",
     name: "HexaKode",
-    url: "https://www.hexakode.in",
-    email: "contact@hexakode.in",
-    logo: { "@type": "ImageObject", url: "/logo-icon.png" },
+    url: "https://hexakode.in",
   },
   dateModified: "2026-06-01",
   inLanguage: "en",
@@ -60,11 +45,11 @@ export default function TermsOfServicePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="flex flex-col min-h-screen">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main id="main-content" tabIndex={-1} className="flex-1 pt-20 outline-none">
           <TermsHero meta={termsMeta} />
           <LegalPageLayout
             meta={termsMeta}

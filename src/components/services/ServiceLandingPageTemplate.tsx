@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ArrowRight, CheckCircle, Globe, Gauge, TrendingDown, ShieldAlert, Smartphone, Activity, Layers, Users, Compass, ShoppingCart, LayoutGrid, EyeOff, Search, ClipboardList, Palette, Code, TestTube, Rocket, Wrench, TrendingUp, Target, Megaphone } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import Section from "../common/Section";
 import Container from "../common/Container";
 import SectionHeading from "../common/SectionHeading";
@@ -14,9 +13,11 @@ import ProjectCard from "../common/ProjectCard";
 import PrimaryButton from "../common/PrimaryButton";
 import { cn } from "@/lib/utils";
 import { useDemoModal } from "../common/DemoModal";
-import { MOCK_TESTIMONIALS } from "@/mock-data/testimonials";
+import { Project } from "@/types/home";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import CTASection from "./CTASection";
+import Breadcrumbs from "@/components/common/Breadcrumbs";
+import { constructServiceJsonLd, constructFaqPageJsonLd, safeJsonLdStringify } from "@/lib/seo";
 
 export interface Challenge {
   title: string;
@@ -71,6 +72,13 @@ export interface ProcessStep {
   businessValue: string;
 }
 
+export interface RelatedGuide {
+  title: string;
+  href: string;
+  description: string;
+  readTime?: string;
+}
+
 export interface ServiceLandingPageTemplateProps {
   badge: string;
   h1: string;
@@ -78,6 +86,8 @@ export interface ServiceLandingPageTemplateProps {
   serviceName: string;
   serviceUrl: string;
   metaDescription: string;
+  serviceType?: string;
+  serviceImage?: string;
   
   challenges: Challenge[];
   whyChooseDesc: string;
@@ -87,18 +97,15 @@ export interface ServiceLandingPageTemplateProps {
   benefits: { title: string; desc: string }[];
   faqs: FAQItem[];
   
-  projects: any[]; // Already filtered by the caller
+  projects: Project[]; // Already filtered by the caller
   otherServices?: { name: string; url: string }[];
+  relatedGuides?: RelatedGuide[];
+  footer?: React.ReactNode;
 }
 
 const SERVICE_INFOS = {
   "/services/web-development": {
     name: "Website Development",
-    desc: "High-performance web apps built with Next.js & React.",
-    iconName: "globe",
-  },
-  "/services/web-engineering": {
-    name: "Web Engineering",
     desc: "High-performance web apps built with Next.js & React.",
     iconName: "globe",
   },
@@ -121,10 +128,23 @@ const SERVICE_INFOS = {
 
 const SERVICE_PARAM_MAP: Record<string, string> = {
   "/services/web-development": "website-development",
-  "/services/web-engineering": "web-engineering",
   "/services/mobile-app-development": "mobile-app-development",
   "/services/ui-ux-design": "ui-ux-design",
   "/services/digital-marketing": "digital-marketing",
+};
+
+const SERVICE_TYPE_DEFAULTS: Record<string, string> = {
+  "/services/web-development": "Website Development & Web Engineering",
+  "/services/mobile-app-development": "Mobile Application Development",
+  "/services/ui-ux-design": "UI/UX & Product Design",
+  "/services/digital-marketing": "Digital Marketing & Technical SEO",
+};
+
+const SERVICE_IMAGE_DEFAULTS: Record<string, string> = {
+  "/services/web-development": "https://hexakode.in/og-web-development.png",
+  "/services/mobile-app-development": "https://hexakode.in/og-mobile-development.png",
+  "/services/ui-ux-design": "https://hexakode.in/og-ui-ux-design.png",
+  "/services/digital-marketing": "https://hexakode.in/og-digital-marketing.png",
 };
 
 const INDUSTRIES = [
@@ -145,6 +165,8 @@ export default function ServiceLandingPageTemplate({
   serviceName,
   serviceUrl,
   metaDescription,
+  serviceType,
+  serviceImage,
   challenges,
   whyChooseDesc,
   whyChoosePoints,
@@ -153,6 +175,8 @@ export default function ServiceLandingPageTemplate({
   benefits,
   faqs,
   projects,
+  relatedGuides,
+  footer,
 }: ServiceLandingPageTemplateProps) {
   const { openDemoModal } = useDemoModal();
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
@@ -161,9 +185,6 @@ export default function ServiceLandingPageTemplate({
   const toggleFaq = (index: number) => {
     setActiveFaqIndex(activeFaqIndex === index ? null : index);
   };
-
-  // Filter mock testimonials to active ones
-  const activeTestimonials = MOCK_TESTIMONIALS.filter((t) => t.status === "Active").slice(0, 3);
 
   // Dynamically calculate related services to display
   const relatedServices = Object.entries(SERVICE_INFOS)
@@ -178,97 +199,48 @@ export default function ServiceLandingPageTemplate({
   const hasPortfolio = projects && projects.length > 0;
 
   // JSON-LD Structured Data
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "name": serviceName,
-    "provider": {
-      "@type": "Organization",
-      "name": "HexaKode",
-      "url": "https://www.hexakode.in",
-      "logo": "https://www.hexakode.in/logo-icon.png"
-    },
-    "description": metaDescription,
-    "areaServed": {
-      "@type": "State",
-      "name": "Kerala",
-      "alternateName": "KL"
-    }
-  };
+  const effectiveServiceType =
+    serviceType || SERVICE_TYPE_DEFAULTS[serviceUrl] || serviceName;
+  const effectiveServiceImage =
+    serviceImage || SERVICE_IMAGE_DEFAULTS[serviceUrl];
 
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "HexaKode",
-    "url": "https://www.hexakode.in",
-    "logo": "https://www.hexakode.in/logo-icon.png",
-    "sameAs": [
-      "https://www.linkedin.com/company/hexakode-tech",
-      "https://www.instagram.com/hexakodetech"
-    ]
-  };
+  const serviceSchema = constructServiceJsonLd({
+    name: serviceName,
+    url: serviceUrl,
+    description: metaDescription || heroDescription,
+    serviceType: effectiveServiceType,
+    image: effectiveServiceImage,
+  });
 
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://www.hexakode.in"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Services",
-        "item": "https://www.hexakode.in/services"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": serviceName,
-        "item": `https://www.hexakode.in${serviceUrl}`
-      }
-    ]
-  };
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Services", href: "/services" },
+    { label: serviceName, href: serviceUrl },
+  ];
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": faqs.map((faq) => ({
-      "@type": "Question",
-      "name": faq.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": faq.answer
-      }
-    }))
-  };
+  const faqSchema = constructFaqPageJsonLd({
+    path: serviceUrl,
+    faqs: faqs.map((faq) => ({
+      question: faq.question,
+      answer: faq.answer,
+    })),
+  });
 
   return (
     <>
       {/* Dynamic JSON-LD Structured Data Injection */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(serviceSchema) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqSchema) }}
       />
 
       <Navbar />
 
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[32px] md:pt-[20px] outline-none">
         
         {/* HERO SECTION */}
         <section className="relative min-h-[90vh] flex items-center pt-28 pb-16 md:py-32 overflow-hidden bg-white">
@@ -278,18 +250,8 @@ export default function ServiceLandingPageTemplate({
           <Container>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-8 text-left">
-                {/* Visible Breadcrumbs */}
-                <nav className="flex items-center gap-2 mb-6 text-xs text-slate-400 font-medium">
-                  <Link href="/" className="hover:text-primary transition-colors">
-                    Home
-                  </Link>
-                  <span className="text-slate-300">/</span>
-                  <Link href="/services" className="hover:text-primary transition-colors">
-                    Services
-                  </Link>
-                  <span className="text-slate-300">/</span>
-                  <span className="text-slate-600 font-semibold">{serviceName}</span>
-                </nav>
+                {/* Visible Breadcrumbs & BreadcrumbList JSON-LD */}
+                <Breadcrumbs items={breadcrumbItems} className="mb-6" />
 
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase mb-6 bg-secondary-container text-primary border border-secondary-container/80">
                   {badge}
@@ -318,7 +280,7 @@ export default function ServiceLandingPageTemplate({
                 </div>
                 {/* Trust Indicators */}
                 <div className="mt-12 pt-8 border-t border-slate-100 flex flex-wrap items-center gap-6">
-                  <p className="text-xs font-semibold tracking-wider uppercase text-slate-400">
+                  <p className="text-xs font-semibold tracking-wider uppercase text-slate-600">
                     Trusted Technology Partner
                   </p>
                   <div className="flex gap-4 text-sm font-bold text-navy-dark/70 items-center">
@@ -337,7 +299,7 @@ export default function ServiceLandingPageTemplate({
                     <div className="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto text-2xl font-bold">
                       ✓
                     </div>
-                    <h3 className="font-bold text-navy-dark text-lg">Production Ready</h3>
+                    <p className="font-bold text-navy-dark text-lg">Production Ready</p>
                     <p className="text-slate-500 text-xs leading-relaxed">
                       We optimize every line of code for performance, security, and responsive layouts.
                     </p>
@@ -555,22 +517,22 @@ export default function ServiceLandingPageTemplate({
                       {/* Header Row */}
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-6 mb-6">
                         <div className="flex items-center gap-4">
-                          <span className="text-4xl md:text-5xl font-extrabold text-slate-200 select-none">
+                          <span className="text-4xl md:text-5xl font-extrabold text-slate-200 select-none" aria-hidden="true">
                             {String(activeIndex + 1).padStart(2, "0")}
                           </span>
                           <div>
                             <h3 className="text-2xl font-bold text-navy-dark">
                               {processSteps[activeIndex].title}
                             </h3>
-                            <p className="text-slate-500 text-sm mt-0.5 font-medium">
+                            <p className="text-slate-600 text-sm mt-0.5 font-medium">
                               {processSteps[activeIndex].summary}
                             </p>
                           </div>
                         </div>
                         
                         {/* Estimated Duration Badge */}
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-secondary-container text-primary border border-secondary-container/50">
-                          <span>⏱</span>
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-secondary/10 text-secondary border border-secondary/20">
+                          <span aria-hidden="true">⏱</span>
                           <span>{processSteps[activeIndex].duration}</span>
                         </span>
                       </div>
@@ -579,13 +541,13 @@ export default function ServiceLandingPageTemplate({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Left Column: Key Activities */}
                         <div>
-                          <h4 className="text-xs font-bold text-slate-400 tracking-wider uppercase mb-4">
+                          <p className="text-xs font-bold text-slate-600 tracking-wider uppercase mb-4">
                             Key Activities
-                          </h4>
+                          </p>
                           <ul className="space-y-3">
                             {processSteps[activeIndex].bullets.map((bullet, idx) => (
                               <li key={idx} className="flex items-start gap-2.5 text-slate-600 text-sm">
-                                <span className="text-secondary font-bold select-none mt-0.5">✔</span>
+                                <span className="text-secondary font-bold select-none mt-0.5" aria-hidden="true">✔</span>
                                 <span>{bullet}</span>
                               </li>
                             ))}
@@ -595,9 +557,9 @@ export default function ServiceLandingPageTemplate({
                         {/* Right Column: Deliverables & Business Value */}
                         <div className="flex flex-col justify-between gap-6">
                           <div>
-                            <h4 className="text-xs font-bold text-slate-400 tracking-wider uppercase mb-4">
+                            <p className="text-xs font-bold text-slate-600 tracking-wider uppercase mb-4">
                               Deliverables
-                            </h4>
+                            </p>
                             <div className="flex flex-wrap gap-2.5">
                               {processSteps[activeIndex].deliverables.map((item, idx) => (
                                 <span
@@ -613,9 +575,9 @@ export default function ServiceLandingPageTemplate({
 
                           {/* Business Value Box */}
                           <div className="bg-primary/5 rounded-xl p-5 border border-primary/10">
-                            <h5 className="text-[10px] font-bold text-primary tracking-wider uppercase mb-1">
+                            <p className="text-[10px] font-bold text-primary tracking-wider uppercase mb-1">
                               Why this matters
-                            </h5>
+                            </p>
                             <p className="text-slate-600 text-sm font-medium leading-relaxed">
                               {processSteps[activeIndex].businessValue}
                             </p>
@@ -658,28 +620,32 @@ export default function ServiceLandingPageTemplate({
                                 "w-10 h-10 rounded-full flex items-center justify-center border font-bold text-xs shrink-0 transition-colors",
                                 isOpen
                                   ? "bg-primary border-primary text-white"
-                                  : "bg-slate-50 border-slate-200 text-slate-500"
+                                  : "bg-slate-50 border-slate-200 text-slate-600"
                               )}
                             >
-                              <StepIcon className="w-4 h-4" />
+                              <span aria-hidden="true">
+                                <StepIcon className="w-4 h-4" />
+                              </span>
                             </div>
                             <div>
-                              <span className="text-[9px] font-bold text-slate-400 block tracking-wider uppercase">
+                              <span className="text-[9px] font-bold text-slate-600 block tracking-wider uppercase">
                                 Step {idx + 1}
                               </span>
-                              <h4 className="font-bold text-navy-dark text-base">
+                              <p className="font-bold text-navy-dark text-base">
                                 {step.title}
-                              </h4>
+                              </p>
                             </div>
                           </div>
                           
                           <div className="flex items-center gap-2">
-                            <span className="text-[9px] font-semibold px-2 py-0.5 rounded bg-secondary-container text-primary border border-secondary-container/40 shrink-0">
+                            <span className="text-[9px] font-semibold px-2 py-0.5 rounded bg-secondary/10 text-secondary border border-secondary/20 shrink-0">
                               {step.duration}
                             </span>
                             <ChevronDown
+                              aria-hidden="true"
+                              focusable="false"
                               className={cn(
-                                "w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300",
+                                "w-4 h-4 text-slate-500 shrink-0 transition-transform duration-300",
                                 isOpen ? "rotate-180 text-primary" : ""
                               )}
                             />
@@ -705,27 +671,27 @@ export default function ServiceLandingPageTemplate({
                               className="overflow-hidden border-t border-slate-100"
                             >
                               <div className="p-5 text-left bg-slate-50/40">
-                                <p className="text-slate-500 text-sm font-medium leading-relaxed mb-4">
+                                <p className="text-slate-600 text-sm font-medium leading-relaxed mb-4">
                                   {step.summary}
                                 </p>
                                 
                                 {/* Activities */}
-                                <h5 className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2">
+                                <p className="text-[10px] font-bold text-slate-600 tracking-wider uppercase mb-2">
                                   Key Activities
-                                </h5>
+                                </p>
                                 <ul className="space-y-2 mb-4">
                                   {step.bullets.map((bullet, bIdx) => (
                                     <li key={bIdx} className="flex items-start gap-2 text-slate-600 text-xs">
-                                      <span className="text-secondary font-bold">✔</span>
+                                      <span className="text-secondary font-bold" aria-hidden="true">✔</span>
                                       <span>{bullet}</span>
                                     </li>
                                   ))}
                                 </ul>
 
                                 {/* Deliverables */}
-                                <h5 className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-2">
+                                <p className="text-[10px] font-bold text-slate-600 tracking-wider uppercase mb-2">
                                   Deliverables
-                                </h5>
+                                </p>
                                 <div className="flex flex-wrap gap-1.5 mb-4">
                                   {step.deliverables.map((item, dIdx) => (
                                     <span
@@ -740,9 +706,9 @@ export default function ServiceLandingPageTemplate({
 
                                 {/* Business Value */}
                                 <div className="bg-primary/5 rounded-lg p-4 border border-primary/10">
-                                  <h5 className="text-[9px] font-bold text-primary tracking-wider uppercase mb-1">
+                                  <p className="text-[9px] font-bold text-primary tracking-wider uppercase mb-1">
                                     Why this matters
-                                  </h5>
+                                  </p>
                                   <p className="text-slate-600 text-xs font-medium leading-relaxed">
                                     {step.businessValue}
                                   </p>
@@ -760,9 +726,9 @@ export default function ServiceLandingPageTemplate({
               {/* Bottom CTA Block */}
               <div className="flex flex-col items-center justify-center text-center mt-16 bg-slate-50/50 rounded-3xl p-8 md:p-10 border border-slate-100/60 max-w-2xl mx-auto relative overflow-hidden w-full">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full filter blur-xl pointer-events-none" />
-                <h4 className="font-bold text-navy-dark text-lg md:text-xl mb-4 tracking-tight">
+                <h3 className="font-bold text-navy-dark text-lg md:text-xl mb-4 tracking-tight">
                   Ready to start your project?
-                </h4>
+                </h3>
                 <PrimaryButton
                   href={contactHref}
                 >
@@ -800,10 +766,10 @@ export default function ServiceLandingPageTemplate({
                 {technologies.map((tech, idx) => (
                   <motion.div key={idx} variants={fadeUp} className="h-full">
                     <div className="p-8 h-full bg-slate-50/50 rounded-2xl border border-slate-100/80 flex flex-col justify-start hover:shadow-premium transition-all duration-300">
-                      <h4 className="text-xl font-bold text-navy-dark mb-3 tracking-tight flex items-center gap-2">
+                      <h3 className="text-xl font-bold text-navy-dark mb-3 tracking-tight flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
                         {tech.name}
-                      </h4>
+                      </h3>
                       <p className="text-slate-500 text-sm leading-relaxed mb-4">
                         {tech.reason}
                       </p>
@@ -1033,6 +999,69 @@ export default function ServiceLandingPageTemplate({
           </Container>
         </Section>
 
+        {/* RELATED EDUCATIONAL GUIDES & ARTICLES */}
+        {relatedGuides && relatedGuides.length > 0 && (
+          <Section id="related-guides" variant="white" spacing="large" className="border-t border-outline-variant/10">
+            <Container>
+              <motion.div
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-100px" }}
+                className="flex flex-col"
+              >
+                <motion.div variants={fadeUp}>
+                  <SectionHeading
+                    badge="Insights & Guides"
+                    title="Related Technical Guides & Articles"
+                    subtitle="In-depth strategies, cost analyses, and engineering insights written by our practitioners."
+                    align="center"
+                    theme="light"
+                  />
+                </motion.div>
+
+                <motion.div
+                  variants={staggerContainer}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mt-4"
+                >
+                  {relatedGuides.map((guide, index) => (
+                    <motion.div key={index} variants={fadeUp} className="h-full">
+                      <Link
+                        href={guide.href}
+                        className="flex flex-col h-full select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 rounded-2xl group"
+                        prefetch={true}
+                      >
+                        <Card
+                          variant="light"
+                          className="h-full border-outline-variant/30 hover:border-secondary/40 flex flex-col p-6 md:p-8 justify-between hover-lift hover-glow w-full bg-slate-50/40"
+                        >
+                          <div>
+                            {guide.readTime && (
+                              <span className="text-[11px] font-label-mono text-secondary uppercase tracking-wider mb-2 block">
+                                {guide.readTime}
+                              </span>
+                            )}
+                            <h3 className="text-lg md:text-xl font-bold text-navy-dark mb-3 tracking-tight group-hover:text-primary transition-colors">
+                              {guide.title}
+                            </h3>
+                            <p className="text-slate-500 text-sm leading-relaxed mb-6">
+                              {guide.description}
+                            </p>
+                          </div>
+                          <span className="inline-flex items-center text-secondary group-hover:text-primary text-sm font-semibold transition-colors duration-200 mt-auto">
+                            Read Guide
+                            <ArrowRight className="w-4 h-4 ml-1.5 transition-transform duration-200 group-hover:translate-x-1" />
+                          </span>
+                        </Card>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </motion.div>
+            </Container>
+          </Section>
+        )}
+
         {/* FAQ ACCORDION SECTION */}
         <Section id="faq" variant="white" spacing="large" className="border-t border-outline-variant/20">
           <Container>
@@ -1060,52 +1089,37 @@ export default function ServiceLandingPageTemplate({
                 {faqs.map((faq, idx) => {
                   const isOpen = activeFaqIndex === idx;
                   return (
-                    <div
+                    <details
                       key={idx}
-                      className="rounded-xl border border-outline-variant/30 bg-white/70 backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-secondary/35 shadow-sm"
+                      name="service-faq"
+                      open={isOpen}
+                      className="group rounded-xl border border-outline-variant/30 bg-white/70 backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-secondary/35 shadow-sm open:border-secondary/40"
                     >
-                      <button
-                        type="button"
-                        onClick={() => toggleFaq(idx)}
+                      <summary
+                        onClick={(e) => {
+                          e.preventDefault();
+                          toggleFaq(idx);
+                        }}
                         id={`faq-btn-${idx}`}
-                        aria-expanded={isOpen}
                         aria-controls={`faq-content-${idx}`}
-                        className="w-full flex justify-between items-center px-6 py-5 text-left font-headline-sm text-[16px] md:text-[18px] font-semibold text-navy-dark hover:text-primary transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:bg-secondary/5 rounded-t-xl"
+                        className="w-full flex justify-between items-center px-6 py-5 text-left font-headline-sm text-[16px] md:text-[18px] font-semibold text-navy-dark hover:text-primary transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:bg-secondary/5 list-none [&::-webkit-details-marker]:hidden"
                       >
-                        <span>{faq.question}</span>
+                        <span className="pr-4">{faq.question}</span>
                         <ChevronDown
-                          className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ease-in-out ${
-                            isOpen ? "rotate-180 text-secondary" : ""
-                          }`}
+                          className="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ease-in-out group-open:rotate-180 group-open:text-secondary"
+                          aria-hidden="true"
                         />
-                      </button>
+                      </summary>
 
-                      <AnimatePresence initial={false}>
-                        {isOpen && (
-                          <motion.div
-                            id={`faq-content-${idx}`}
-                            role="region"
-                            aria-labelledby={`faq-btn-${idx}`}
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{
-                              height: "auto",
-                              opacity: 1,
-                              transition: { height: { duration: 0.35, ease: "easeOut" }, opacity: { duration: 0.25 } }
-                            }}
-                            exit={{
-                              height: 0,
-                              opacity: 0,
-                              transition: { height: { duration: 0.3, ease: "easeIn" }, opacity: { duration: 0.2 } }
-                            }}
-                            className="overflow-hidden"
-                          >
-                            <div className="px-6 pb-6 pt-1 text-on-surface-variant font-body-md leading-relaxed border-t border-outline-variant/10 bg-slate-50/20">
-                              {faq.answer}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
+                      <div
+                        id={`faq-content-${idx}`}
+                        role="region"
+                        aria-labelledby={`faq-btn-${idx}`}
+                        className="px-6 pb-6 pt-1 text-on-surface-variant font-body-md leading-relaxed border-t border-outline-variant/10 bg-slate-50/20"
+                      >
+                        {faq.answer}
+                      </div>
+                    </details>
                   );
                 })}
               </motion.div>
@@ -1125,7 +1139,7 @@ export default function ServiceLandingPageTemplate({
 
       </main>
 
-      <Footer />
+      {footer}
     </>
   );
 }

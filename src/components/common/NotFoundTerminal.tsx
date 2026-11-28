@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Terminal, Copy, Check, Sparkles, AlertCircle, ArrowRight } from "lucide-react";
+import { Terminal, Copy, Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 const DEV_TIPS = [
@@ -77,33 +77,33 @@ export async function resolveRoute(path: string) {
 
         {/* Terminal Code Body */}
         <div className="p-5 font-mono text-xs leading-relaxed overflow-x-auto text-slate-300 space-y-2">
-          <div className="text-slate-500">// Status: 404 (Not Found)</div>
+          <div className="text-slate-400">{"// Status: 404 (Not Found)"}</div>
           <div className="flex items-start gap-2">
-            <span className="text-secondary font-bold">&gt;</span>
+            <span className="text-cyan-400 font-bold" aria-hidden="true">&gt;</span>
             <span>
               <span className="text-cyan-400">const</span> path ={" "}
               <span className="text-amber-300">&quot;UNKNOWN_ROUTE&quot;</span>;
             </span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-red-400 font-bold">✗</span>
+            <span className="text-red-400 font-bold" aria-hidden="true">✗</span>
             <span className="text-red-300">
               Error: Route not registered in system architecture.
             </span>
           </div>
-          <div className="pt-2 text-slate-400 border-t border-slate-800/60 mt-3 flex items-center justify-between">
+          <div className="pt-2 text-slate-300 border-t border-slate-800/60 mt-3 flex items-center justify-between">
             <span className="flex items-center gap-1.5 text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true" />
               System operational
             </span>
-            <span className="text-[11px] text-slate-500">HTTP 404</span>
+            <span className="text-[11px] text-slate-400">HTTP 404</span>
           </div>
         </div>
 
         {/* Developer Tip Interactive Footer */}
         <div className="px-5 py-3.5 bg-[#0e172e] border-t border-slate-800/80 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-slate-300 flex-1 min-w-0">
-            <Sparkles className="w-4 h-4 text-amber-400 shrink-0 animate-spin-slow" />
+            <Sparkles className="w-4 h-4 text-amber-400 shrink-0 animate-spin-slow" aria-hidden="true" focusable="false" />
             <p className="truncate text-[11.5px] text-slate-300 font-sans">
               {DEV_TIPS[tipIndex]}
             </p>
@@ -111,8 +111,8 @@ export async function resolveRoute(path: string) {
           <button
             onClick={nextTip}
             type="button"
-            className="shrink-0 text-[11px] font-sans font-semibold text-secondary hover:text-cyan-300 transition-colors px-2 py-1 rounded bg-secondary/10 hover:bg-secondary/20"
-            aria-label="Show next developer tip"
+            className="shrink-0 text-[11px] font-sans font-semibold text-cyan-400 hover:text-cyan-300 transition-colors px-2.5 py-1 rounded bg-cyan-950/40 border border-cyan-800/50"
+            aria-label="Next tip — show next developer tip"
           >
             Next Tip →
           </button>

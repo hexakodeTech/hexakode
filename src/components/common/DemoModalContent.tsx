@@ -51,10 +51,17 @@ export default function DemoModalContent({
     },
   });
 
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (prevIsOpen !== isOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setIsSubmitted(false);
+    }
+  }
+
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
-      setIsSubmitted(false);
       reset();
     }
   }, [isOpen, reset]);
