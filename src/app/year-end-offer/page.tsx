@@ -7,8 +7,8 @@ import RiverBackground from "@/components/year-end-offer/RiverBackground";
 import OfferStatus from "@/components/year-end-offer/OfferStatus";
 import OfferForm from "@/components/year-end-offer/OfferForm";
 import OfferPageTracker from "@/components/year-end-offer/OfferPageTracker";
-import { TrackClick } from "@/lib/analytics";
-import { OFFER_ID, OFFER_ROBOTS } from "@/config/year-end-offer";
+import OfferTrackedLink from "@/components/year-end-offer/OfferTrackedLink";
+import { OFFER_ROBOTS } from "@/config/year-end-offer";
 import {
   WHATSAPP_URL,
   CONTACT_PHONE_DISPLAY,
@@ -151,17 +151,14 @@ export default function YearEndOfferPage() {
               className="block h-[52px] w-auto"
             />
           </a>
-          <TrackClick
+          <OfferTrackedLink
+            href="#quote"
             eventName="offer_cta_click"
-            parameters={{ offer_id: OFFER_ID, placement: "nav" }}
+            parameters={{ placement: "nav" }}
+            className="offer-btn offer-btn-ghost inline-flex min-h-[44px] items-center rounded-full border border-[rgba(127,227,224,0.45)] px-5 text-[15px] font-medium text-[#E8F3F1]"
           >
-            <a
-              href="#quote"
-              className="offer-btn offer-btn-ghost inline-flex min-h-[44px] items-center rounded-full border border-[rgba(127,227,224,0.45)] px-5 text-[15px] font-medium text-[#E8F3F1]"
-            >
-              Request a quote
-            </a>
-          </TrackClick>
+            Request a quote
+          </OfferTrackedLink>
         </header>
 
         <main id="main-content">
@@ -183,30 +180,24 @@ export default function YearEndOfferPage() {
             </p>
 
             <div className="flex flex-wrap gap-[14px]">
-              <TrackClick
+              <OfferTrackedLink
+                href="#quote"
                 eventName="offer_cta_click"
-                parameters={{ offer_id: OFFER_ID, placement: "hero" }}
+                parameters={{ placement: "hero" }}
+                className="offer-btn offer-btn-amber inline-flex min-h-[54px] items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
               >
-                <a
-                  href="#quote"
-                  className="offer-btn offer-btn-amber inline-flex min-h-[54px] items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
-                >
-                  Request your quote
-                </a>
-              </TrackClick>
-              <TrackClick
+                Request your quote
+              </OfferTrackedLink>
+              <OfferTrackedLink
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 eventName="offer_whatsapp_click"
-                parameters={{ offer_id: OFFER_ID, placement: "hero" }}
+                parameters={{ placement: "hero" }}
+                className="offer-btn offer-btn-ghost inline-flex min-h-[54px] items-center justify-center rounded-full border border-[rgba(127,227,224,0.45)] px-[28px] text-[17px] font-medium text-[#E8F3F1]"
               >
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="offer-btn offer-btn-ghost inline-flex min-h-[54px] items-center justify-center rounded-full border border-[rgba(127,227,224,0.45)] px-[28px] text-[17px] font-medium text-[#E8F3F1]"
-                >
-                  Chat on WhatsApp
-                </a>
-              </TrackClick>
+                Chat on WhatsApp
+              </OfferTrackedLink>
             </div>
 
             <p className="m-0 mt-4 font-[family-name:var(--font-offer-kalam)] text-[24px] text-[#7FE3E0]">
@@ -427,24 +418,24 @@ export default function YearEndOfferPage() {
                 proper attention.
               </p>
               <p className="m-0 mb-1.5 text-[16px]">
-                <TrackClick
+                <OfferTrackedLink
+                  href={CONTACT_PHONE_HREF}
                   eventName="offer_phone_click"
-                  parameters={{ offer_id: OFFER_ID, placement: "quote" }}
+                  parameters={{ placement: "quote" }}
+                  className="no-underline hover:underline"
                 >
-                  <a href={CONTACT_PHONE_HREF} className="no-underline hover:underline">
-                    {CONTACT_PHONE_DISPLAY}
-                  </a>
-                </TrackClick>
+                  {CONTACT_PHONE_DISPLAY}
+                </OfferTrackedLink>
               </p>
               <p className="m-0 text-[16px]">
-                <TrackClick
+                <OfferTrackedLink
+                  href={CONTACT_EMAIL_HREF}
                   eventName="offer_email_click"
-                  parameters={{ offer_id: OFFER_ID, placement: "quote" }}
+                  parameters={{ placement: "quote" }}
+                  className="no-underline hover:underline"
                 >
-                  <a href={CONTACT_EMAIL_HREF} className="no-underline hover:underline">
-                    {CONTACT_EMAIL}
-                  </a>
-                </TrackClick>
+                  {CONTACT_EMAIL}
+                </OfferTrackedLink>
               </p>
             </div>
 

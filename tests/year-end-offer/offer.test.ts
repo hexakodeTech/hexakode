@@ -1,5 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import React from "react";
 import { getOfferState } from "../../src/config/year-end-offer.ts";
 import {
   canShowOfferPopup,
@@ -165,5 +168,26 @@ describe("Shared Enquiry Validation & Sanitization", () => {
       message: "Looking for a corporate website redesign.",
     });
     assert.equal(badEmail.success, false);
+  });
+});
+
+describe("TrackClick Single-Child & RSC Boundary Guard", () => {
+  it("React.Children.only rejects multiple children and accepts a single element", () => {
+    const single = React.createElement("a", { href: "#quote" }, "Quote");
+    assert.equal(React.Children.only(single), single);
+
+    const multiple = [
+      React.createElement("a", { key: "1", href: "#a" }, "A"),
+      React.createElement("a", { key: "2", href: "#b" }, "B"),
+    ];
+    assert.throws(() => React.Children.only(multiple));
+  });
+
+  it("does not invoke <TrackClick> directly from Server Components", () => {
+    const offerPage = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/page.tsx"),
+      "utf8"
+    );
+    assert.equal(offerPage.includes("<TrackClick"), false);
   });
 });
