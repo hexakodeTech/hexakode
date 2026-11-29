@@ -20,6 +20,7 @@ export default function OfferForm() {
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [service, setService] = useState<ServiceOption>("Website");
   const [note, setNote] = useState("");
   const [botField, setBotField] = useState("");
@@ -28,6 +29,7 @@ export default function OfferForm() {
   const [done, setDone] = useState(false);
   const [errName, setErrName] = useState("");
   const [errPhone, setErrPhone] = useState("");
+  const [errEmail, setErrEmail] = useState("");
   const [serverError, setServerError] = useState("");
   const startedRef = useRef(false);
 
@@ -42,12 +44,14 @@ export default function OfferForm() {
     setName("");
     setBusiness("");
     setPhone("");
+    setEmail("");
     setService("Website");
     setNote("");
     setBotField("");
     setDone(false);
     setErrName("");
     setErrPhone("");
+    setErrEmail("");
     setServerError("");
     startedRef.current = false;
   };
@@ -55,14 +59,16 @@ export default function OfferForm() {
   if (offerState === "ended") {
     return (
       <div className="flex flex-col gap-4 py-2">
-        <h3 className="m-0 text-[26px] font-semibold">This offer has ended</h3>
-        <p className="m-0 text-[#B6CDD1]">
+        <h3 className="m-0 text-[26px] font-semibold text-[#0A1B33]">
+          This offer has ended
+        </h3>
+        <p className="m-0 text-[#44556B]">
           The December year-end offer is closed, but we are happy to talk about your
           project and share our current pricing.
         </p>
         <Link
           href="/contact"
-          className="offer-btn offer-btn-amber mt-1 inline-flex min-h-[54px] self-start items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
+          className="offer-btn offer-btn-dark mt-1 inline-flex min-h-[52px] self-start items-center justify-center rounded-full px-7 text-[16px] font-medium"
         >
           Contact us
         </Link>
@@ -74,24 +80,34 @@ export default function OfferForm() {
     e.preventDefault();
     if (busy) return;
 
-    const nextErrName = name.trim() ? "" : "Enter your name so we know who to reply to.";
+    const nextErrName = name.trim()
+      ? ""
+      : "Enter your name so we know who to reply to.";
     const digits = phone.replace(/\D/g, "");
-    const nextErrPhone =
-      digits.length >= 10
-        ? ""
-        : "Enter a phone or WhatsApp number with at least 10 digits.";
+    const trimmedEmail = email.trim();
+
+    let nextErrPhone = "";
+    let nextErrEmail = "";
+
+    if (digits.length > 0 && digits.length < 10) {
+      nextErrPhone = "Enter a phone number with at least 10 digits.";
+    }
+    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrEmail = "Enter an email like name@company.com.";
+    }
+    if (digits.length === 0 && !trimmedEmail) {
+      nextErrPhone = "Add a phone number or an email so we can reply.";
+    }
 
     setErrName(nextErrName);
     setErrPhone(nextErrPhone);
+    setErrEmail(nextErrEmail);
     setServerError("");
 
-    if (nextErrName) {
-      trackOfferFormError("name");
-    }
-    if (nextErrPhone) {
-      trackOfferFormError("phone");
-    }
-    if (nextErrName || nextErrPhone) return;
+    if (nextErrName) trackOfferFormError("name");
+    if (nextErrPhone) trackOfferFormError("phone");
+    if (nextErrEmail) trackOfferFormError("email");
+    if (nextErrName || nextErrPhone || nextErrEmail) return;
 
     trackOfferFormSubmit(service);
     setBusy(true);
@@ -99,10 +115,11 @@ export default function OfferForm() {
       const result = await submitYearEndOfferAction({
         name: name.trim(),
         business: business.trim() || null,
-        phone: phone.trim(),
+        phone: phone.trim() || null,
+        email: trimmedEmail || null,
         service,
         note: note.trim() || null,
-        botField: botField || null,
+        botField,
       });
 
       if (!result.success) {
@@ -118,7 +135,7 @@ export default function OfferForm() {
     } catch {
       trackOfferFormError("submit");
       setServerError(
-        "Network error while sending your request. Please check your connection and try again."
+        "Could not send your request right now. Please try again or message us on WhatsApp."
       );
     } finally {
       setBusy(false);
@@ -127,29 +144,35 @@ export default function OfferForm() {
 
   if (done) {
     return (
-      <div role="status" className="flex flex-col gap-[14px] py-2">
+      <div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col gap-[14px] py-2"
+      >
         <svg
           aria-hidden="true"
-          width={44}
-          height={44}
+          width="44"
+          height="44"
           viewBox="0 0 44 44"
           fill="none"
-          stroke="#7FE3E0"
-          strokeWidth={2}
+          stroke="#0A74AD"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
-          <circle cx={22} cy={22} r={18} />
+          <circle cx="22" cy="22" r="18" />
           <path d="M14 22.5l6 6 11-12" />
         </svg>
-        <h3 className="m-0 text-[26px] font-semibold">Request sent</h3>
-        <p className="m-0 text-[#B6CDD1]">
+        <h3 className="m-0 text-[26px] font-semibold text-[#0A1B33]">
+          Request sent
+        </h3>
+        <p className="m-0 text-[#44556B]">
           Thank you. We will reply on WhatsApp or email to plan your customised quote.
         </p>
         <button
           type="button"
           onClick={reset}
-          className="offer-btn offer-btn-ghost mt-1 min-h-[48px] self-start rounded-full border border-[rgba(127,227,224,0.45)] bg-transparent px-[22px] text-[16px] text-[#E8F3F1]"
+          className="offer-btn offer-btn-line inline-flex min-h-[48px] self-start items-center justify-center rounded-full px-[22px] text-[16px]"
         >
           Send another request
         </button>
@@ -158,12 +181,12 @@ export default function OfferForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
-      {/* Honeypot field for spam bots */}
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[18px]">
       <div aria-hidden="true" className="hidden">
         <label htmlFor="f-website-url">Website</label>
         <input
           id="f-website-url"
+          name="botField"
           type="text"
           tabIndex={-1}
           autoComplete="off"
@@ -172,18 +195,20 @@ export default function OfferForm() {
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="f-name" className="text-[15px] font-medium">
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="f-name" className="text-[15px] font-medium text-[#0A1B33]">
           Your name
         </label>
         <input
           id="f-name"
+          name="name"
           type="text"
           autoComplete="name"
           placeholder="Full name"
           value={name}
           onFocus={markStarted}
           onChange={(e) => {
+            markStarted();
             setName(e.target.value);
             if (errName) setErrName("");
           }}
@@ -191,115 +216,170 @@ export default function OfferForm() {
           aria-describedby={errName ? "f-name-err" : undefined}
           className="offer-field"
         />
-        {errName && (
-          <p id="f-name-err" className="m-0 text-[14px] text-[#FFB4A6]">
+        {errName ? (
+          <p id="f-name-err" className="m-0 text-[14px] text-[#B3261E]">
             {errName}
           </p>
-        )}
+        ) : null}
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="f-biz" className="text-[15px] font-medium">
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="f-biz" className="text-[15px] font-medium text-[#0A1B33]">
           Business name
         </label>
         <input
           id="f-biz"
+          name="business"
           type="text"
           autoComplete="organization"
           placeholder="Optional"
           value={business}
           onFocus={markStarted}
-          onChange={(e) => setBusiness(e.target.value)}
+          onChange={(e) => {
+            markStarted();
+            setBusiness(e.target.value);
+          }}
           className="offer-field"
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="f-phone" className="text-[15px] font-medium">
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="f-phone" className="text-[15px] font-medium text-[#0A1B33]">
           Phone or WhatsApp number
         </label>
         <input
           id="f-phone"
+          name="phone"
           type="tel"
           autoComplete="tel"
           placeholder="+91"
           value={phone}
           onFocus={markStarted}
           onChange={(e) => {
+            markStarted();
             setPhone(e.target.value);
             if (errPhone) setErrPhone("");
           }}
           aria-invalid={errPhone ? "true" : "false"}
-          aria-describedby={errPhone ? "f-phone-err" : undefined}
+          aria-describedby={errPhone ? "f-phone-err" : "f-contact-help"}
           className="offer-field"
         />
-        {errPhone && (
-          <p id="f-phone-err" className="m-0 text-[14px] text-[#FFB4A6]">
+        {errPhone ? (
+          <p id="f-phone-err" className="m-0 text-[14px] text-[#B3261E]">
             {errPhone}
           </p>
-        )}
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="f-email" className="text-[15px] font-medium text-[#0A1B33]">
+          Email
+        </label>
+        <input
+          id="f-email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="name@company.com"
+          value={email}
+          onFocus={markStarted}
+          onChange={(e) => {
+            markStarted();
+            setEmail(e.target.value);
+            if (errEmail) setErrEmail("");
+            if (errPhone === "Add a phone number or an email so we can reply.") {
+              setErrPhone("");
+            }
+          }}
+          aria-invalid={errEmail ? "true" : "false"}
+          aria-describedby={errEmail ? "f-email-err f-contact-help" : "f-contact-help"}
+          className="offer-field"
+        />
+        {errEmail ? (
+          <p id="f-email-err" className="m-0 text-[14px] text-[#B3261E]">
+            {errEmail}
+          </p>
+        ) : null}
+        <p id="f-contact-help" className="m-0 text-[14px] text-[#5B6B80]">
+          Add a phone number, an email, or both, so we can reply.
+        </p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <span id="f-type" className="text-[15px] font-medium">
+        <span id="f-type" className="text-[15px] font-medium text-[#0A1B33]">
           What do you need?
         </span>
-        <div role="group" aria-labelledby="f-type" className="flex flex-wrap gap-2.5">
-          {SERVICE_OPTIONS.map((label) => {
-            const selected = service === label;
+        <div role="group" aria-labelledby="f-type" className="flex flex-wrap gap-[10px]">
+          {SERVICE_OPTIONS.map((opt) => {
+            const on = service === opt;
             return (
               <button
-                key={label}
+                key={opt}
                 type="button"
-                aria-pressed={selected}
+                aria-pressed={on}
                 onClick={() => {
                   markStarted();
-                  setService(label);
+                  setService(opt);
                 }}
-                className={
-                  selected
-                    ? "offer-btn min-h-[44px] rounded-full border border-[#7FE3E0] bg-[#7FE3E0] px-5 text-[16px] font-semibold text-[#05222B]"
-                    : "offer-btn min-h-[44px] rounded-full border border-[#2F5C6B] bg-transparent px-5 text-[16px] font-normal text-[#E8F3F1]"
+                className="offer-btn min-h-[44px] rounded-full px-5 text-[15px]"
+                style={
+                  on
+                    ? {
+                        background: "#0A1B33",
+                        color: "#fff",
+                        border: "1px solid #0A1B33",
+                        fontWeight: 500,
+                      }
+                    : {
+                        background: "#fff",
+                        color: "#0A1B33",
+                        border: "1px solid #BFD2E2",
+                        fontWeight: 400,
+                      }
                 }
               >
-                {label}
+                {opt}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="f-note" className="text-[15px] font-medium">
+      <div className="flex flex-col gap-[6px]">
+        <label htmlFor="f-note" className="text-[15px] font-medium text-[#0A1B33]">
           Anything we should know?
         </label>
         <textarea
           id="f-note"
+          name="note"
           rows={3}
           placeholder="Optional"
           value={note}
           onFocus={markStarted}
-          onChange={(e) => setNote(e.target.value)}
+          onChange={(e) => {
+            markStarted();
+            setNote(e.target.value);
+          }}
           className="offer-field resize-y"
         />
       </div>
 
-      {serverError && (
-        <p role="alert" className="m-0 text-[14px] text-[#FFB4A6]">
+      {serverError ? (
+        <p role="alert" className="m-0 text-[14px] text-[#B3261E]">
           {serverError}
         </p>
-      )}
+      ) : null}
 
       <button
         type="submit"
         aria-busy={busy}
         disabled={busy}
-        className="offer-btn offer-btn-amber min-h-[54px] min-w-[220px] self-start rounded-full border-0 bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206] disabled:opacity-80"
+        className="offer-btn offer-btn-dark inline-flex min-h-[54px] min-w-[220px] self-start items-center justify-center rounded-full border-0 px-[30px] text-[16px] font-medium"
       >
         {busy ? "Sending…" : "Request your quote"}
       </button>
 
-      <p className="m-0 text-[14px] text-[#9CB8BE]">
+      <p className="m-0 text-[14px] text-[#5B6B80]">
         Offer applies to eligible website and mobile app projects. Final pricing depends on
         scope. Domain, hosting and third-party services are listed separately in your quote.
       </p>

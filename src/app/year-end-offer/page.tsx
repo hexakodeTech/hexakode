@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { Poppins, Zen_Dots, Kalam } from "next/font/google";
+import type { CSSProperties } from "react";
 import "./offer.css";
-import RiverBackground from "@/components/year-end-offer/RiverBackground";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import OfferStatus from "@/components/year-end-offer/OfferStatus";
 import OfferForm from "@/components/year-end-offer/OfferForm";
 import OfferPageTracker from "@/components/year-end-offer/OfferPageTracker";
@@ -16,27 +15,6 @@ import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
 } from "@/constants/contact";
-
-const poppins = Poppins({
-  weight: ["400", "500", "600"],
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-offer-poppins",
-});
-
-const zenDots = Zen_Dots({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-offer-zendots",
-});
-
-const kalam = Kalam({
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-offer-kalam",
-});
 
 export const metadata: Metadata = {
   title: "Year-End Offer | HexaKode",
@@ -58,371 +36,817 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "HexaKode — Year-End Offer",
+        alt: "HexaKode Year-End Offer",
       },
     ],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Year-End Offer | HexaKode",
-    description:
-      "Special year-end offers on websites and mobile apps from a Kerala-based engineering team.",
-    images: ["/og-image.png"],
-  },
 };
 
-const PROCESS_STEPS = [
-  {
-    step: "1",
-    title: "Discovery call",
-    description:
-      "We learn about your business, your customers and what is not working today.",
-  },
-  {
-    step: "2",
-    title: "Scope and quote",
-    description:
-      "Clear deliverables, what is not included, and a customised quote. Domain, hosting and extras are listed separately.",
-  },
-  {
-    step: "3",
-    title: "Build, with updates",
-    description:
-      "You see progress along the way and can steer it before it is too late to change.",
-  },
-  {
-    step: "4",
-    title: "Test and launch",
-    description: "Everything is tested first, then goes live once you approve it.",
-  },
-  {
-    step: "5",
-    title: "Handover and support",
-    description:
-      "You receive what we built, with maintenance and support available if you want it.",
-  },
-] as const;
-
-const PRINCIPLES = [
-  {
-    title: "Works on every screen",
-    description:
-      "Responsive and accessible, so more of your customers can use it comfortably.",
-  },
-  {
-    title: "Secure by default",
-    description:
-      "Proper sign-in, server-side checks and sensible access rules for your data.",
-  },
-  {
-    title: "Easy to maintain",
-    description:
-      "Clean, documented work that can keep growing with your business.",
-  },
-  {
-    title: "Honest about scope",
-    description:
-      "Clear costs and timelines, and a straight answer when something is not the right fit.",
-  },
-] as const;
+function ThreadNode({ filled = false }: { filled?: boolean }) {
+  return (
+    <svg className="offer-node" aria-hidden="true" viewBox="0 0 24 27">
+      <polygon
+        points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
+        fill={filled ? "#0B93CB" : "#fff"}
+        stroke={filled ? "#0B93CB" : "#0B93CB"}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export default function YearEndOfferPage() {
   return (
-    <div
-      className={`${poppins.variable} ${zenDots.variable} ${kalam.variable} offer-scope relative overflow-hidden leading-[1.6] font-[family-name:var(--font-offer-poppins)]`}
-    >
-      <OfferPageTracker />
-      <RiverBackground />
+    <div className="flex min-h-screen flex-col bg-white text-[#44556B]">
+      <Navbar />
 
-      <div className="relative z-[1]">
-        {/* NAV */}
-        <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 pt-7 pb-0">
-          <a
-            href="#top"
-            aria-label="HexaKode home"
-            className="inline-flex items-center rounded-[14px] bg-[#F3FAFB] px-[18px] py-2"
-          >
-            <Image
-              src="/logo.webp"
-              alt="HexaKode. Code That Powers Growth"
-              width={1024}
-              height={1003}
-              priority
-              className="block h-[52px] w-auto"
-            />
-          </a>
-          <OfferTrackedLink
-            href="#quote"
-            eventName="offer_cta_click"
-            parameters={{ placement: "nav" }}
-            className="offer-btn offer-btn-ghost inline-flex min-h-[44px] items-center rounded-full border border-[rgba(127,227,224,0.45)] px-5 text-[15px] font-medium text-[#E8F3F1]"
-          >
-            Request a quote
-          </OfferTrackedLink>
-        </header>
+      <main id="main-content" tabIndex={-1} className="offer-scope flex-1 outline-none">
+        <OfferPageTracker />
 
-        <main id="main-content">
-          {/* HERO */}
+        <div className="offer-flowzone">
+          <div className="offer-rail" aria-hidden="true">
+            <div className="offer-rail-fill" />
+          </div>
+
+          {/* 1. HERO: where you are */}
           <section
             id="top"
             data-offer-section="hero"
-            className="mx-auto flex min-h-[760px] max-w-[1200px] flex-col justify-center gap-8 px-6 pt-[72px] pb-[120px]"
+            style={{
+              padding: "112px 0 0",
+              background:
+                "radial-gradient(60% 80% at 85% 10%, #DDF1FB, transparent 70%)",
+            }}
           >
-            <OfferStatus />
+            <div className="offer-wrap">
+              <ThreadNode filled />
 
-            <h1 className="m-0 max-w-[11ch] text-[clamp(44px,8.4vw,104px)] leading-none font-semibold tracking-[-0.035em]">
-              Your business deserves a digital upgrade.
-            </h1>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-10">
+                <div className="flex flex-[1_1_460px] flex-col items-start gap-7">
+                  <OfferStatus />
 
-            <p className="m-0 max-w-[520px] text-[clamp(17px,2vw,20px)] text-[#B6CDD1]">
-              Special year-end offers on websites and mobile apps from a Kerala-based
-              engineering team. Tell us what you need and we will send a customised quote.
-            </p>
+                  <h1
+                    style={{
+                      margin: 0,
+                      maxWidth: "13ch",
+                      fontSize: "clamp(40px, 6.2vw, 74px)",
+                      fontWeight: 600,
+                      lineHeight: 1.04,
+                      letterSpacing: "-0.035em",
+                      color: "#0A1B33",
+                    }}
+                  >
+                    Your business deserves a{" "}
+                    <span
+                      style={{
+                        background: "linear-gradient(100deg, #0B93CB, #0E4FA0)",
+                        WebkitBackgroundClip: "text",
+                        backgroundClip: "text",
+                        color: "transparent",
+                      }}
+                    >
+                      digital upgrade.
+                    </span>
+                  </h1>
 
-            <div className="flex flex-wrap gap-[14px]">
-              <OfferTrackedLink
-                href="#quote"
-                eventName="offer_cta_click"
-                parameters={{ placement: "hero" }}
-                className="offer-btn offer-btn-amber inline-flex min-h-[54px] items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
-              >
-                Request your quote
-              </OfferTrackedLink>
-              <OfferTrackedLink
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                eventName="offer_whatsapp_click"
-                parameters={{ placement: "hero" }}
-                className="offer-btn offer-btn-ghost inline-flex min-h-[54px] items-center justify-center rounded-full border border-[rgba(127,227,224,0.45)] px-[28px] text-[17px] font-medium text-[#E8F3F1]"
-              >
-                Chat on WhatsApp
-              </OfferTrackedLink>
-            </div>
-
-            <p className="m-0 mt-4 font-[family-name:var(--font-offer-kalam)] text-[24px] text-[#7FE3E0]">
-              Code That Powers Growth
-            </p>
-          </section>
-
-          {/* THREE WAYS TO UPGRADE THIS YEAR */}
-          <section
-            data-offer-section="services"
-            className="mx-auto flex max-w-[1200px] flex-col gap-14 px-6 pt-10 pb-[120px]"
-          >
-            <div className="max-w-[620px]">
-              <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
-                Three ways to upgrade this year.
-              </h2>
-              <p className="m-0 text-[18px] text-[#B6CDD1]">
-                Start with the one that matches where your business is today. We will help
-                you choose if you are not sure.
-              </p>
-            </div>
-
-            <article className="flex w-[min(520px,100%)] flex-col gap-[14px] self-start rounded-[22px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[30px]">
-              <svg
-                aria-hidden="true"
-                width={40}
-                height={40}
-                viewBox="0 0 40 40"
-                fill="none"
-                stroke="#7FE3E0"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x={4} y={7} width={32} height={26} rx={4} />
-                <path d="M4 14h32" />
-                <circle cx={9} cy={10.5} r={0.8} fill="#7FE3E0" />
-                <circle cx={13} cy={10.5} r={0.8} fill="#7FE3E0" />
-                <path d="M10 22h10M10 27h16" />
-              </svg>
-              <h3 className="m-0 text-[26px] font-semibold tracking-[-0.02em]">
-                Website launch
-              </h3>
-              <p className="m-0 text-[#B6CDD1]">
-                A credible home online for a business that has no website yet, built to
-                help customers find and trust you.
-              </p>
-              <p className="m-0 text-[15px] text-[#E8F3F1]">
-                Landing pages, business and professional websites, and e-commerce websites.
-              </p>
-            </article>
-
-            <article className="flex w-[min(520px,100%)] flex-col gap-[14px] self-end rounded-[22px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[30px]">
-              <svg
-                aria-hidden="true"
-                width={40}
-                height={40}
-                viewBox="0 0 40 40"
-                fill="none"
-                stroke="#7FE3E0"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M33 17a13 13 0 0 0-23-5" />
-                <path d="M10 5v7h7" />
-                <path d="M7 23a13 13 0 0 0 23 5" />
-                <path d="M30 35v-7h-7" />
-              </svg>
-              <h3 className="m-0 text-[26px] font-semibold tracking-[-0.02em]">
-                Website revival
-              </h3>
-              <p className="m-0 text-[#B6CDD1]">
-                Make an outdated site faster, easier to use on a phone, and better at
-                turning visitors into enquiries.
-              </p>
-              <p className="m-0 text-[15px] text-[#E8F3F1]">
-                Redesign, mobile responsiveness, UI and UX improvements, performance and
-                SEO.
-              </p>
-            </article>
-
-            <article className="flex w-[min(520px,100%)] flex-col gap-[14px] self-center rounded-[22px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[30px]">
-              <svg
-                aria-hidden="true"
-                width={40}
-                height={40}
-                viewBox="0 0 40 40"
-                fill="none"
-                stroke="#7FE3E0"
-                strokeWidth={1.8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x={11} y={3} width={18} height={34} rx={4} />
-                <path d="M17 8h6" />
-                <circle cx={20} cy={32} r={1.2} fill="#7FE3E0" />
-              </svg>
-              <h3 className="m-0 text-[26px] font-semibold tracking-[-0.02em]">
-                Mobile app
-              </h3>
-              <p className="m-0 text-[#B6CDD1]">
-                Android and iOS apps for your customers, or for running your own
-                operations more smoothly.
-              </p>
-              <p className="m-0 text-[15px] text-[#E8F3F1]">
-                Cross-platform apps, business and operational apps, cloud and API
-                integrations.
-              </p>
-            </article>
-          </section>
-
-          {/* HOW A PROJECT FLOWS */}
-          <section
-            data-offer-section="process"
-            className="mx-auto flex max-w-[1200px] flex-col gap-12 px-6 pt-10 pb-[120px]"
-          >
-            <div className="max-w-[620px] self-end text-left">
-              <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
-                How a project flows.
-              </h2>
-              <p className="m-0 text-[18px] text-[#B6CDD1]">
-                No surprises. You know what is being built, what it costs and where it
-                stands at every step.
-              </p>
-            </div>
-
-            <ol className="m-0 flex list-none flex-wrap gap-5 p-0">
-              {PROCESS_STEPS.map((item) => (
-                <li
-                  key={item.step}
-                  className="flex-[1_1_300px] rounded-[18px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[26px]"
-                >
-                  <p className="m-0 mb-2.5 text-[15px] font-semibold text-[#F4B860]">
-                    {item.step}
+                  <p
+                    style={{
+                      margin: 0,
+                      maxWidth: "520px",
+                      fontSize: "clamp(17px, 2vw, 19px)",
+                      color: "#44556B",
+                    }}
+                  >
+                    Special year-end offers on websites and mobile apps from a
+                    Kerala-based engineering team. Tell us what you need and we
+                    will send a customised quote.
                   </p>
-                  <h3 className="m-0 mb-2 text-[21px] font-semibold">{item.title}</h3>
-                  <p className="m-0 text-[#B6CDD1]">{item.description}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
 
-          {/* BUILT TO LAST */}
-          <section
-            data-offer-section="principles"
-            className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pt-10 pb-[120px]"
-          >
-            <div className="max-w-[640px]">
-              <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
-                Built to last, not just to launch.
-              </h2>
-              <p className="m-0 text-[18px] text-[#B6CDD1]">
-                Good technology should quietly support your business for years.
-              </p>
-            </div>
-
-            <div className="flex max-w-[860px] flex-wrap gap-5">
-              {PRINCIPLES.map((item) => (
-                <div
-                  key={item.title}
-                  className="flex-[1_1_360px] rounded-[18px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[26px]"
-                >
-                  <h3 className="m-0 mb-2 text-[20px] font-semibold">{item.title}</h3>
-                  <p className="m-0 text-[#B6CDD1]">{item.description}</p>
+                  <div className="flex flex-wrap gap-3">
+                    <OfferTrackedLink
+                      href="#quote"
+                      eventName="offer_cta_click"
+                      parameters={{ placement: "hero_primary" }}
+                      className="offer-btn offer-btn-dark inline-flex min-h-[52px] items-center justify-center rounded-full px-7 text-[16px] font-medium"
+                    >
+                      Request your quote
+                    </OfferTrackedLink>
+                    <OfferTrackedLink
+                      href={WHATSAPP_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      eventName="offer_whatsapp_click"
+                      className="offer-btn offer-btn-line inline-flex min-h-[52px] items-center justify-center rounded-full px-[26px] text-[16px] font-medium"
+                    >
+                      Chat on WhatsApp
+                    </OfferTrackedLink>
+                  </div>
                 </div>
-              ))}
-            </div>
 
-            <p className="m-0 max-w-[640px] text-[15px] text-[#B6CDD1]">
-              Our toolbox includes Next.js, React, Flutter, React Native, TypeScript,
-              Firebase and Supabase. We choose what fits your project, not the other way
-              round.
-            </p>
-          </section>
+                <div className="mx-auto flex-[0_1_400px]">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="-150 -150 300 300"
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      height: "auto",
+                      filter: "drop-shadow(0 22px 28px rgba(14,79,160,0.22))",
+                    }}
+                  >
+                    <defs>
+                      <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#12C0EE" />
+                        <stop offset="1" stopColor="#0E4FA0" />
+                      </linearGradient>
+                    </defs>
+                    <g transform="translate(95.5 0)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 1 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="url(#hg)"
+                        fillOpacity="0.85"
+                      />
+                    </g>
+                    <g transform="translate(47.8 82.7)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 2 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="#EAF5FC"
+                        stroke="#0B93CB"
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                    <g transform="translate(-47.8 82.7)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 3 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="url(#hg)"
+                        fillOpacity="0.4"
+                      />
+                    </g>
+                    <g transform="translate(-95.5 0)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 4 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="#fff"
+                        stroke="#0B93CB"
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                    <g transform="translate(-47.8 -82.7)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 5 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="url(#hg)"
+                        fillOpacity="0.62"
+                      />
+                    </g>
+                    <g transform="translate(47.8 -82.7)">
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 6 } as CSSProperties}
+                        points="0,-48 41.6,-24 41.6,24 0,48 -41.6,24 -41.6,-24"
+                        fill="#EAF5FC"
+                        stroke="#0B93CB"
+                        strokeWidth="2.5"
+                        strokeLinejoin="round"
+                      />
+                    </g>
+                    <g>
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 0 } as CSSProperties}
+                        points="0,-54 46.8,-27 46.8,27 0,54 -46.8,27 -46.8,-27"
+                        fill="url(#hg)"
+                      />
+                    </g>
+                    <g>
+                      <polygon
+                        className="offer-hx"
+                        style={{ "--i": 0 } as CSSProperties}
+                        points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        strokeOpacity="0.85"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
 
-          {/* RECENT WORK */}
-          <section
-            data-offer-section="work"
-            className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pt-10 pb-[120px]"
-          >
-            <h2 className="m-0 max-w-[520px] self-end text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
-              Recent work.
-            </h2>
-            <div className="flex max-w-[860px] flex-wrap gap-5 self-end">
-              <div className="flex flex-[0_1_560px] flex-col gap-2.5 rounded-[18px] border border-[rgba(127,227,224,0.2)] bg-[rgba(8,30,40,0.9)] p-[26px]">
-                <h3 className="m-0 text-[21px] font-semibold">REVOPZ Energy Systems</h3>
-                <p className="m-0 text-[#B6CDD1]">
-                  A corporate website built with Next.js and Firebase, plus an internal
-                  mobile app that helps run manufacturing operations.
-                </p>
-                <Link
-                  href="/portfolio"
-                  className="self-start text-[15px] text-[#7FE3E0] underline-offset-4 hover:underline"
+              <div className="offer-bridge" style={{ marginTop: "72px" }}>
+                <span>
+                  Every project starts with one question: what does your business
+                  need?
+                </span>
+                <OfferTrackedLink
+                  href="#services"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "services" }}
                 >
-                  See our work on hexakode.in
-                </Link>
+                  See what we build
+                </OfferTrackedLink>
               </div>
             </div>
           </section>
 
-          {/* QUOTE FORM */}
-          <section
-            id="quote"
-            data-offer-section="quote"
-            className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-10 px-6 pt-10 pb-[120px]"
-          >
-            <div className="max-w-[460px] flex-[1_1_340px] pt-3">
-              <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
-                Tell us what you need.
+          {/* 2. WHAT YOU NEED */}
+          <section id="services" data-offer-section="services" className="offer-sec">
+            <div className="offer-wrap">
+              <ThreadNode />
+              <span className="offer-pill">What you need</span>
+              <h2 className="offer-h2">
+                Start with the upgrade your business needs most.
               </h2>
-              <p className="m-0 mb-5 text-[18px] text-[#B6CDD1]">
-                Share a few details and we will reply with a customised quote that
-                includes your year-end offer.
+              <p className="offer-lede">
+                Three ways to begin. Each one is scoped around your business, not
+                a fixed template.
               </p>
-              <p className="m-0 mb-7 text-[16px] text-[#E8F3F1]">
-                We take on only as many projects as we can deliver well, so each one gets
-                proper attention.
+
+              <div className="offer-grid">
+                <article className="offer-card">
+                  <div className="offer-tile">
+                    <svg
+                      aria-hidden="true"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#0A74AD"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <path d="M3 9h18" />
+                      <path d="M7 14h6" />
+                    </svg>
+                  </div>
+                  <h3>Website launch</h3>
+                  <p>
+                    A credible home online for a business with no website yet,
+                    built so customers can find and trust you.
+                  </p>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Landing pages</span>
+                    <span className="offer-chip">Business websites</span>
+                    <span className="offer-chip">E-commerce</span>
+                  </div>
+                  <OfferTrackedLink
+                    href="#quote"
+                    eventName="offer_cta_click"
+                    parameters={{ placement: "service_website_launch" }}
+                    className="offer-more"
+                  >
+                    Request a quote
+                  </OfferTrackedLink>
+                </article>
+
+                <article className="offer-card">
+                  <div className="offer-tile">
+                    <svg
+                      aria-hidden="true"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#0A74AD"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M20 12a8 8 0 0 0-14-5" />
+                      <path d="M6 3v4h4" />
+                      <path d="M4 12a8 8 0 0 0 14 5" />
+                      <path d="M18 21v-4h-4" />
+                    </svg>
+                  </div>
+                  <h3>Website revival</h3>
+                  <p>
+                    Make an outdated site faster, easier to use on a phone, and
+                    better at turning visitors into enquiries.
+                  </p>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Redesign</span>
+                    <span className="offer-chip">Mobile friendly</span>
+                    <span className="offer-chip">Performance and SEO</span>
+                  </div>
+                  <OfferTrackedLink
+                    href="#quote"
+                    eventName="offer_cta_click"
+                    parameters={{ placement: "service_website_revival" }}
+                    className="offer-more"
+                  >
+                    Request a quote
+                  </OfferTrackedLink>
+                </article>
+
+                <article className="offer-card offer-dark">
+                  <div className="offer-tile">
+                    <svg
+                      aria-hidden="true"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#5CD6F2"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+                      <path d="M10.5 5.5h3" />
+                      <circle cx="12" cy="18.5" r="0.8" fill="#5CD6F2" />
+                    </svg>
+                  </div>
+                  <h3>Mobile app</h3>
+                  <p>
+                    Android and iOS apps for your customers, or to run your own
+                    operations more smoothly.
+                  </p>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Cross-platform</span>
+                    <span className="offer-chip">Business apps</span>
+                    <span className="offer-chip">Cloud and API integrations</span>
+                  </div>
+                  <OfferTrackedLink
+                    href="#quote"
+                    eventName="offer_cta_click"
+                    parameters={{ placement: "service_mobile_app" }}
+                    className="offer-more"
+                  >
+                    Request a quote
+                  </OfferTrackedLink>
+                </article>
+              </div>
+
+              <div className="offer-bridge">
+                <span>
+                  Not sure which fits? Next, see how a project runs. Then tell us
+                  about your business and we will suggest one.
+                </span>
+                <OfferTrackedLink
+                  href="#process"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "process" }}
+                >
+                  See how a project runs
+                </OfferTrackedLink>
+              </div>
+            </div>
+          </section>
+
+          {/* 3. HOW IT WORKS */}
+          <section id="process" data-offer-section="process" className="offer-band">
+            <div className="offer-wrap">
+              <ThreadNode />
+              <span
+                className="offer-pill"
+                style={{ background: "#fff", border: "1px solid #BFE3F3" }}
+              >
+                How it works
+              </span>
+              <h2 className="offer-h2">A clear path from first call to launch.</h2>
+              <p className="offer-lede">
+                You know what is being built, what it costs and where it stands at
+                every step.
               </p>
-              <p className="m-0 mb-1.5 text-[16px]">
+
+              <ol className="mt-12 flex list-none flex-wrap gap-5 p-0">
+                <li className="offer-card" style={{ flex: "1 1 200px" }}>
+                  <div className="offer-hexnum">1</div>
+                  <h3 style={{ fontSize: "20px" }}>Discovery call</h3>
+                  <p>
+                    We learn about your business, your customers and what is not
+                    working today.
+                  </p>
+                </li>
+                <li className="offer-card" style={{ flex: "1 1 200px" }}>
+                  <div className="offer-hexnum">2</div>
+                  <h3 style={{ fontSize: "20px" }}>Scope and quote</h3>
+                  <p>
+                    Clear deliverables, what is not included, and a customised
+                    quote. Domain, hosting and extras are listed separately.
+                  </p>
+                </li>
+                <li className="offer-card" style={{ flex: "1 1 200px" }}>
+                  <div className="offer-hexnum">3</div>
+                  <h3 style={{ fontSize: "20px" }}>Build, with updates</h3>
+                  <p>
+                    You see progress along the way and can steer it while it is
+                    still easy to change.
+                  </p>
+                </li>
+                <li className="offer-card" style={{ flex: "1 1 200px" }}>
+                  <div className="offer-hexnum">4</div>
+                  <h3 style={{ fontSize: "20px" }}>Test and launch</h3>
+                  <p>
+                    Everything is tested first, then goes live once you approve
+                    it.
+                  </p>
+                </li>
+                <li className="offer-card" style={{ flex: "1 1 200px" }}>
+                  <div className="offer-hexnum">5</div>
+                  <h3 style={{ fontSize: "20px" }}>Handover and support</h3>
+                  <p>
+                    You receive what we built, with maintenance and support
+                    available if you want it.
+                  </p>
+                </li>
+              </ol>
+
+              <div className="offer-bridge" style={{ background: "#fff" }}>
+                <span>
+                  That is the process. Here is why businesses can rely on it.
+                </span>
+                <OfferTrackedLink
+                  href="#why"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "why" }}
+                >
+                  Why HexaKode
+                </OfferTrackedLink>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. WHY US */}
+          <section
+            id="why"
+            data-offer-section="principles"
+            className="offer-sec"
+            style={{ paddingTop: 0 }}
+          >
+            <div className="offer-wrap">
+              <ThreadNode />
+              <span className="offer-pill">Why HexaKode</span>
+              <h2 className="offer-h2">
+                Engineered to last, not just to launch.
+              </h2>
+              <p className="offer-lede">
+                Good technology should quietly support your business for years.
+              </p>
+
+              <div className="mt-12 flex flex-wrap gap-5">
+                <article
+                  className="offer-card offer-dark"
+                  style={{
+                    flex: "1 1 340px",
+                    justifyContent: "space-between",
+                    gap: "28px",
+                  }}
+                >
+                  <div className="flex flex-col gap-[14px]">
+                    <h3>Built with tools we trust</h3>
+                    <p>
+                      We choose the stack that fits your project, not the other
+                      way round.
+                    </p>
+                  </div>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Next.js</span>
+                    <span className="offer-chip">React</span>
+                    <span className="offer-chip">Flutter</span>
+                    <span className="offer-chip">React Native</span>
+                    <span className="offer-chip">TypeScript</span>
+                    <span className="offer-chip">Firebase</span>
+                    <span className="offer-chip">Supabase</span>
+                    <span className="offer-chip">Tailwind CSS</span>
+                  </div>
+                </article>
+
+                <div className="flex flex-[1.5_1_480px] flex-wrap gap-5">
+                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                    <div className="offer-tile">
+                      <svg
+                        aria-hidden="true"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#0A74AD"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" />
+                        <path d="M10.5 18.5h3" />
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Works on every screen</h3>
+                    <p>
+                      Responsive and accessible, so more of your customers can
+                      use it comfortably.
+                    </p>
+                  </article>
+                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                    <div className="offer-tile">
+                      <svg
+                        aria-hidden="true"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#0A74AD"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+                        <path d="M9 12l2 2 4-4" />
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Secure by default</h3>
+                    <p>
+                      Proper sign-in, server-side checks and sensible access
+                      rules for your data.
+                    </p>
+                  </article>
+                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                    <div className="offer-tile">
+                      <svg
+                        aria-hidden="true"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#0A74AD"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M8 7l-5 5 5 5" />
+                        <path d="M16 7l5 5-5 5" />
+                        <path d="M14 4l-4 16" />
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Easy to maintain</h3>
+                    <p>
+                      Clean, documented work that can keep growing with your
+                      business.
+                    </p>
+                  </article>
+                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                    <div className="offer-tile">
+                      <svg
+                        aria-hidden="true"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#0A74AD"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M12 3v18" />
+                        <path d="M5 7h14" />
+                        <path d="M5 7l-2.5 6a3 3 0 0 0 5 0z" />
+                        <path d="M19 7l-2.5 6a3 3 0 0 0 5 0z" />
+                      </svg>
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Honest about scope</h3>
+                    <p>
+                      Clear costs and timelines, and a straight answer when
+                      something is not the right fit.
+                    </p>
+                  </article>
+                </div>
+              </div>
+
+              <div className="offer-bridge">
+                <span>
+                  Principles are easy to claim. Here is something we have built.
+                </span>
+                <OfferTrackedLink
+                  href="#work"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "work" }}
+                >
+                  See our work
+                </OfferTrackedLink>
+              </div>
+            </div>
+          </section>
+
+          {/* 5. PROOF */}
+          <section id="work" data-offer-section="work" className="offer-band">
+            <div className="offer-wrap">
+              <ThreadNode />
+              <span
+                className="offer-pill"
+                style={{ background: "#fff", border: "1px solid #BFE3F3" }}
+              >
+                Our work
+              </span>
+              <h2 className="offer-h2">
+                One client, two products: a website and an operations app.
+              </h2>
+              <p className="offer-lede">
+                REVOPZ Energy Systems, from public website to the factory floor.
+              </p>
+
+              <div className="offer-grid">
+                <article className="offer-card" style={{ flex: "1 1 340px" }}>
+                  <div className="offer-tile">
+                    <svg
+                      aria-hidden="true"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#0A74AD"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <path d="M3 9h18" />
+                      <path d="M7 14h6" />
+                    </svg>
+                  </div>
+                  <h3>Revopz website</h3>
+                  <p>
+                    A modern corporate website, designed and developed by
+                    HexaKode.
+                  </p>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Next.js</span>
+                    <span className="offer-chip">Firebase</span>
+                    <span className="offer-chip">Corporate website</span>
+                  </div>
+                </article>
+                <article className="offer-card" style={{ flex: "1 1 340px" }}>
+                  <div className="offer-tile">
+                    <svg
+                      aria-hidden="true"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#0A74AD"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+                      <path d="M10.5 5.5h3" />
+                    </svg>
+                  </div>
+                  <h3>Revopz internal management system</h3>
+                  <p>
+                    A secure mobile app that helps run manufacturing operations.
+                  </p>
+                  <div className="offer-chips">
+                    <span className="offer-chip">Mobile app</span>
+                    <span className="offer-chip">Manufacturing operations</span>
+                  </div>
+                </article>
+              </div>
+
+              <div className="offer-bridge" style={{ background: "#fff" }}>
+                <span>
+                  Want the same care for your business? The next step is a short
+                  conversation.
+                </span>
+                <OfferTrackedLink
+                  href="https://www.hexakode.in"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "hexakode_home" }}
+                >
+                  More on hexakode.in
+                </OfferTrackedLink>
+                <OfferTrackedLink
+                  href="#quote"
+                  eventName="offer_bridge_click"
+                  parameters={{ target_section: "quote" }}
+                >
+                  Request your quote
+                </OfferTrackedLink>
+              </div>
+            </div>
+          </section>
+
+          {/* The thread ends at the offer */}
+          <div className="offer-wrap" style={{ height: "64px" }}>
+            <svg
+              className="offer-node"
+              aria-hidden="true"
+              viewBox="0 0 24 27"
+              style={{ top: 0 }}
+            >
+              <polygon
+                points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
+                fill="#0B93CB"
+                stroke="#0E4FA0"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+
+        {/* 6. YOUR MOVE */}
+        <section
+          id="quote"
+          data-offer-section="quote"
+          style={{ padding: "0 24px 96px" }}
+        >
+          <div
+            className="offer-onDark relative mx-auto flex max-w-[1200px] flex-wrap items-start gap-10 overflow-hidden rounded-[32px]"
+            style={{
+              padding: "clamp(24px, 5vw, 56px)",
+              background:
+                "radial-gradient(60% 90% at 100% 0%, rgba(18,192,238,0.3), transparent 60%), linear-gradient(135deg, #0A1B33, #0B2C57)",
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="-150 -150 300 300"
+              style={{
+                position: "absolute",
+                right: "-60px",
+                bottom: "-80px",
+                width: "340px",
+                height: "340px",
+                opacity: 0.12,
+                pointerEvents: "none",
+              }}
+            >
+              <polygon
+                points="0,-130 112,-65 112,65 0,130 -112,65 -112,-65"
+                fill="none"
+                stroke="#5CD6F2"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <polygon
+                points="0,-80 69,-40 69,40 0,80 -69,40 -69,-40"
+                fill="none"
+                stroke="#5CD6F2"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+            </svg>
+
+            <div className="relative flex-[1_1_340px] max-w-[460px]">
+              <span
+                className="offer-pill"
+                style={{
+                  background: "rgba(92,214,242,0.14)",
+                  color: "#A8E9F8",
+                }}
+              >
+                Your move
+              </span>
+              <h2
+                style={{
+                  margin: "16px 0 14px",
+                  fontSize: "clamp(30px, 4.2vw, 46px)",
+                  fontWeight: 600,
+                  lineHeight: 1.1,
+                  letterSpacing: "-0.03em",
+                  color: "#fff",
+                }}
+              >
+                Ready for your year-end upgrade?
+              </h2>
+              <p
+                style={{
+                  margin: "0 0 18px",
+                  fontSize: "18px",
+                  color: "#B9CBE0",
+                }}
+              >
+                Share a few details and we will reply with a customised quote
+                that includes your year-end offer.
+              </p>
+              <p
+                style={{
+                  margin: "0 0 28px",
+                  fontSize: "16px",
+                  color: "#E8F1FA",
+                }}
+              >
+                We take on only as many projects as we can deliver well, so each
+                one gets proper attention.
+              </p>
+              <p className="m-0 mb-[6px] text-[16px]">
                 <OfferTrackedLink
                   href={CONTACT_PHONE_HREF}
                   eventName="offer_phone_click"
-                  parameters={{ placement: "quote" }}
-                  className="no-underline hover:underline"
+                  className="text-[#5CD6F2] underline underline-offset-4"
                 >
                   {CONTACT_PHONE_DISPLAY}
                 </OfferTrackedLink>
@@ -431,62 +855,24 @@ export default function YearEndOfferPage() {
                 <OfferTrackedLink
                   href={CONTACT_EMAIL_HREF}
                   eventName="offer_email_click"
-                  parameters={{ placement: "quote" }}
-                  className="no-underline hover:underline"
+                  className="text-[#5CD6F2] underline underline-offset-4"
                 >
                   {CONTACT_EMAIL}
                 </OfferTrackedLink>
               </p>
             </div>
 
-            <div className="max-w-[600px] flex-[1_1_400px] rounded-[24px] border border-[rgba(127,227,224,0.28)] bg-[rgba(8,30,40,0.94)] p-8">
+            <div
+              className="relative flex-[1_1_380px] max-w-[580px] rounded-[24px] bg-white text-[#0A1B33]"
+              style={{ padding: "clamp(22px, 4vw, 34px)" }}
+            >
               <OfferForm />
             </div>
-          </section>
-        </main>
-
-        {/* FOOTER */}
-        <footer className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 border-t border-[rgba(127,227,224,0.18)] bg-[#061A23] px-6 pt-6 pb-12">
-          <div className="flex flex-wrap items-center gap-4">
-            <Link
-              href="/"
-              aria-label="HexaKode website"
-              className="inline-flex items-center rounded-[14px] bg-[#F3FAFB] px-4 py-2"
-            >
-              <Image
-                src="/logo.webp"
-                alt="HexaKode. Code That Powers Growth"
-                width={1024}
-                height={1003}
-                className="block h-[44px] w-auto"
-              />
-            </Link>
-            <p className="m-0 text-[14px] text-[#9CB8BE]">Kerala, India</p>
           </div>
-          <p className="m-0 text-[14px] text-[#9CB8BE]">
-            <Link href="/" className="hover:underline">
-              hexakode.in
-            </Link>
-            ,{" "}
-            <a
-              href="https://www.instagram.com/hexakode_tech"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              Instagram
-            </a>
-            ,{" "}
-            <Link href="/privacy-policy" className="hover:underline">
-              Privacy
-            </Link>{" "}
-            and{" "}
-            <Link href="/terms-of-service" className="hover:underline">
-              Terms
-            </Link>
-          </p>
-        </footer>
-      </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }

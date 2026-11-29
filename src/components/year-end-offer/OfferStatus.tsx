@@ -16,7 +16,7 @@ function formatOfferStatus(now: Date): string {
 
   if (state === "before") {
     const toStart = Math.max(1, Math.ceil((getOfferStartsAtMs() - nowMs) / MS_PER_DAY));
-    return `Opens 1 December, in ${toStart} ${toStart === 1 ? "day" : "days"}`;
+    return `Year-end offer opens 1 December, in ${toStart} ${toStart === 1 ? "day" : "days"}`;
   }
 
   if (state === "ended") {
@@ -35,11 +35,10 @@ export default function OfferStatus() {
   );
 
   return (
-    <div className="inline-flex items-center gap-[14px] self-start rounded-full border border-[rgba(244,184,96,0.45)] bg-[rgba(8,30,40,0.88)] py-2 pl-4 pr-[18px] text-[14px] text-[#F7DDB0]">
-      <span
-        aria-hidden="true"
-        className="offer-pulse block h-2.5 w-2.5 shrink-0 rounded-full bg-[#F4B860]"
-      />
+    <div
+      className="offer-pill"
+      style={{ background: "#fff", border: "1px solid #BFE3F3" }}
+    >
       <span>{statusText}</span>
     </div>
   );
