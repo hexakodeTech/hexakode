@@ -11,6 +11,7 @@ interface OfferTrackedLinkProps {
   className?: string;
   target?: string;
   rel?: string;
+  ariaLabel?: string;
   children: React.ReactNode;
 }
 
@@ -21,6 +22,7 @@ export default function OfferTrackedLink({
   className,
   target,
   rel,
+  ariaLabel,
   children,
 }: OfferTrackedLinkProps) {
   return (
@@ -28,6 +30,7 @@ export default function OfferTrackedLink({
       href={href}
       target={target}
       rel={rel}
+      aria-label={ariaLabel}
       className={className}
       onClick={() =>
         sendGAEvent(eventName, {

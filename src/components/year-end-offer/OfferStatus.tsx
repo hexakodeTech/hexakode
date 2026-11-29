@@ -24,7 +24,7 @@ function formatOfferStatus(now: Date): string {
   }
 
   const toEnd = Math.max(1, Math.ceil((getOfferEndsAtMs() - nowMs) / MS_PER_DAY));
-  return `Year-end offer is on, ${toEnd} ${toEnd === 1 ? "day" : "days"} left`;
+  return `Year-end offer is on until 31 December, ${toEnd} ${toEnd === 1 ? "day" : "days"} left`;
 }
 
 export default function OfferStatus() {
@@ -37,8 +37,16 @@ export default function OfferStatus() {
   return (
     <div
       className="offer-pill"
-      style={{ background: "#fff", border: "1px solid #BFE3F3" }}
+      style={{
+        background: "#E3F3FB",
+        color: "#0A5F8E",
+        border: "1px solid #9CD3EA",
+      }}
     >
+      <span
+        aria-hidden="true"
+        className="block h-2 w-2 shrink-0 rounded-full bg-[#0B93CB]"
+      />
       <span>{statusText}</span>
     </div>
   );

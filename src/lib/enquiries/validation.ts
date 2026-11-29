@@ -56,7 +56,7 @@ export const yearEndOfferSchema = z
       .nullable()
       .transform(sanitizeOptionalText)
       .pipe(z.string().max(160, { message: "Email must be 160 characters or fewer." }).nullable()),
-    service: z.enum(["Website", "Mobile app", "Both"]),
+    service: z.enum(["Website", "Mobile app", "Both", "Not sure yet"]),
     note: z
       .string()
       .optional()

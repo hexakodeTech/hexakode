@@ -189,9 +189,22 @@ describe("Shared Enquiry Validation & Sanitization", () => {
       name: "Asha",
       phone: "+91 95398 28694",
       email: "asha@example.com",
-      service: "Both",
+      service: "Not sure yet",
     });
     assert.equal(phoneAndEmail.success, true);
+
+    const nineDigits = validateYearEndOfferInput({
+      name: "Asha",
+      phone: "987654321",
+      service: "Website",
+    });
+    assert.equal(nineDigits.success, false);
+    if (!nineDigits.success) {
+      assert.equal(
+        nineDigits.error.issues[0]?.message,
+        "Enter a phone number with at least 10 digits."
+      );
+    }
   });
 
   it("validates standard contact form submissions", () => {
@@ -237,11 +250,20 @@ describe("TrackClick Single-Child & RSC Boundary Guard", () => {
 });
 
 describe("Year-End Offer Page Structure & Bridges", () => {
-  it("contains all six section anchors and bridge links", () => {
+  it("contains all six section anchors, bridge links, and zero placeholder text", () => {
     const offerPage = fs.readFileSync(
       path.resolve("src/app/year-end-offer/page.tsx"),
       "utf8"
     );
+    const offerForm = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferForm.tsx"),
+      "utf8"
+    );
+    const offerStatus = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferStatus.tsx"),
+      "utf8"
+    );
+
     for (const id of ["top", "services", "process", "why", "work", "quote"]) {
       assert.equal(offerPage.includes(`id="${id}"`), true, `missing section id="${id}"`);
     }
@@ -251,5 +273,42 @@ describe("Year-End Offer Page Structure & Bridges", () => {
     assert.equal(offerPage.includes('data-offer-section="principles"'), true);
     assert.equal(offerPage.includes("<Navbar />"), true);
     assert.equal(offerPage.includes("<Footer />"), true);
+    assert.equal(offerPage.toLowerCase().includes("goes here"), false);
+    assert.equal(offerForm.toLowerCase().includes("goes here"), false);
+    assert.equal(offerStatus.toLowerCase().includes("goes here"), false);
+  });
+
+  it("renders ended, success, and form panels plus status text for before/live/ended", () => {
+    const offerForm = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferForm.tsx"),
+      "utf8"
+    );
+    const offerStatus = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferStatus.tsx"),
+      "utf8"
+    );
+
+    assert.equal(offerForm.includes("This offer has ended"), true);
+    assert.equal(offerForm.includes("Request sent"), true);
+    assert.equal(offerForm.includes("Request your quote"), true);
+    assert.equal(offerForm.includes("Not sure yet"), true);
+
+    assert.equal(offerStatus.includes("Year-end offer opens 1 December, in"), true);
+    assert.equal(offerStatus.includes("Year-end offer is on until 31 December,"), true);
+    assert.equal(offerStatus.includes("This offer has ended. Ask us about current offers."), true);
+  });
+
+  it("keeps /year-end-offer noindex and excluded from sitemaps", () => {
+    const config = fs.readFileSync(
+      path.resolve("src/config/year-end-offer.ts"),
+      "utf8"
+    );
+    const sitemap = fs.readFileSync(
+      path.resolve("public/sitemap-0.xml"),
+      "utf8"
+    );
+    assert.equal(config.includes("index: false"), true);
+    assert.equal(config.includes("follow: false"), true);
+    assert.equal(sitemap.includes("year-end-offer"), false);
   });
 });

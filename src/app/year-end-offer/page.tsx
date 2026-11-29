@@ -42,13 +42,19 @@ export const metadata: Metadata = {
   },
 };
 
-function ThreadNode({ filled = false }: { filled?: boolean }) {
+function ThreadNode({
+  filled = false,
+  stroke = "#0B93CB",
+}: {
+  filled?: boolean;
+  stroke?: string;
+}) {
   return (
     <svg className="offer-node" aria-hidden="true" viewBox="0 0 24 27">
       <polygon
         points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
         fill={filled ? "#0B93CB" : "#fff"}
-        stroke={filled ? "#0B93CB" : "#0B93CB"}
+        stroke={stroke}
         strokeWidth="2"
         strokeLinejoin="round"
       />
@@ -72,6 +78,7 @@ export default function YearEndOfferPage() {
           {/* 1. HERO: where you are */}
           <section
             id="top"
+            aria-labelledby="hero-heading"
             data-offer-section="hero"
             style={{
               padding: "112px 0 0",
@@ -87,6 +94,7 @@ export default function YearEndOfferPage() {
                   <OfferStatus />
 
                   <h1
+                    id="hero-heading"
                     style={{
                       margin: 0,
                       maxWidth: "13ch",
@@ -99,8 +107,9 @@ export default function YearEndOfferPage() {
                   >
                     Your business deserves a{" "}
                     <span
+                      className="offer-grad-text"
                       style={{
-                        background: "linear-gradient(100deg, #0B93CB, #0E4FA0)",
+                        background: "linear-gradient(100deg, #0A87BD, #0E4FA0)",
                         WebkitBackgroundClip: "text",
                         backgroundClip: "text",
                         color: "transparent",
@@ -142,9 +151,14 @@ export default function YearEndOfferPage() {
                       Chat on WhatsApp
                     </OfferTrackedLink>
                   </div>
+
+                  <p className="m-0 text-[14px] text-[#5B6B80]">
+                    Domain, hosting and extras are always listed separately in
+                    your quote.
+                  </p>
                 </div>
 
-                <div className="mx-auto flex-[0_1_400px]">
+                <div className="offer-hero-cluster">
                   <svg
                     aria-hidden="true"
                     viewBox="-150 -150 300 300"
@@ -301,15 +315,16 @@ export default function YearEndOfferPage() {
                   <div className="offer-chips">
                     <span className="offer-chip">Landing pages</span>
                     <span className="offer-chip">Business websites</span>
-                    <span className="offer-chip">E-commerce</span>
+                    <span className="offer-chip">Online shops</span>
                   </div>
                   <OfferTrackedLink
                     href="#quote"
                     eventName="offer_cta_click"
                     parameters={{ placement: "service_website_launch" }}
+                    ariaLabel="Request your quote for a website launch"
                     className="offer-more"
                   >
-                    Request a quote
+                    Request your quote
                   </OfferTrackedLink>
                 </article>
 
@@ -340,19 +355,22 @@ export default function YearEndOfferPage() {
                   <div className="offer-chips">
                     <span className="offer-chip">Redesign</span>
                     <span className="offer-chip">Mobile friendly</span>
-                    <span className="offer-chip">Performance and SEO</span>
+                    <span className="offer-chip">
+                      Speed and search-friendly pages
+                    </span>
                   </div>
                   <OfferTrackedLink
                     href="#quote"
                     eventName="offer_cta_click"
                     parameters={{ placement: "service_website_revival" }}
+                    ariaLabel="Request your quote for a website revival"
                     className="offer-more"
                   >
-                    Request a quote
+                    Request your quote
                   </OfferTrackedLink>
                 </article>
 
-                <article className="offer-card offer-dark">
+                <article className="offer-card">
                   <div className="offer-tile">
                     <svg
                       aria-hidden="true"
@@ -360,14 +378,14 @@ export default function YearEndOfferPage() {
                       height="24"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#5CD6F2"
+                      stroke="#0A74AD"
                       strokeWidth="1.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
                       <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
                       <path d="M10.5 5.5h3" />
-                      <circle cx="12" cy="18.5" r="0.8" fill="#5CD6F2" />
+                      <circle cx="12" cy="18.5" r="0.8" fill="#0A74AD" />
                     </svg>
                   </div>
                   <h3>Mobile app</h3>
@@ -376,26 +394,24 @@ export default function YearEndOfferPage() {
                     operations more smoothly.
                   </p>
                   <div className="offer-chips">
-                    <span className="offer-chip">Cross-platform</span>
+                    <span className="offer-chip">Customer apps</span>
                     <span className="offer-chip">Business apps</span>
-                    <span className="offer-chip">Cloud and API integrations</span>
+                    <span className="offer-chip">Works with your other tools</span>
                   </div>
                   <OfferTrackedLink
                     href="#quote"
                     eventName="offer_cta_click"
                     parameters={{ placement: "service_mobile_app" }}
+                    ariaLabel="Request your quote for a mobile app"
                     className="offer-more"
                   >
-                    Request a quote
+                    Request your quote
                   </OfferTrackedLink>
                 </article>
               </div>
 
               <div className="offer-bridge">
-                <span>
-                  Not sure which fits? Next, see how a project runs. Then tell us
-                  about your business and we will suggest one.
-                </span>
+                <span>Not sure which fits? See how a project runs first.</span>
                 <OfferTrackedLink
                   href="#process"
                   eventName="offer_bridge_click"
@@ -423,9 +439,11 @@ export default function YearEndOfferPage() {
                 every step.
               </p>
 
-              <ol className="mt-12 flex list-none flex-wrap gap-5 p-0">
+              <ol role="list" className="mt-12 flex list-none flex-wrap gap-5 p-0">
                 <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum">1</div>
+                  <div className="offer-hexnum" aria-hidden="true">
+                    1
+                  </div>
                   <h3 style={{ fontSize: "20px" }}>Discovery call</h3>
                   <p>
                     We learn about your business, your customers and what is not
@@ -433,7 +451,9 @@ export default function YearEndOfferPage() {
                   </p>
                 </li>
                 <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum">2</div>
+                  <div className="offer-hexnum" aria-hidden="true">
+                    2
+                  </div>
                   <h3 style={{ fontSize: "20px" }}>Scope and quote</h3>
                   <p>
                     Clear deliverables, what is not included, and a customised
@@ -441,7 +461,9 @@ export default function YearEndOfferPage() {
                   </p>
                 </li>
                 <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum">3</div>
+                  <div className="offer-hexnum" aria-hidden="true">
+                    3
+                  </div>
                   <h3 style={{ fontSize: "20px" }}>Build, with updates</h3>
                   <p>
                     You see progress along the way and can steer it while it is
@@ -449,7 +471,9 @@ export default function YearEndOfferPage() {
                   </p>
                 </li>
                 <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum">4</div>
+                  <div className="offer-hexnum" aria-hidden="true">
+                    4
+                  </div>
                   <h3 style={{ fontSize: "20px" }}>Test and launch</h3>
                   <p>
                     Everything is tested first, then goes live once you approve
@@ -457,7 +481,9 @@ export default function YearEndOfferPage() {
                   </p>
                 </li>
                 <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum">5</div>
+                  <div className="offer-hexnum" aria-hidden="true">
+                    5
+                  </div>
                   <h3 style={{ fontSize: "20px" }}>Handover and support</h3>
                   <p>
                     You receive what we built, with maintenance and support
@@ -467,9 +493,7 @@ export default function YearEndOfferPage() {
               </ol>
 
               <div className="offer-bridge" style={{ background: "#fff" }}>
-                <span>
-                  That is the process. Here is why businesses can rely on it.
-                </span>
+                <span>Here is why businesses rely on that process.</span>
                 <OfferTrackedLink
                   href="#why"
                   eventName="offer_bridge_click"
@@ -569,8 +593,8 @@ export default function YearEndOfferPage() {
                     </div>
                     <h3 style={{ fontSize: "20px" }}>Secure by default</h3>
                     <p>
-                      Proper sign-in, server-side checks and sensible access
-                      rules for your data.
+                      Safe sign-in and sensible access rules keep your data
+                      protected.
                     </p>
                   </article>
                   <article className="offer-card" style={{ flex: "1 1 220px" }}>
@@ -676,7 +700,7 @@ export default function YearEndOfferPage() {
                       <path d="M7 14h6" />
                     </svg>
                   </div>
-                  <h3>Revopz website</h3>
+                  <h3>REVOPZ website</h3>
                   <p>
                     A modern corporate website, designed and developed by
                     HexaKode.
@@ -686,6 +710,15 @@ export default function YearEndOfferPage() {
                     <span className="offer-chip">Firebase</span>
                     <span className="offer-chip">Corporate website</span>
                   </div>
+                  <OfferTrackedLink
+                    href="/portfolio/revopz-website"
+                    eventName="offer_cta_click"
+                    parameters={{ placement: "work_revopz_website" }}
+                    ariaLabel="See this project on hexakode.in: REVOPZ website"
+                    className="offer-more"
+                  >
+                    See this project on hexakode.in
+                  </OfferTrackedLink>
                 </article>
                 <article className="offer-card" style={{ flex: "1 1 340px" }}>
                   <div className="offer-tile">
@@ -704,7 +737,7 @@ export default function YearEndOfferPage() {
                       <path d="M10.5 5.5h3" />
                     </svg>
                   </div>
-                  <h3>Revopz internal management system</h3>
+                  <h3>REVOPZ internal management system</h3>
                   <p>
                     A secure mobile app that helps run manufacturing operations.
                   </p>
@@ -712,21 +745,22 @@ export default function YearEndOfferPage() {
                     <span className="offer-chip">Mobile app</span>
                     <span className="offer-chip">Manufacturing operations</span>
                   </div>
+                  <OfferTrackedLink
+                    href="/portfolio/revopz-internal-management-system"
+                    eventName="offer_cta_click"
+                    parameters={{ placement: "work_revopz_app" }}
+                    ariaLabel="See this project on hexakode.in: REVOPZ internal management system"
+                    className="offer-more"
+                  >
+                    See this project on hexakode.in
+                  </OfferTrackedLink>
                 </article>
               </div>
 
               <div className="offer-bridge" style={{ background: "#fff" }}>
                 <span>
-                  Want the same care for your business? The next step is a short
-                  conversation.
+                  Want the same care for your business? Tell us what you need.
                 </span>
-                <OfferTrackedLink
-                  href="https://www.hexakode.in"
-                  eventName="offer_bridge_click"
-                  parameters={{ target_section: "hexakode_home" }}
-                >
-                  More on hexakode.in
-                </OfferTrackedLink>
                 <OfferTrackedLink
                   href="#quote"
                   eventName="offer_bridge_click"
@@ -740,24 +774,11 @@ export default function YearEndOfferPage() {
 
           {/* The thread ends at the offer */}
           <div className="offer-wrap" style={{ height: "64px" }}>
-            <svg
-              className="offer-node"
-              aria-hidden="true"
-              viewBox="0 0 24 27"
-              style={{ top: 0 }}
-            >
-              <polygon
-                points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
-                fill="#0B93CB"
-                stroke="#0E4FA0"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <ThreadNode filled stroke="#0E4FA0" />
           </div>
         </div>
 
-        {/* 6. YOUR MOVE */}
+        {/* 6. GET YOUR QUOTE */}
         <section
           id="quote"
           data-offer-section="quote"
@@ -768,7 +789,7 @@ export default function YearEndOfferPage() {
             style={{
               padding: "clamp(24px, 5vw, 56px)",
               background:
-                "radial-gradient(60% 90% at 100% 0%, rgba(18,192,238,0.3), transparent 60%), linear-gradient(135deg, #0A1B33, #0B2C57)",
+                "radial-gradient(60% 90% at 100% 0%, rgba(18,192,238,0.22), transparent 60%), linear-gradient(135deg, #0A1B33, #0B2C57)",
             }}
           >
             <svg
@@ -805,10 +826,10 @@ export default function YearEndOfferPage() {
                 className="offer-pill"
                 style={{
                   background: "rgba(92,214,242,0.14)",
-                  color: "#A8E9F8",
+                  color: "#C4F1FB",
                 }}
               >
-                Your move
+                Get your quote
               </span>
               <h2
                 style={{
@@ -842,11 +863,23 @@ export default function YearEndOfferPage() {
                 We take on only as many projects as we can deliver well, so each
                 one gets proper attention.
               </p>
+              <p className="m-0 mb-[6px] text-[16px] text-[#E8F1FA]">
+                Prefer WhatsApp?{" "}
+                <OfferTrackedLink
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  eventName="offer_whatsapp_click"
+                  className="text-[#8CE8F8] underline underline-offset-4"
+                >
+                  Chat on WhatsApp
+                </OfferTrackedLink>
+              </p>
               <p className="m-0 mb-[6px] text-[16px]">
                 <OfferTrackedLink
                   href={CONTACT_PHONE_HREF}
                   eventName="offer_phone_click"
-                  className="text-[#5CD6F2] underline underline-offset-4"
+                  className="text-[#8CE8F8] underline underline-offset-4"
                 >
                   {CONTACT_PHONE_DISPLAY}
                 </OfferTrackedLink>
@@ -855,7 +888,7 @@ export default function YearEndOfferPage() {
                 <OfferTrackedLink
                   href={CONTACT_EMAIL_HREF}
                   eventName="offer_email_click"
-                  className="text-[#5CD6F2] underline underline-offset-4"
+                  className="text-[#8CE8F8] underline underline-offset-4"
                 >
                   {CONTACT_EMAIL}
                 </OfferTrackedLink>
@@ -863,7 +896,7 @@ export default function YearEndOfferPage() {
             </div>
 
             <div
-              className="relative flex-[1_1_380px] max-w-[580px] rounded-[24px] bg-white text-[#0A1B33]"
+              className="relative flex-[1_1_380px] max-w-[580px] min-h-[420px] rounded-[24px] bg-white text-[#0A1B33]"
               style={{ padding: "clamp(22px, 4vw, 34px)" }}
             >
               <OfferForm />

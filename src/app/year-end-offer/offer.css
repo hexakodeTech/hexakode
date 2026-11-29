@@ -1,3 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 .offer-scope {
   --g: 56px;
   background: #ffffff;
@@ -47,7 +53,7 @@
 .offer-scope .offer-rail {
   position: absolute;
   left: max(35px, calc(50% - 565px));
-  top: 120px;
+  top: 70px;
   bottom: 64px;
   width: 2px;
   background: #d3e3f0;
@@ -79,6 +85,11 @@
 }
 
 /* Hero hexagons assemble once on load */
+.offer-scope .offer-hero-cluster {
+  flex: 0 1 400px;
+  margin: 0 auto;
+}
+
 .offer-scope .offer-hx {
   transform-box: fill-box;
   transform-origin: center;
@@ -158,7 +169,7 @@
 .offer-scope .offer-dark {
   background: radial-gradient(
       70% 90% at 100% 0%,
-      rgba(18, 192, 238, 0.3),
+      rgba(18, 192, 238, 0.22),
       transparent 62%
     ),
     linear-gradient(135deg, #0a1b33, #0b2c57);
@@ -209,17 +220,20 @@
 }
 
 .offer-scope .offer-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   align-self: flex-start;
   margin-top: auto;
   font-size: 15px;
   font-weight: 600;
   color: #0a74ad;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 
-.offer-scope .offer-dark .offer-more {
-  color: #5cd6f2;
+.offer-scope .offer-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .offer-scope .offer-bridge {
@@ -236,6 +250,9 @@
 }
 
 .offer-scope .offer-bridge a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: #0a74ad;
   font-weight: 600;
   text-decoration: underline;
@@ -248,7 +265,7 @@
   width: 42px;
   height: 46px;
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
-  background: linear-gradient(#0a74ad, #0e4fa0);
+  background: linear-gradient(#0b93cb, #0e4fa0);
   color: #ffffff;
   font-weight: 600;
   font-size: 17px;
@@ -284,7 +301,7 @@
 }
 
 .offer-scope .offer-btn-line {
-  border: 1px solid #bfd2e2;
+  border: 1px solid #7a8fa3;
   color: #0a1b33;
   background: transparent;
 }
@@ -308,7 +325,7 @@
 .offer-scope .offer-field {
   width: 100%;
   background: #f6fafd;
-  border: 1px solid #bfd2e2;
+  border: 1px solid #7a8fa3;
   border-radius: 12px;
   color: #0a1b33;
   font-family: inherit;
@@ -323,7 +340,8 @@
 }
 
 .offer-scope .offer-field[aria-invalid="true"] {
-  border-color: #d14343;
+  border-color: #b3261e;
+  box-shadow: 0 0 0 1px #b3261e;
 }
 
 @media (max-width: 720px) {
@@ -338,6 +356,22 @@
     padding-bottom: 80px;
     margin-top: 80px;
   }
+  .offer-scope .offer-hero-cluster {
+    max-width: 240px;
+  }
+}
+
+@media (max-width: 400px) {
+  .offer-scope {
+    --g: -4px;
+  }
+  .offer-scope .offer-wrap {
+    padding-right: 20px;
+  }
+  .offer-scope .offer-rail,
+  .offer-scope .offer-node {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -349,5 +383,13 @@
   }
   .offer-scope .offer-btn {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .offer-scope .offer-grad-text {
+    background: none !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important;
   }
 }
