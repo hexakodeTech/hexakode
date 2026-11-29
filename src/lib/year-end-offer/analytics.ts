@@ -64,6 +64,10 @@ export function trackOfferCtaClick(placement: string) {
   trackOfferGA("offer_cta_click", { placement });
 }
 
+export function trackOfferBridgeClick(targetSection: string) {
+  trackOfferGA("offer_bridge_click", { target_section: targetSection });
+}
+
 export function trackOfferWhatsappClick() {
   trackOfferGA("offer_whatsapp_click");
 }
@@ -80,7 +84,7 @@ export function trackOfferFormStart() {
   trackOfferGA("offer_form_start");
 }
 
-export function trackOfferFormError(field: "name" | "phone" | "submit") {
+export function trackOfferFormError(field: "name" | "phone" | "email" | "submit") {
   trackOfferGA("offer_form_error", { field });
 }
 

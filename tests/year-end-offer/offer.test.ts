@@ -148,6 +148,50 @@ describe("Shared Enquiry Validation & Sanitization", () => {
       service: "Website",
     });
     assert.equal(badPhone.success, false);
+
+    const neitherPhoneNorEmail = validateYearEndOfferInput({
+      name: "Asha",
+      service: "Website",
+    });
+    assert.equal(neitherPhoneNorEmail.success, false);
+    if (!neitherPhoneNorEmail.success) {
+      assert.equal(
+        neitherPhoneNorEmail.error.issues[0]?.message,
+        "Add a phone number or an email so we can reply."
+      );
+    }
+
+    const badOfferEmail = validateYearEndOfferInput({
+      name: "Asha",
+      email: "invalid-email",
+      service: "Website",
+    });
+    assert.equal(badOfferEmail.success, false);
+    if (!badOfferEmail.success) {
+      assert.equal(
+        badOfferEmail.error.issues[0]?.message,
+        "Enter an email like name@company.com."
+      );
+    }
+
+    const emailOnly = validateYearEndOfferInput({
+      name: "Asha",
+      email: "asha@example.com",
+      service: "Mobile app",
+    });
+    assert.equal(emailOnly.success, true);
+    if (emailOnly.success) {
+      assert.equal(emailOnly.data.phone, null);
+      assert.equal(emailOnly.data.email, "asha@example.com");
+    }
+
+    const phoneAndEmail = validateYearEndOfferInput({
+      name: "Asha",
+      phone: "+91 95398 28694",
+      email: "asha@example.com",
+      service: "Both",
+    });
+    assert.equal(phoneAndEmail.success, true);
   });
 
   it("validates standard contact form submissions", () => {
@@ -189,5 +233,23 @@ describe("TrackClick Single-Child & RSC Boundary Guard", () => {
       "utf8"
     );
     assert.equal(offerPage.includes("<TrackClick"), false);
+  });
+});
+
+describe("Year-End Offer Page Structure & Bridges", () => {
+  it("contains all six section anchors and bridge links", () => {
+    const offerPage = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/page.tsx"),
+      "utf8"
+    );
+    for (const id of ["top", "services", "process", "why", "work", "quote"]) {
+      assert.equal(offerPage.includes(`id="${id}"`), true, `missing section id="${id}"`);
+    }
+    for (const href of ["#services", "#process", "#why", "#work", "#quote"]) {
+      assert.equal(offerPage.includes(`href="${href}"`), true, `missing bridge href="${href}"`);
+    }
+    assert.equal(offerPage.includes('data-offer-section="principles"'), true);
+    assert.equal(offerPage.includes("<Navbar />"), true);
+    assert.equal(offerPage.includes("<Footer />"), true);
   });
 });

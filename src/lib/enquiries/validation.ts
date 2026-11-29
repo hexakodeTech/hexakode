@@ -27,39 +27,72 @@ export const enquirySchema = z.object({
 
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
-export const yearEndOfferSchema = z.object({
-  name: z
-    .string()
-    .transform(sanitizeText)
-    .pipe(
-      z
-        .string()
-        .min(1, { message: "Enter your name so we know who to reply to." })
-        .max(120, { message: "Name must be 120 characters or fewer." })
-    ),
-  business: z
-    .string()
-    .optional()
-    .nullable()
-    .transform(sanitizeOptionalText)
-    .pipe(z.string().max(120, { message: "Business name must be 120 characters or fewer." }).nullable()),
-  phone: z
-    .string()
-    .transform(sanitizeText)
-    .pipe(
-      z.string().refine((val) => val.replace(/\D/g, "").length >= 10, {
-        message: "Enter a phone or WhatsApp number with at least 10 digits.",
-      })
-    ),
-  service: z.enum(["Website", "Mobile app", "Both"]),
-  note: z
-    .string()
-    .optional()
-    .nullable()
-    .transform(sanitizeOptionalText)
-    .pipe(z.string().max(2000, { message: "Notes must be 2000 characters or fewer." }).nullable()),
-  botField: z.string().optional().nullable(),
-});
+export const yearEndOfferSchema = z
+  .object({
+    name: z
+      .string()
+      .transform(sanitizeText)
+      .pipe(
+        z
+          .string()
+          .min(1, { message: "Enter your name so we know who to reply to." })
+          .max(120, { message: "Name must be 120 characters or fewer." })
+      ),
+    business: z
+      .string()
+      .optional()
+      .nullable()
+      .transform(sanitizeOptionalText)
+      .pipe(z.string().max(120, { message: "Business name must be 120 characters or fewer." }).nullable()),
+    phone: z
+      .string()
+      .optional()
+      .nullable()
+      .transform(sanitizeOptionalText)
+      .pipe(z.string().max(40, { message: "Phone number must be 40 characters or fewer." }).nullable()),
+    email: z
+      .string()
+      .optional()
+      .nullable()
+      .transform(sanitizeOptionalText)
+      .pipe(z.string().max(160, { message: "Email must be 160 characters or fewer." }).nullable()),
+    service: z.enum(["Website", "Mobile app", "Both"]),
+    note: z
+      .string()
+      .optional()
+      .nullable()
+      .transform(sanitizeOptionalText)
+      .pipe(z.string().max(2000, { message: "Notes must be 2000 characters or fewer." }).nullable()),
+    botField: z.string().optional().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    const digits = (data.phone ?? "").replace(/\D/g, "");
+    const email = (data.email ?? "").trim();
+
+    if (digits.length > 0 && digits.length < 10) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["phone"],
+        message: "Enter a phone number with at least 10 digits.",
+      });
+    }
+
+    if (email.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["email"],
+        message: "Enter an email like name@company.com.",
+      });
+    }
+
+    if (digits.length === 0 && email.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["phone"],
+        message: "Add a phone number or an email so we can reply.",
+      });
+    }
+  });
 
 export type YearEndOfferInput = z.input<typeof yearEndOfferSchema>;
 

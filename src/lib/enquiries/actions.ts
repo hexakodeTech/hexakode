@@ -338,8 +338,8 @@ export async function submitYearEndOfferAction(
     const enquiry = await prisma.enquiry.create({
       data: {
         name: payload.name,
-        email: 'year-end-offer@hexakode.in',
-        phone: payload.phone,
+        email: payload.email || 'year-end-offer@hexakode.in',
+        phone: payload.phone || null,
         company: payload.business || null,
         service: `Year-End Offer: ${payload.service}`,
         budget: 'year-end-offer',
