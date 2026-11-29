@@ -21,6 +21,7 @@ const STATIC_PAGE_LASTMOD = {
   "/blog/authors/navaneeth-pp": "2026-10-15T14:31:16.000Z",
   "/blog/authors/prajosh-c": "2026-10-15T14:31:16.000Z",
   "/blog/authors/prajith": "2026-10-15T14:31:16.000Z",
+  "/year-end-offer": "2026-11-29T00:00:00.000Z",
 };
 
 // Verified content timestamps for dynamic content (fallback & baseline)

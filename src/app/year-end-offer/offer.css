@@ -1,0 +1,189 @@
+.offer-scope {
+  background: #061a23;
+  color: #e8f3f1;
+}
+
+.offer-btn {
+  transition: transform 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms ease-out;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.offer-btn:active {
+  transform: scale(0.97);
+}
+
+.offer-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.offer-btn-amber:hover {
+  background: #ffc978;
+}
+
+.offer-btn-amber:active {
+  background: #e6a647;
+}
+
+.offer-btn-ghost:hover {
+  background: rgba(127, 227, 224, 0.12);
+}
+
+.offer-scope a:focus-visible,
+.offer-scope button:focus-visible,
+.offer-scope input:focus-visible,
+.offer-scope textarea:focus-visible {
+  outline: 3px solid #f4b860;
+  outline-offset: 3px;
+}
+
+.offer-field {
+  width: 100%;
+  background: #0d2a36;
+  border: 1px solid #2f5c6b;
+  border-radius: 12px;
+  color: #e8f3f1;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  padding: 13px 16px;
+  min-height: 48px;
+}
+
+.offer-field::placeholder {
+  color: #7d9ca4;
+}
+
+.offer-field[aria-invalid="true"] {
+  border-color: #f29b8b;
+}
+
+/* The river: layered strokes, transform-free */
+.river-rv {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.river-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 220;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: river-reveal 5s cubic-bezier(0.35, 0.55, 0.3, 1) both;
+}
+
+@keyframes river-reveal {
+  from {
+    stroke-dashoffset: 0.8;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .river-draw {
+    animation: river-reveal linear both;
+    animation-timeline: scroll(nearest);
+    animation-range: 0% 80%;
+  }
+}
+
+.river-f1 {
+  stroke: #bff3f0;
+  stroke-width: 1.5;
+  stroke-opacity: 0.5;
+  stroke-dasharray: 18 34;
+  animation: river-fl1 7s linear infinite;
+}
+
+@keyframes river-fl1 {
+  to {
+    stroke-dashoffset: -208;
+  }
+}
+
+.river-f2 {
+  stroke: #3fc1c9;
+  stroke-width: 2.5;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 6 70;
+  animation: river-fl2 11s linear infinite;
+}
+
+@keyframes river-fl2 {
+  to {
+    stroke-dashoffset: -304;
+  }
+}
+
+.river-d1 {
+  stroke: #bff3f0;
+  stroke-width: 7;
+  stroke-dasharray: 0 90;
+  animation: river-fl3 9s linear infinite;
+}
+
+@keyframes river-fl3 {
+  to {
+    stroke-dashoffset: -360;
+  }
+}
+
+.river-d2 {
+  stroke: #7fe3e0;
+  stroke-opacity: 0.8;
+  stroke-width: 4;
+  stroke-dasharray: 0 57;
+  animation: river-fl4 13s linear infinite;
+}
+
+@keyframes river-fl4 {
+  to {
+    stroke-dashoffset: -228;
+  }
+}
+
+.offer-pulse {
+  position: relative;
+}
+
+.offer-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #f4b860;
+  animation: offer-ring 2.4s ease-out infinite;
+}
+
+@keyframes offer-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .river-f1,
+  .river-f2,
+  .river-d1,
+  .river-d2,
+  .offer-pulse::after {
+    animation: none;
+  }
+  .river-draw {
+    animation: none !important;
+  }
+  .offer-btn {
+    transition: none;
+  }
+}

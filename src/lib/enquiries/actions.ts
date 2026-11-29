@@ -319,3 +319,100 @@ export async function getDashboardEnquiryStatsAction() {
     };
   }
 }
+
+const yearEndOfferSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, { message: 'Enter your name so we know who to reply to.' })
+    .max(120, { message: 'Name must be 120 characters or fewer.' }),
+  business: z
+    .string()
+    .trim()
+    .max(120, { message: 'Business name must be 120 characters or fewer.' })
+    .optional()
+    .nullable(),
+  phone: z
+    .string()
+    .trim()
+    .refine((val) => val.replace(/\D/g, '').length >= 10, {
+      message: 'Enter a phone or WhatsApp number with at least 10 digits.',
+    }),
+  service: z.enum(['Website', 'Mobile app', 'Both']),
+  note: z
+    .string()
+    .trim()
+    .max(2000, { message: 'Notes must be 2000 characters or fewer.' })
+    .optional()
+    .nullable(),
+  botField: z.string().optional().nullable(),
+});
+
+export type YearEndOfferInput = z.infer<typeof yearEndOfferSchema>;
+
+/**
+ * Submits a Year-End Offer quote request, writes it to the enquiries table,
+ * and records an ENQUIRY_CREATED audit log.
+ */
+export async function submitYearEndOfferAction(
+  data: YearEndOfferInput
+): Promise<{ success: boolean; error?: string }> {
+  if (data.botField && data.botField.trim().length > 0) {
+    return { success: true };
+  }
+
+  const parsed = yearEndOfferSchema.safeParse(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message || 'Please check your details and try again.',
+    };
+  }
+
+  const payload = parsed.data;
+
+  try {
+    const enquiry = await prisma.enquiry.create({
+      data: {
+        name: payload.name,
+        email: 'year-end-offer@hexakode.in',
+        phone: payload.phone,
+        company: payload.business || null,
+        service: `Year-End Offer: ${payload.service}`,
+        budget: 'year-end-offer',
+        message: payload.note && payload.note.length > 0 ? payload.note : 'Year-end offer quote request',
+        status: 'NEW',
+      },
+    });
+
+    const systemUser = await prisma.user.findFirst({
+      where: { status: 'ACTIVE' },
+    });
+
+    if (systemUser) {
+      await prisma.auditLog.create({
+        data: {
+          userId: systemUser.id,
+          action: 'ENQUIRY_CREATED',
+          entityType: 'Enquiry',
+          entityId: enquiry.id,
+        },
+      });
+    }
+
+    try {
+      revalidatePath('/admin/dashboard');
+      revalidatePath('/admin/enquiries');
+    } catch {
+      // Revalidation may fail gracefully outside an active HTTP request context
+    }
+
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Year-end offer enquiry error:', error);
+    return {
+      success: false,
+      error: 'Could not send your request right now. Please try again or message us on WhatsApp.',
+    };
+  }
+}
