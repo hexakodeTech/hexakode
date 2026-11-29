@@ -1,13 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import Link from "next/link";
 import { submitYearEndOfferAction } from "@/lib/enquiries/actions";
-import { trackGenerateLead } from "@/lib/analytics";
+import { useOfferState } from "@/lib/year-end-offer/useOfferState";
+import {
+  trackOfferFormError,
+  trackOfferFormStart,
+  trackOfferFormSubmit,
+  trackOfferLeadSuccess,
+} from "@/lib/year-end-offer/analytics";
 
 const SERVICE_OPTIONS = ["Website", "Mobile app", "Both"] as const;
 type ServiceOption = (typeof SERVICE_OPTIONS)[number];
 
 export default function OfferForm() {
+  const offerState = useOfferState();
+
   const [name, setName] = useState("");
   const [business, setBusiness] = useState("");
   const [phone, setPhone] = useState("");
@@ -20,6 +29,14 @@ export default function OfferForm() {
   const [errName, setErrName] = useState("");
   const [errPhone, setErrPhone] = useState("");
   const [serverError, setServerError] = useState("");
+  const startedRef = useRef(false);
+
+  const markStarted = () => {
+    if (!startedRef.current) {
+      startedRef.current = true;
+      trackOfferFormStart();
+    }
+  };
 
   const reset = () => {
     setName("");
@@ -32,7 +49,26 @@ export default function OfferForm() {
     setErrName("");
     setErrPhone("");
     setServerError("");
+    startedRef.current = false;
   };
+
+  if (offerState === "ended") {
+    return (
+      <div className="flex flex-col gap-4 py-2">
+        <h3 className="m-0 text-[26px] font-semibold">This offer has ended</h3>
+        <p className="m-0 text-[#B6CDD1]">
+          The December year-end offer is closed, but we are happy to talk about your
+          project and share our current pricing.
+        </p>
+        <Link
+          href="/contact"
+          className="offer-btn offer-btn-amber mt-1 inline-flex min-h-[54px] self-start items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
+        >
+          Contact us
+        </Link>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,8 +85,15 @@ export default function OfferForm() {
     setErrPhone(nextErrPhone);
     setServerError("");
 
+    if (nextErrName) {
+      trackOfferFormError("name");
+    }
+    if (nextErrPhone) {
+      trackOfferFormError("phone");
+    }
     if (nextErrName || nextErrPhone) return;
 
+    trackOfferFormSubmit(service);
     setBusy(true);
     try {
       const result = await submitYearEndOfferAction({
@@ -63,15 +106,17 @@ export default function OfferForm() {
       });
 
       if (!result.success) {
+        trackOfferFormError("submit");
         setServerError(
           result.error || "Could not send your request right now. Please try again."
         );
         return;
       }
 
-      trackGenerateLead("year_end_offer");
+      trackOfferLeadSuccess(service);
       setDone(true);
     } catch {
+      trackOfferFormError("submit");
       setServerError(
         "Network error while sending your request. Please check your connection and try again."
       );
@@ -137,6 +182,7 @@ export default function OfferForm() {
           autoComplete="name"
           placeholder="Full name"
           value={name}
+          onFocus={markStarted}
           onChange={(e) => {
             setName(e.target.value);
             if (errName) setErrName("");
@@ -162,6 +208,7 @@ export default function OfferForm() {
           autoComplete="organization"
           placeholder="Optional"
           value={business}
+          onFocus={markStarted}
           onChange={(e) => setBusiness(e.target.value)}
           className="offer-field"
         />
@@ -177,6 +224,7 @@ export default function OfferForm() {
           autoComplete="tel"
           placeholder="+91"
           value={phone}
+          onFocus={markStarted}
           onChange={(e) => {
             setPhone(e.target.value);
             if (errPhone) setErrPhone("");
@@ -204,7 +252,10 @@ export default function OfferForm() {
                 key={label}
                 type="button"
                 aria-pressed={selected}
-                onClick={() => setService(label)}
+                onClick={() => {
+                  markStarted();
+                  setService(label);
+                }}
                 className={
                   selected
                     ? "offer-btn min-h-[44px] rounded-full border border-[#7FE3E0] bg-[#7FE3E0] px-5 text-[16px] font-semibold text-[#05222B]"
@@ -227,6 +278,7 @@ export default function OfferForm() {
           rows={3}
           placeholder="Optional"
           value={note}
+          onFocus={markStarted}
           onChange={(e) => setNote(e.target.value)}
           className="offer-field resize-y"
         />

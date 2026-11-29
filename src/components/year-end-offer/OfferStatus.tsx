@@ -1,31 +1,36 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import {
+  getOfferEndsAtMs,
+  getOfferStartsAtMs,
+  getOfferState,
+} from "@/config/year-end-offer";
 
 const MS_PER_DAY = 86_400_000;
 const emptySubscribe = () => () => {};
 
-function computeOfferStatus(now: Date): string {
-  const start = new Date(2026, 11, 1); // 1 December 2026
-  const end = new Date(2027, 0, 1); // 1 January 2027
+function formatOfferStatus(now: Date): string {
+  const state = getOfferState(now);
+  const nowMs = now.getTime();
 
-  if (now < start) {
-    const toStart = Math.max(1, Math.ceil((start.getTime() - now.getTime()) / MS_PER_DAY));
+  if (state === "before") {
+    const toStart = Math.max(1, Math.ceil((getOfferStartsAtMs() - nowMs) / MS_PER_DAY));
     return `Opens 1 December, in ${toStart} ${toStart === 1 ? "day" : "days"}`;
   }
 
-  if (now >= end) {
+  if (state === "ended") {
     return "This offer has ended. Ask us about current offers.";
   }
 
-  const toEnd = Math.max(1, Math.ceil((end.getTime() - now.getTime()) / MS_PER_DAY));
+  const toEnd = Math.max(1, Math.ceil((getOfferEndsAtMs() - nowMs) / MS_PER_DAY));
   return `Year-end offer is on, ${toEnd} ${toEnd === 1 ? "day" : "days"} left`;
 }
 
 export default function OfferStatus() {
   const statusText = useSyncExternalStore(
     emptySubscribe,
-    () => computeOfferStatus(new Date()),
+    () => formatOfferStatus(new Date()),
     () => "Year-end offer — December 2026"
   );
 

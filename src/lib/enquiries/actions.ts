@@ -1,24 +1,17 @@
 'use server';
 
 import prisma from '@/lib/prisma';
-import { z } from 'zod';
 import { AdminEnquiry } from '@/types/admin';
 import { revalidatePath } from 'next/cache';
 import { verifyAdminAuth } from '@/lib/auth/utils';
+import {
+  type EnquiryInput,
+  type YearEndOfferInput,
+  validateEnquiryInput,
+  validateYearEndOfferInput,
+} from './validation';
 
-const enquirySchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
-  email: z.string().email({ message: "Please enter a valid work email" }),
-  phone: z.string().optional().nullable(),
-  company: z.string().optional().nullable(),
-  service: z.string().min(1, { message: "Please select a project type" }),
-  budget: z.string().min(1, { message: "Please select a budget range" }),
-  couponCode: z.string().optional().nullable(),
-  message: z.string().min(10, { message: "Project details must be at least 10 characters" }),
-  botField: z.string().optional().nullable(),
-});
-
-export type EnquiryInput = z.infer<typeof enquirySchema>;
+export type { EnquiryInput, YearEndOfferInput };
 
 /**
  * Submits a new contact form enquiry, writes it to the database,
@@ -47,7 +40,7 @@ export async function submitEnquiryAction(data: EnquiryInput | FormData) {
     return { success: true };
   }
 
-  const parsed = enquirySchema.safeParse(raw);
+  const parsed = validateEnquiryInput(raw);
   if (!parsed.success) {
     return {
       success: false,
@@ -320,36 +313,6 @@ export async function getDashboardEnquiryStatsAction() {
   }
 }
 
-const yearEndOfferSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, { message: 'Enter your name so we know who to reply to.' })
-    .max(120, { message: 'Name must be 120 characters or fewer.' }),
-  business: z
-    .string()
-    .trim()
-    .max(120, { message: 'Business name must be 120 characters or fewer.' })
-    .optional()
-    .nullable(),
-  phone: z
-    .string()
-    .trim()
-    .refine((val) => val.replace(/\D/g, '').length >= 10, {
-      message: 'Enter a phone or WhatsApp number with at least 10 digits.',
-    }),
-  service: z.enum(['Website', 'Mobile app', 'Both']),
-  note: z
-    .string()
-    .trim()
-    .max(2000, { message: 'Notes must be 2000 characters or fewer.' })
-    .optional()
-    .nullable(),
-  botField: z.string().optional().nullable(),
-});
-
-export type YearEndOfferInput = z.infer<typeof yearEndOfferSchema>;
-
 /**
  * Submits a Year-End Offer quote request, writes it to the enquiries table,
  * and records an ENQUIRY_CREATED audit log.
@@ -361,7 +324,7 @@ export async function submitYearEndOfferAction(
     return { success: true };
   }
 
-  const parsed = yearEndOfferSchema.safeParse(data);
+  const parsed = validateYearEndOfferInput(data);
   if (!parsed.success) {
     return {
       success: false,

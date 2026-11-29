@@ -5,6 +5,7 @@ import { GOOGLE_BUSINESS_PROFILE_URL } from "@/constants/contact";
 import Brand from "../common/Brand";
 import GoogleReviewCTA from "../common/GoogleReviewCTA";
 import SocialLinks from "../common/SocialLinks";
+import FooterOfferLink from "../year-end-offer/FooterOfferLink";
 import { getRecentPostsForFooter, FooterRecentPost } from "@/modules/blog/services/blog.service";
 
 export type RecentPostItem = FooterRecentPost;
@@ -159,6 +160,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
                     Contact
                   </Link>
                 </li>
+                <FooterOfferLink />
               </ul>
             </div>
 
@@ -288,6 +290,7 @@ export default async function Footer({ recentPosts: initialPosts }: FooterProps 
                   Blog
                 </Link>
               </li>
+              <FooterOfferLink />
             </ul>
           </div>
 

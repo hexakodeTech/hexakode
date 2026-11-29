@@ -6,6 +6,9 @@ import "./offer.css";
 import RiverBackground from "@/components/year-end-offer/RiverBackground";
 import OfferStatus from "@/components/year-end-offer/OfferStatus";
 import OfferForm from "@/components/year-end-offer/OfferForm";
+import OfferPageTracker from "@/components/year-end-offer/OfferPageTracker";
+import { TrackClick } from "@/lib/analytics";
+import { OFFER_ID, OFFER_ROBOTS } from "@/config/year-end-offer";
 import {
   WHATSAPP_URL,
   CONTACT_PHONE_DISPLAY,
@@ -39,6 +42,7 @@ export const metadata: Metadata = {
   title: "Year-End Offer | HexaKode",
   description:
     "Special year-end offers on websites and mobile apps from HexaKode, a Kerala-based engineering team. Request a customised quote.",
+  robots: OFFER_ROBOTS,
   alternates: {
     canonical: "https://hexakode.in/year-end-offer",
   },
@@ -127,6 +131,7 @@ export default function YearEndOfferPage() {
     <div
       className={`${poppins.variable} ${zenDots.variable} ${kalam.variable} offer-scope relative overflow-hidden leading-[1.6] font-[family-name:var(--font-offer-poppins)]`}
     >
+      <OfferPageTracker />
       <RiverBackground />
 
       <div className="relative z-[1]">
@@ -146,18 +151,24 @@ export default function YearEndOfferPage() {
               className="block h-[52px] w-auto"
             />
           </a>
-          <a
-            href="#quote"
-            className="offer-btn offer-btn-ghost inline-flex min-h-[44px] items-center rounded-full border border-[rgba(127,227,224,0.45)] px-5 text-[15px] font-medium text-[#E8F3F1]"
+          <TrackClick
+            eventName="offer_cta_click"
+            parameters={{ offer_id: OFFER_ID, placement: "nav" }}
           >
-            Request a quote
-          </a>
+            <a
+              href="#quote"
+              className="offer-btn offer-btn-ghost inline-flex min-h-[44px] items-center rounded-full border border-[rgba(127,227,224,0.45)] px-5 text-[15px] font-medium text-[#E8F3F1]"
+            >
+              Request a quote
+            </a>
+          </TrackClick>
         </header>
 
         <main id="main-content">
           {/* HERO */}
           <section
             id="top"
+            data-offer-section="hero"
             className="mx-auto flex min-h-[760px] max-w-[1200px] flex-col justify-center gap-8 px-6 pt-[72px] pb-[120px]"
           >
             <OfferStatus />
@@ -172,20 +183,30 @@ export default function YearEndOfferPage() {
             </p>
 
             <div className="flex flex-wrap gap-[14px]">
-              <a
-                href="#quote"
-                className="offer-btn offer-btn-amber inline-flex min-h-[54px] items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
+              <TrackClick
+                eventName="offer_cta_click"
+                parameters={{ offer_id: OFFER_ID, placement: "hero" }}
               >
-                Request your quote
-              </a>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="offer-btn offer-btn-ghost inline-flex min-h-[54px] items-center justify-center rounded-full border border-[rgba(127,227,224,0.45)] px-[28px] text-[17px] font-medium text-[#E8F3F1]"
+                <a
+                  href="#quote"
+                  className="offer-btn offer-btn-amber inline-flex min-h-[54px] items-center justify-center rounded-full bg-[#F4B860] px-[30px] text-[17px] font-semibold text-[#1A1206]"
+                >
+                  Request your quote
+                </a>
+              </TrackClick>
+              <TrackClick
+                eventName="offer_whatsapp_click"
+                parameters={{ offer_id: OFFER_ID, placement: "hero" }}
               >
-                Chat on WhatsApp
-              </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="offer-btn offer-btn-ghost inline-flex min-h-[54px] items-center justify-center rounded-full border border-[rgba(127,227,224,0.45)] px-[28px] text-[17px] font-medium text-[#E8F3F1]"
+                >
+                  Chat on WhatsApp
+                </a>
+              </TrackClick>
             </div>
 
             <p className="m-0 mt-4 font-[family-name:var(--font-offer-kalam)] text-[24px] text-[#7FE3E0]">
@@ -194,7 +215,10 @@ export default function YearEndOfferPage() {
           </section>
 
           {/* THREE WAYS TO UPGRADE THIS YEAR */}
-          <section className="mx-auto flex max-w-[1200px] flex-col gap-14 px-6 pt-10 pb-[120px]">
+          <section
+            data-offer-section="services"
+            className="mx-auto flex max-w-[1200px] flex-col gap-14 px-6 pt-10 pb-[120px]"
+          >
             <div className="max-w-[620px]">
               <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
                 Three ways to upgrade this year.
@@ -296,7 +320,10 @@ export default function YearEndOfferPage() {
           </section>
 
           {/* HOW A PROJECT FLOWS */}
-          <section className="mx-auto flex max-w-[1200px] flex-col gap-12 px-6 pt-10 pb-[120px]">
+          <section
+            data-offer-section="process"
+            className="mx-auto flex max-w-[1200px] flex-col gap-12 px-6 pt-10 pb-[120px]"
+          >
             <div className="max-w-[620px] self-end text-left">
               <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
                 How a project flows.
@@ -324,7 +351,10 @@ export default function YearEndOfferPage() {
           </section>
 
           {/* BUILT TO LAST */}
-          <section className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pt-10 pb-[120px]">
+          <section
+            data-offer-section="principles"
+            className="mx-auto flex max-w-[1200px] flex-col gap-10 px-6 pt-10 pb-[120px]"
+          >
             <div className="max-w-[640px]">
               <h2 className="m-0 mb-4 text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
                 Built to last, not just to launch.
@@ -354,7 +384,10 @@ export default function YearEndOfferPage() {
           </section>
 
           {/* RECENT WORK */}
-          <section className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pt-10 pb-[120px]">
+          <section
+            data-offer-section="work"
+            className="mx-auto flex max-w-[1200px] flex-col gap-8 px-6 pt-10 pb-[120px]"
+          >
             <h2 className="m-0 max-w-[520px] self-end text-[clamp(30px,4.6vw,54px)] leading-[1.08] font-semibold tracking-[-0.028em]">
               Recent work.
             </h2>
@@ -378,6 +411,7 @@ export default function YearEndOfferPage() {
           {/* QUOTE FORM */}
           <section
             id="quote"
+            data-offer-section="quote"
             className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-10 px-6 pt-10 pb-[120px]"
           >
             <div className="max-w-[460px] flex-[1_1_340px] pt-3">
@@ -393,14 +427,24 @@ export default function YearEndOfferPage() {
                 proper attention.
               </p>
               <p className="m-0 mb-1.5 text-[16px]">
-                <a href={CONTACT_PHONE_HREF} className="no-underline hover:underline">
-                  {CONTACT_PHONE_DISPLAY}
-                </a>
+                <TrackClick
+                  eventName="offer_phone_click"
+                  parameters={{ offer_id: OFFER_ID, placement: "quote" }}
+                >
+                  <a href={CONTACT_PHONE_HREF} className="no-underline hover:underline">
+                    {CONTACT_PHONE_DISPLAY}
+                  </a>
+                </TrackClick>
               </p>
               <p className="m-0 text-[16px]">
-                <a href={CONTACT_EMAIL_HREF} className="no-underline hover:underline">
-                  {CONTACT_EMAIL}
-                </a>
+                <TrackClick
+                  eventName="offer_email_click"
+                  parameters={{ offer_id: OFFER_ID, placement: "quote" }}
+                >
+                  <a href={CONTACT_EMAIL_HREF} className="no-underline hover:underline">
+                    {CONTACT_EMAIL}
+                  </a>
+                </TrackClick>
               </p>
             </div>
 

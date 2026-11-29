@@ -20,6 +20,9 @@ import {
 import Brand from "../../common/Brand";
 import PrimaryButton from "../../ui/PrimaryButton";
 import { cn } from "@/lib/utils";
+import { useOfferState } from "@/lib/year-end-offer/useOfferState";
+import { buildOfferHref } from "@/lib/year-end-offer/utm";
+import { trackOfferNavClick } from "@/lib/year-end-offer/analytics";
 
 const SERVICES_ITEMS = [
   {
@@ -140,6 +143,7 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
   const isPortfolioActive = pathname === "/portfolio";
   const isBlogActive = pathname.startsWith("/blog");
   const isCompanyActive = pathname === "/about" || pathname === "/careers";
+  const offerState = useOfferState();
 
   return (
     <div className="hidden lg:flex items-center justify-between w-full h-20">
@@ -322,6 +326,21 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
             />
           )}
         </Link>
+
+        {/* Year-End Offer (live only) */}
+        {offerState === "live" && (
+          <Link
+            href={buildOfferHref()}
+            onClick={() => trackOfferNavClick("desktop_nav")}
+            className="relative inline-flex items-center gap-1.5 font-body-md text-[13.5px] font-medium tracking-wide text-on-surface-variant transition-colors duration-300 py-1 hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary/20 rounded outline-none select-none"
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 shrink-0 rounded-full bg-[#F4B860]"
+            />
+            <span>Year-End Offer</span>
+          </Link>
+        )}
 
         {/* Company Dropdown */}
         <div

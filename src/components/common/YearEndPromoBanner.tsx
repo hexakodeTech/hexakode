@@ -1,44 +1,62 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X, ArrowRight } from "lucide-react";
+import { useOfferState } from "@/lib/year-end-offer/useOfferState";
+import { buildOfferHref } from "@/lib/year-end-offer/utm";
+import {
+  trackOfferBarClick,
+  trackOfferBarDismiss,
+  trackOfferBarView,
+} from "@/lib/year-end-offer/analytics";
 
 const DISMISS_KEY = "hexakode_yearend_2026_dismissed";
-const OFFER_END = new Date(2027, 0, 1);
 const emptySubscribe = () => () => {};
 
-function getClientVisibility(): boolean {
-  if (new Date() >= OFFER_END) return false;
+function isSessionDismissed(): boolean {
   try {
-    return sessionStorage.getItem(DISMISS_KEY) !== "1";
+    return sessionStorage.getItem(DISMISS_KEY) === "1";
   } catch {
-    return true;
+    return false;
   }
 }
 
 export default function YearEndPromoBanner() {
   const pathname = usePathname();
+  const offerState = useOfferState();
   const [dismissed, setDismissed] = useState(false);
-  const canShow = useSyncExternalStore(
+  const trackedViewRef = useRef(false);
+
+  const sessionDismissed = useSyncExternalStore(
     emptySubscribe,
-    getClientVisibility,
-    () => false
+    isSessionDismissed,
+    () => true
   );
 
-  if (
-    dismissed ||
-    !canShow ||
-    pathname.startsWith("/year-end-offer") ||
-    pathname.startsWith("/admin") ||
-    pathname.startsWith("/studio")
-  ) {
+  const isVisible =
+    offerState === "live" &&
+    !dismissed &&
+    !sessionDismissed &&
+    !pathname.startsWith("/year-end-offer") &&
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/studio");
+
+  useEffect(() => {
+    if (isVisible && !trackedViewRef.current) {
+      trackedViewRef.current = true;
+      trackOfferBarView();
+    }
+  }, [isVisible]);
+
+  if (!isVisible) {
     return null;
   }
 
   const dismiss = () => {
     setDismissed(true);
+    trackOfferBarDismiss();
     try {
       sessionStorage.setItem(DISMISS_KEY, "1");
     } catch {
@@ -61,7 +79,8 @@ export default function YearEndPromoBanner() {
             Special pricing on website launches, revivals &amp; mobile apps.
           </span>
           <Link
-            href="/year-end-offer"
+            href={buildOfferHref()}
+            onClick={() => trackOfferBarClick()}
             className="inline-flex items-center gap-1 font-semibold text-[#7FE3E0] underline-offset-4 hover:text-[#F4B860] hover:underline"
           >
             <span>Request your quote</span>
@@ -73,7 +92,7 @@ export default function YearEndPromoBanner() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss year-end offer announcement"
-          className="shrink-0 rounded-full p-1 text-[#9CB8BE] transition-colors hover:bg-white/10 hover:text-[#E8F3F1]"
+          className="shrink-0 cursor-pointer rounded-full p-1 text-[#9CB8BE] transition-colors hover:bg-white/10 hover:text-[#E8F3F1]"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

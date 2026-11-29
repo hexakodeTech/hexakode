@@ -1,0 +1,169 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { getOfferState } from "../../src/config/year-end-offer.ts";
+import {
+  canShowOfferPopup,
+  markPopupConverted,
+  markPopupDismissed,
+  markPopupShownInSession,
+  POPUP_DISMISS_DURATION_MS,
+  type StorageLike,
+} from "../../src/lib/year-end-offer/popup.ts";
+import {
+  sanitizeText,
+  validateEnquiryInput,
+  validateYearEndOfferInput,
+} from "../../src/lib/enquiries/validation.ts";
+
+function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem: (key) => map.get(key) ?? null,
+    setItem: (key, value) => {
+      map.set(key, value);
+    },
+  };
+}
+
+function createThrowingStorage(): StorageLike {
+  return {
+    getItem: () => {
+      throw new Error("Storage blocked");
+    },
+    setItem: () => {
+      throw new Error("Storage blocked");
+    },
+  };
+}
+
+describe("Year-End Offer Window (getOfferState)", () => {
+  it("returns 'before' prior to 2026-12-01T00:00:00+05:30", () => {
+    assert.equal(getOfferState(new Date("2026-11-30T23:59:59+05:30")), "before");
+  });
+
+  it("returns 'live' at exact start 2026-12-01T00:00:00+05:30", () => {
+    assert.equal(getOfferState(new Date("2026-12-01T00:00:00+05:30")), "live");
+  });
+
+  it("returns 'live' during December", () => {
+    assert.equal(getOfferState(new Date("2026-12-15T12:00:00+05:30")), "live");
+  });
+
+  it("returns 'live' at 23:59:59 IST on 31 December", () => {
+    assert.equal(getOfferState(new Date("2026-12-31T23:59:59+05:30")), "live");
+  });
+
+  it("returns 'ended' at 00:00:00 IST on 1 January 2027", () => {
+    assert.equal(getOfferState(new Date("2027-01-01T00:00:00+05:30")), "ended");
+  });
+
+  it("evaluates UTC / different timezone instants consistently against IST boundaries", () => {
+    // 2026-11-30T18:29:59Z === 2026-11-30T23:59:59+05:30
+    assert.equal(getOfferState(new Date("2026-11-30T18:29:59Z")), "before");
+    // 2026-11-30T18:30:00Z === 2026-12-01T00:00:00+05:30
+    assert.equal(getOfferState(new Date("2026-11-30T18:30:00Z")), "live");
+    // 2026-12-31T18:30:00Z === 2027-01-01T00:00:00+05:30
+    assert.equal(getOfferState(new Date("2026-12-31T18:30:00Z")), "ended");
+  });
+});
+
+describe("Year-End Offer Popup Frequency", () => {
+  it("shows once per session and resets in a new session", () => {
+    const local = createMemoryStorage();
+    const session = createMemoryStorage();
+    const now = 1_796_000_000_000;
+
+    assert.equal(canShowOfferPopup(local, session, now), true);
+    markPopupShownInSession(session);
+    assert.equal(canShowOfferPopup(local, session, now), false);
+
+    const newSession = createMemoryStorage();
+    assert.equal(canShowOfferPopup(local, newSession, now), true);
+  });
+
+  it("hides for 7 days after 'Maybe later' or close", () => {
+    const local = createMemoryStorage();
+    const now = 1_796_000_000_000;
+
+    markPopupDismissed(local, createMemoryStorage(), now);
+    assert.equal(
+      canShowOfferPopup(local, createMemoryStorage(), now + POPUP_DISMISS_DURATION_MS - 1),
+      false
+    );
+    assert.equal(
+      canShowOfferPopup(local, createMemoryStorage(), now + POPUP_DISMISS_DURATION_MS),
+      true
+    );
+  });
+
+  it("hides permanently after clicking 'See the offer'", () => {
+    const local = createMemoryStorage();
+    const now = 1_796_000_000_000;
+
+    markPopupConverted(local, createMemoryStorage());
+    assert.equal(
+      canShowOfferPopup(local, createMemoryStorage(), now + POPUP_DISMISS_DURATION_MS * 10),
+      false
+    );
+  });
+
+  it("handles blocked storage safely without throwing", () => {
+    const blocked = createThrowingStorage();
+    const now = 1_796_000_000_000;
+
+    assert.doesNotThrow(() => {
+      assert.equal(canShowOfferPopup(blocked, blocked, now), true);
+      markPopupShownInSession(blocked);
+      markPopupDismissed(blocked, blocked, now);
+      markPopupConverted(blocked, blocked);
+    });
+  });
+});
+
+describe("Shared Enquiry Validation & Sanitization", () => {
+  it("strips control characters and trims whitespace", () => {
+    assert.equal(sanitizeText("  Hello\u0000\nWorld\u007F  "), "Hello  World");
+  });
+
+  it("validates year-end offer submissions", () => {
+    const ok = validateYearEndOfferInput({
+      name: "  Asha\u0007 Menon ",
+      business: "  Malabar Crafts ",
+      phone: "+91 95398 28694",
+      service: "Website",
+      note: "Need a site",
+    });
+    assert.equal(ok.success, true);
+    if (ok.success) {
+      assert.equal(ok.data.name, "Asha  Menon");
+      assert.equal(ok.data.business, "Malabar Crafts");
+    }
+
+    const badPhone = validateYearEndOfferInput({
+      name: "Asha",
+      phone: "12345",
+      service: "Website",
+    });
+    assert.equal(badPhone.success, false);
+  });
+
+  it("validates standard contact form submissions", () => {
+    const ok = validateEnquiryInput({
+      name: "Navaneeth",
+      email: "navaneeth@example.com",
+      service: "website-development",
+      budget: "50k-100k",
+      message: "Looking for a corporate website redesign.",
+    });
+    assert.equal(ok.success, true);
+
+    const badEmail = validateEnquiryInput({
+      name: "Navaneeth",
+      email: "not-an-email",
+      service: "website-development",
+      budget: "50k-100k",
+      message: "Looking for a corporate website redesign.",
+    });
+    assert.equal(badEmail.success, false);
+  });
+});
