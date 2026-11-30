@@ -49,6 +49,11 @@
   display: block;
 }
 
+.offer-scope .offer-node-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
 /* The thread: a quiet line that fills as you scroll, connecting the story */
 .offer-scope .offer-rail {
   position: absolute;
@@ -66,22 +71,6 @@
   inset: 0;
   background: linear-gradient(#12c0ee, #0e4fa0);
   transform-origin: top center;
-}
-
-@keyframes offer-rail-fill-anim {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .offer-scope .offer-rail-fill {
-    animation: offer-rail-fill-anim linear both;
-    animation-timeline: scroll(nearest);
-  }
 }
 
 /* Hero hexagons assemble once on load */
@@ -252,6 +241,7 @@
 .offer-scope .offer-bridge a {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 32px;
   color: #0a74ad;
   font-weight: 600;
@@ -259,7 +249,18 @@
   text-underline-offset: 4px;
 }
 
+.offer-scope .offer-process-wrap {
+  position: relative;
+  margin-top: 48px;
+}
+
+.offer-scope .offer-process-track {
+  display: none;
+}
+
 .offer-scope .offer-hexnum {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 42px;
@@ -269,6 +270,38 @@
   color: #ffffff;
   font-weight: 600;
   font-size: 17px;
+}
+
+@media (min-width: 1024px) {
+  .offer-scope .offer-process-track {
+    display: block;
+    position: absolute;
+    left: 49px;
+    right: 120px;
+    top: 51px;
+    height: 2px;
+    background: #d3e3f0;
+    border-radius: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .offer-scope .offer-process-line-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #12c0ee, #0e4fa0);
+    transform-origin: left center;
+  }
+
+  .offer-scope .offer-quote-left {
+    position: sticky;
+    top: 112px;
+  }
+}
+
+.offer-scope .offer-quote-panel {
+  overflow: clip;
 }
 
 /* Controls: every click answers (pressed, busy, done) */
@@ -342,6 +375,232 @@
 .offer-scope .offer-field[aria-invalid="true"] {
   border-color: #b3261e;
   box-shadow: 0 0 0 1px #b3261e;
+}
+
+/* Scroll-driven animations: gated by BOTH view() support and no-preference */
+@keyframes offer-rail-scale {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes offer-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes offer-node-light {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes offer-bridge-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes offer-chev-nudge {
+  0% {
+    transform: translateX(0);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes offer-line-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes offer-hero-drift {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0.85;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes offer-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes offer-quote-enter {
+  from {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes offer-hex-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes offer-final-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .offer-scope .offer-rail-fill {
+      animation: offer-rail-scale linear both;
+      animation-timeline: scroll(nearest);
+    }
+
+    .offer-scope .offer-hero-section {
+      view-timeline-name: --offer-hero-view;
+      view-timeline-axis: block;
+    }
+
+    .offer-scope .offer-hero-parallax {
+      animation: offer-hero-drift linear both;
+      animation-timeline: --offer-hero-view;
+      animation-range: exit 0% exit 100%;
+    }
+
+    .offer-scope .offer-rev-pill {
+      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+
+    .offer-scope .offer-rev-h2 {
+      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 43%;
+    }
+
+    .offer-scope .offer-rev-lede {
+      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 11% entry 45%;
+    }
+
+    .offer-scope .offer-stagger-card {
+      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + min(var(--i, 0), 4) * 6%)
+        entry calc(36% + min(var(--i, 0), 4) * 6%);
+    }
+
+    .offer-scope .offer-node-fill {
+      animation: offer-node-light cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 40%;
+    }
+
+    .offer-scope .offer-bridge-anim {
+      animation: offer-bridge-slide cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 50%;
+    }
+
+    .offer-scope .offer-bridge-chev {
+      animation: offer-chev-nudge cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 50%;
+    }
+
+    .offer-scope .offer-hexnum {
+      animation: offer-node-light cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry calc(5% + min(var(--i, 0), 4) * 6%)
+        entry calc(36% + min(var(--i, 0), 4) * 6%);
+    }
+
+    .offer-scope .offer-process-line-fill {
+      animation: offer-line-grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 15% cover 65%;
+    }
+
+    .offer-scope .offer-tool-chip {
+      animation: offer-chip-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry calc(10% + var(--i, 0) * 3%)
+        entry calc(36% + var(--i, 0) * 3%);
+    }
+
+    .offer-scope .offer-quote-panel {
+      animation: offer-quote-enter cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+
+    .offer-scope .offer-quote-bg-hex {
+      animation: offer-hex-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .offer-scope .offer-node-final {
+      animation: offer-final-pulse cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
+    }
+
+    @media (max-width: 720px) {
+      .offer-scope .offer-stagger-card,
+      .offer-scope .offer-hexnum {
+        animation-range: entry 5% entry 45%;
+      }
+    }
+  }
 }
 
 @media (max-width: 720px) {

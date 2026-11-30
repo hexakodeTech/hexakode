@@ -7,7 +7,17 @@ import OfferStatus from "@/components/year-end-offer/OfferStatus";
 import OfferForm from "@/components/year-end-offer/OfferForm";
 import OfferPageTracker from "@/components/year-end-offer/OfferPageTracker";
 import OfferTrackedLink from "@/components/year-end-offer/OfferTrackedLink";
-import { OFFER_ROBOTS } from "@/config/year-end-offer";
+import OfferWorkCard, {
+  type OfferWorkCardData,
+} from "@/components/year-end-offer/OfferWorkCard";
+import {
+  OFFER_FEATURED_PROJECT_SLUGS,
+  OFFER_ROBOTS,
+} from "@/config/year-end-offer";
+import {
+  getFeaturedPortfolioProjectsBySlugs,
+  type FeaturedOfferProject,
+} from "@/modules/portfolio/services/portfolio.service";
 import {
   WHATSAPP_URL,
   CONTACT_PHONE_DISPLAY,
@@ -15,6 +25,8 @@ import {
   CONTACT_EMAIL,
   CONTACT_EMAIL_HREF,
 } from "@/constants/contact";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Year-End Offer | HexaKode",
@@ -42,19 +54,128 @@ export const metadata: Metadata = {
   },
 };
 
+const FALLBACK_WORK_COPY: Record<
+  string,
+  Omit<OfferWorkCardData, "imageUrl">
+> = {
+  "revopz-website": {
+    slug: "revopz-website",
+    title: "REVOPZ website",
+    description:
+      "A modern corporate website, designed and developed by HexaKode.",
+    chips: ["Next.js", "Firebase", "Corporate website"],
+    imageAlt: "Screenshot of the REVOPZ corporate website",
+    iconKind: "web",
+    placement: "work_revopz_website",
+  },
+  "revopz-internal-management-system": {
+    slug: "revopz-internal-management-system",
+    title: "REVOPZ internal management system",
+    description:
+      "A secure mobile app that helps run manufacturing operations.",
+    chips: ["Mobile app", "Manufacturing operations"],
+    imageAlt: "Screenshot of the REVOPZ internal management system app",
+    iconKind: "mobile",
+    placement: "work_revopz_app",
+  },
+};
+
+function buildOfferWorkCards(
+  dbProjects: FeaturedOfferProject[],
+  slugs: readonly string[]
+): OfferWorkCardData[] {
+  if (dbProjects.length === 0) {
+    return slugs
+      .map((slug) => FALLBACK_WORK_COPY[slug])
+      .filter((item): item is Omit<OfferWorkCardData, "imageUrl"> => Boolean(item))
+      .map((item) => ({ ...item, imageUrl: null }));
+  }
+
+  const bySlug = new Map(dbProjects.map((project) => [project.slug, project]));
+  const cards: OfferWorkCardData[] = [];
+
+  for (const slug of slugs) {
+    const project = bySlug.get(slug);
+    if (!project) continue;
+
+    const preset = FALLBACK_WORK_COPY[slug];
+    if (preset) {
+      cards.push({
+        ...preset,
+        imageUrl: project.imageUrl,
+        imageAlt: `Screenshot of the ${project.title}`,
+      });
+    } else {
+      cards.push({
+        slug: project.slug,
+        title: project.title,
+        description: project.shortDescription,
+        chips: project.technologies.slice(0, 3),
+        imageUrl: project.imageUrl,
+        imageAlt: `Screenshot of the ${project.title}`,
+        iconKind: project.category.toLowerCase().includes("mobile")
+          ? "mobile"
+          : "web",
+        placement: `work_${project.slug}`,
+      });
+    }
+  }
+
+  return cards;
+}
+
 function ThreadNode({
-  filled = false,
-  stroke = "#0B93CB",
+  mode = "entry",
 }: {
-  filled?: boolean;
-  stroke?: string;
+  mode?: "hero" | "entry" | "final";
 }) {
+  if (mode === "hero") {
+    return (
+      <svg className="offer-node" aria-hidden="true" viewBox="0 0 24 27">
+        <polygon
+          points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
+          fill="#0B93CB"
+          stroke="#0B93CB"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
+  if (mode === "final") {
+    return (
+      <svg
+        className="offer-node offer-node-final"
+        aria-hidden="true"
+        viewBox="0 0 24 27"
+        style={{ top: 0 }}
+      >
+        <polygon
+          points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
+          fill="#0B93CB"
+          stroke="#0E4FA0"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg className="offer-node" aria-hidden="true" viewBox="0 0 24 27">
       <polygon
         points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
-        fill={filled ? "#0B93CB" : "#fff"}
-        stroke={stroke}
+        fill="#fff"
+        stroke="#0B93CB"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <polygon
+        className="offer-node-fill"
+        points="12,1 22.5,7 22.5,20 12,26 1.5,20 1.5,7"
+        fill="#0B93CB"
+        stroke="#0B93CB"
         strokeWidth="2"
         strokeLinejoin="round"
       />
@@ -62,7 +183,45 @@ function ThreadNode({
   );
 }
 
-export default function YearEndOfferPage() {
+function BridgeChevron() {
+  return (
+    <svg
+      className="offer-bridge-chev shrink-0"
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 3l5 5-5 5" />
+    </svg>
+  );
+}
+
+const TRUSTED_TOOLS = [
+  "Next.js",
+  "React",
+  "Flutter",
+  "React Native",
+  "TypeScript",
+  "Firebase",
+  "Supabase",
+  "Tailwind CSS",
+] as const;
+
+export default async function YearEndOfferPage() {
+  const featuredProjects = await getFeaturedPortfolioProjectsBySlugs(
+    OFFER_FEATURED_PROJECT_SLUGS
+  );
+  const workCards = buildOfferWorkCards(
+    featuredProjects,
+    OFFER_FEATURED_PROJECT_SLUGS
+  );
+
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#44556B]">
       <Navbar />
@@ -80,6 +239,7 @@ export default function YearEndOfferPage() {
             id="top"
             aria-labelledby="hero-heading"
             data-offer-section="hero"
+            className="offer-hero-section"
             style={{
               padding: "112px 0 0",
               background:
@@ -87,7 +247,7 @@ export default function YearEndOfferPage() {
             }}
           >
             <div className="offer-wrap">
-              <ThreadNode filled />
+              <ThreadNode mode="hero" />
 
               <div className="flex flex-wrap items-center gap-x-6 gap-y-10">
                 <div className="flex flex-[1_1_460px] flex-col items-start gap-7">
@@ -158,7 +318,7 @@ export default function YearEndOfferPage() {
                   </p>
                 </div>
 
-                <div className="offer-hero-cluster">
+                <div className="offer-hero-cluster offer-hero-parallax">
                   <svg
                     aria-hidden="true"
                     viewBox="-150 -150 300 300"
@@ -259,7 +419,7 @@ export default function YearEndOfferPage() {
                 </div>
               </div>
 
-              <div className="offer-bridge" style={{ marginTop: "72px" }}>
+              <div className="offer-bridge offer-bridge-anim" style={{ marginTop: "72px" }}>
                 <span>
                   Every project starts with one question: what does your business
                   need?
@@ -269,7 +429,8 @@ export default function YearEndOfferPage() {
                   eventName="offer_bridge_click"
                   parameters={{ target_section: "services" }}
                 >
-                  See what we build
+                  <span>See what we build</span>
+                  <BridgeChevron />
                 </OfferTrackedLink>
               </div>
             </div>
@@ -279,17 +440,20 @@ export default function YearEndOfferPage() {
           <section id="services" data-offer-section="services" className="offer-sec">
             <div className="offer-wrap">
               <ThreadNode />
-              <span className="offer-pill">What you need</span>
-              <h2 className="offer-h2">
+              <span className="offer-pill offer-rev-pill">What you need</span>
+              <h2 className="offer-h2 offer-rev-h2">
                 Start with the upgrade your business needs most.
               </h2>
-              <p className="offer-lede">
+              <p className="offer-lede offer-rev-lede">
                 Three ways to begin. Each one is scoped around your business, not
                 a fixed template.
               </p>
 
               <div className="offer-grid">
-                <article className="offer-card">
+                <article
+                  className="offer-card offer-stagger-card"
+                  style={{ "--i": 0 } as CSSProperties}
+                >
                   <div className="offer-tile">
                     <svg
                       aria-hidden="true"
@@ -328,7 +492,10 @@ export default function YearEndOfferPage() {
                   </OfferTrackedLink>
                 </article>
 
-                <article className="offer-card">
+                <article
+                  className="offer-card offer-stagger-card"
+                  style={{ "--i": 1 } as CSSProperties}
+                >
                   <div className="offer-tile">
                     <svg
                       aria-hidden="true"
@@ -370,7 +537,10 @@ export default function YearEndOfferPage() {
                   </OfferTrackedLink>
                 </article>
 
-                <article className="offer-card">
+                <article
+                  className="offer-card offer-stagger-card"
+                  style={{ "--i": 2 } as CSSProperties}
+                >
                   <div className="offer-tile">
                     <svg
                       aria-hidden="true"
@@ -410,14 +580,15 @@ export default function YearEndOfferPage() {
                 </article>
               </div>
 
-              <div className="offer-bridge">
+              <div className="offer-bridge offer-bridge-anim">
                 <span>Not sure which fits? See how a project runs first.</span>
                 <OfferTrackedLink
                   href="#process"
                   eventName="offer_bridge_click"
                   parameters={{ target_section: "process" }}
                 >
-                  See how a project runs
+                  <span>See how a project runs</span>
+                  <BridgeChevron />
                 </OfferTrackedLink>
               </div>
             </div>
@@ -428,78 +599,122 @@ export default function YearEndOfferPage() {
             <div className="offer-wrap">
               <ThreadNode />
               <span
-                className="offer-pill"
+                className="offer-pill offer-rev-pill"
                 style={{ background: "#fff", border: "1px solid #BFE3F3" }}
               >
                 How it works
               </span>
-              <h2 className="offer-h2">A clear path from first call to launch.</h2>
-              <p className="offer-lede">
+              <h2 className="offer-h2 offer-rev-h2">
+                A clear path from first call to launch.
+              </h2>
+              <p className="offer-lede offer-rev-lede">
                 You know what is being built, what it costs and where it stands at
                 every step.
               </p>
 
-              <ol role="list" className="mt-12 flex list-none flex-wrap gap-5 p-0">
-                <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum" aria-hidden="true">
-                    1
-                  </div>
-                  <h3 style={{ fontSize: "20px" }}>Discovery call</h3>
-                  <p>
-                    We learn about your business, your customers and what is not
-                    working today.
-                  </p>
-                </li>
-                <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum" aria-hidden="true">
-                    2
-                  </div>
-                  <h3 style={{ fontSize: "20px" }}>Scope and quote</h3>
-                  <p>
-                    Clear deliverables, what is not included, and a customised
-                    quote. Domain, hosting and extras are listed separately.
-                  </p>
-                </li>
-                <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum" aria-hidden="true">
-                    3
-                  </div>
-                  <h3 style={{ fontSize: "20px" }}>Build, with updates</h3>
-                  <p>
-                    You see progress along the way and can steer it while it is
-                    still easy to change.
-                  </p>
-                </li>
-                <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum" aria-hidden="true">
-                    4
-                  </div>
-                  <h3 style={{ fontSize: "20px" }}>Test and launch</h3>
-                  <p>
-                    Everything is tested first, then goes live once you approve
-                    it.
-                  </p>
-                </li>
-                <li className="offer-card" style={{ flex: "1 1 200px" }}>
-                  <div className="offer-hexnum" aria-hidden="true">
-                    5
-                  </div>
-                  <h3 style={{ fontSize: "20px" }}>Handover and support</h3>
-                  <p>
-                    You receive what we built, with maintenance and support
-                    available if you want it.
-                  </p>
-                </li>
-              </ol>
+              <div className="offer-process-wrap">
+                <div className="offer-process-track" aria-hidden="true">
+                  <div className="offer-process-line-fill" />
+                </div>
 
-              <div className="offer-bridge" style={{ background: "#fff" }}>
+                <ol role="list" className="m-0 flex list-none flex-wrap gap-5 p-0">
+                  <li
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 200px", "--i": 0 } as CSSProperties}
+                  >
+                    <div
+                      className="offer-hexnum"
+                      aria-hidden="true"
+                      style={{ "--i": 0 } as CSSProperties}
+                    >
+                      1
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Discovery call</h3>
+                    <p>
+                      We learn about your business, your customers and what is not
+                      working today.
+                    </p>
+                  </li>
+                  <li
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 200px", "--i": 1 } as CSSProperties}
+                  >
+                    <div
+                      className="offer-hexnum"
+                      aria-hidden="true"
+                      style={{ "--i": 1 } as CSSProperties}
+                    >
+                      2
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Scope and quote</h3>
+                    <p>
+                      Clear deliverables, what is not included, and a customised
+                      quote. Domain, hosting and extras are listed separately.
+                    </p>
+                  </li>
+                  <li
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 200px", "--i": 2 } as CSSProperties}
+                  >
+                    <div
+                      className="offer-hexnum"
+                      aria-hidden="true"
+                      style={{ "--i": 2 } as CSSProperties}
+                    >
+                      3
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Build, with updates</h3>
+                    <p>
+                      You see progress along the way and can steer it while it is
+                      still easy to change.
+                    </p>
+                  </li>
+                  <li
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 200px", "--i": 3 } as CSSProperties}
+                  >
+                    <div
+                      className="offer-hexnum"
+                      aria-hidden="true"
+                      style={{ "--i": 3 } as CSSProperties}
+                    >
+                      4
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Test and launch</h3>
+                    <p>
+                      Everything is tested first, then goes live once you approve
+                      it.
+                    </p>
+                  </li>
+                  <li
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 200px", "--i": 4 } as CSSProperties}
+                  >
+                    <div
+                      className="offer-hexnum"
+                      aria-hidden="true"
+                      style={{ "--i": 4 } as CSSProperties}
+                    >
+                      5
+                    </div>
+                    <h3 style={{ fontSize: "20px" }}>Handover and support</h3>
+                    <p>
+                      You receive what we built, with maintenance and support
+                      available if you want it.
+                    </p>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="offer-bridge offer-bridge-anim" style={{ background: "#fff" }}>
                 <span>Here is why businesses rely on that process.</span>
                 <OfferTrackedLink
                   href="#why"
                   eventName="offer_bridge_click"
                   parameters={{ target_section: "why" }}
                 >
-                  Why HexaKode
+                  <span>Why HexaKode</span>
+                  <BridgeChevron />
                 </OfferTrackedLink>
               </div>
             </div>
@@ -514,22 +729,25 @@ export default function YearEndOfferPage() {
           >
             <div className="offer-wrap">
               <ThreadNode />
-              <span className="offer-pill">Why HexaKode</span>
-              <h2 className="offer-h2">
+              <span className="offer-pill offer-rev-pill">Why HexaKode</span>
+              <h2 className="offer-h2 offer-rev-h2">
                 Engineered to last, not just to launch.
               </h2>
-              <p className="offer-lede">
+              <p className="offer-lede offer-rev-lede">
                 Good technology should quietly support your business for years.
               </p>
 
               <div className="mt-12 flex flex-wrap gap-5">
                 <article
-                  className="offer-card offer-dark"
-                  style={{
-                    flex: "1 1 340px",
-                    justifyContent: "space-between",
-                    gap: "28px",
-                  }}
+                  className="offer-card offer-dark offer-stagger-card"
+                  style={
+                    {
+                      flex: "1 1 340px",
+                      justifyContent: "flex-start",
+                      gap: "24px",
+                      "--i": 0,
+                    } as CSSProperties
+                  }
                 >
                   <div className="flex flex-col gap-[14px]">
                     <h3>Built with tools we trust</h3>
@@ -539,19 +757,23 @@ export default function YearEndOfferPage() {
                     </p>
                   </div>
                   <div className="offer-chips">
-                    <span className="offer-chip">Next.js</span>
-                    <span className="offer-chip">React</span>
-                    <span className="offer-chip">Flutter</span>
-                    <span className="offer-chip">React Native</span>
-                    <span className="offer-chip">TypeScript</span>
-                    <span className="offer-chip">Firebase</span>
-                    <span className="offer-chip">Supabase</span>
-                    <span className="offer-chip">Tailwind CSS</span>
+                    {TRUSTED_TOOLS.map((tool, index) => (
+                      <span
+                        key={tool}
+                        className="offer-chip offer-tool-chip"
+                        style={{ "--i": index } as CSSProperties}
+                      >
+                        {tool}
+                      </span>
+                    ))}
                   </div>
                 </article>
 
                 <div className="flex flex-[1.5_1_480px] flex-wrap gap-5">
-                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                  <article
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 220px", "--i": 1 } as CSSProperties}
+                  >
                     <div className="offer-tile">
                       <svg
                         aria-hidden="true"
@@ -574,7 +796,10 @@ export default function YearEndOfferPage() {
                       use it comfortably.
                     </p>
                   </article>
-                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                  <article
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 220px", "--i": 2 } as CSSProperties}
+                  >
                     <div className="offer-tile">
                       <svg
                         aria-hidden="true"
@@ -597,7 +822,10 @@ export default function YearEndOfferPage() {
                       protected.
                     </p>
                   </article>
-                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                  <article
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 220px", "--i": 3 } as CSSProperties}
+                  >
                     <div className="offer-tile">
                       <svg
                         aria-hidden="true"
@@ -621,7 +849,10 @@ export default function YearEndOfferPage() {
                       business.
                     </p>
                   </article>
-                  <article className="offer-card" style={{ flex: "1 1 220px" }}>
+                  <article
+                    className="offer-card offer-stagger-card"
+                    style={{ flex: "1 1 220px", "--i": 4 } as CSSProperties}
+                  >
                     <div className="offer-tile">
                       <svg
                         aria-hidden="true"
@@ -649,7 +880,7 @@ export default function YearEndOfferPage() {
                 </div>
               </div>
 
-              <div className="offer-bridge">
+              <div className="offer-bridge offer-bridge-anim">
                 <span>
                   Principles are easy to claim. Here is something we have built.
                 </span>
@@ -658,7 +889,8 @@ export default function YearEndOfferPage() {
                   eventName="offer_bridge_click"
                   parameters={{ target_section: "work" }}
                 >
-                  See our work
+                  <span>See our work</span>
+                  <BridgeChevron />
                 </OfferTrackedLink>
               </div>
             </div>
@@ -669,95 +901,25 @@ export default function YearEndOfferPage() {
             <div className="offer-wrap">
               <ThreadNode />
               <span
-                className="offer-pill"
+                className="offer-pill offer-rev-pill"
                 style={{ background: "#fff", border: "1px solid #BFE3F3" }}
               >
                 Our work
               </span>
-              <h2 className="offer-h2">
+              <h2 className="offer-h2 offer-rev-h2">
                 One client, two products: a website and an operations app.
               </h2>
-              <p className="offer-lede">
+              <p className="offer-lede offer-rev-lede">
                 REVOPZ Energy Systems, from public website to the factory floor.
               </p>
 
               <div className="offer-grid">
-                <article className="offer-card" style={{ flex: "1 1 340px" }}>
-                  <div className="offer-tile">
-                    <svg
-                      aria-hidden="true"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#0A74AD"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="4" width="18" height="16" rx="3" />
-                      <path d="M3 9h18" />
-                      <path d="M7 14h6" />
-                    </svg>
-                  </div>
-                  <h3>REVOPZ website</h3>
-                  <p>
-                    A modern corporate website, designed and developed by
-                    HexaKode.
-                  </p>
-                  <div className="offer-chips">
-                    <span className="offer-chip">Next.js</span>
-                    <span className="offer-chip">Firebase</span>
-                    <span className="offer-chip">Corporate website</span>
-                  </div>
-                  <OfferTrackedLink
-                    href="/portfolio/revopz-website"
-                    eventName="offer_cta_click"
-                    parameters={{ placement: "work_revopz_website" }}
-                    ariaLabel="See this project on hexakode.in: REVOPZ website"
-                    className="offer-more"
-                  >
-                    See this project on hexakode.in
-                  </OfferTrackedLink>
-                </article>
-                <article className="offer-card" style={{ flex: "1 1 340px" }}>
-                  <div className="offer-tile">
-                    <svg
-                      aria-hidden="true"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#0A74AD"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
-                      <path d="M10.5 5.5h3" />
-                    </svg>
-                  </div>
-                  <h3>REVOPZ internal management system</h3>
-                  <p>
-                    A secure mobile app that helps run manufacturing operations.
-                  </p>
-                  <div className="offer-chips">
-                    <span className="offer-chip">Mobile app</span>
-                    <span className="offer-chip">Manufacturing operations</span>
-                  </div>
-                  <OfferTrackedLink
-                    href="/portfolio/revopz-internal-management-system"
-                    eventName="offer_cta_click"
-                    parameters={{ placement: "work_revopz_app" }}
-                    ariaLabel="See this project on hexakode.in: REVOPZ internal management system"
-                    className="offer-more"
-                  >
-                    See this project on hexakode.in
-                  </OfferTrackedLink>
-                </article>
+                {workCards.map((card, index) => (
+                  <OfferWorkCard key={card.slug} card={card} index={index} />
+                ))}
               </div>
 
-              <div className="offer-bridge" style={{ background: "#fff" }}>
+              <div className="offer-bridge offer-bridge-anim" style={{ background: "#fff" }}>
                 <span>
                   Want the same care for your business? Tell us what you need.
                 </span>
@@ -766,7 +928,8 @@ export default function YearEndOfferPage() {
                   eventName="offer_bridge_click"
                   parameters={{ target_section: "quote" }}
                 >
-                  Request your quote
+                  <span>Request your quote</span>
+                  <BridgeChevron />
                 </OfferTrackedLink>
               </div>
             </div>
@@ -774,7 +937,7 @@ export default function YearEndOfferPage() {
 
           {/* The thread ends at the offer */}
           <div className="offer-wrap" style={{ height: "64px" }}>
-            <ThreadNode filled stroke="#0E4FA0" />
+            <ThreadNode mode="final" />
           </div>
         </div>
 
@@ -785,7 +948,7 @@ export default function YearEndOfferPage() {
           style={{ padding: "0 24px 96px" }}
         >
           <div
-            className="offer-onDark relative mx-auto flex max-w-[1200px] flex-wrap items-start gap-10 overflow-hidden rounded-[32px]"
+            className="offer-onDark offer-quote-panel relative mx-auto flex max-w-[1200px] flex-wrap items-start gap-10 rounded-[32px]"
             style={{
               padding: "clamp(24px, 5vw, 56px)",
               background:
@@ -794,6 +957,7 @@ export default function YearEndOfferPage() {
           >
             <svg
               aria-hidden="true"
+              className="offer-quote-bg-hex"
               viewBox="-150 -150 300 300"
               style={{
                 position: "absolute",
@@ -821,7 +985,7 @@ export default function YearEndOfferPage() {
               />
             </svg>
 
-            <div className="relative flex-[1_1_340px] max-w-[460px]">
+            <div className="offer-quote-left relative flex-[1_1_340px] max-w-[460px]">
               <span
                 className="offer-pill"
                 style={{

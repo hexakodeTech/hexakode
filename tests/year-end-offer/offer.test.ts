@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import React from "react";
-import { getOfferState } from "../../src/config/year-end-offer.ts";
+import {
+  formatOfferStatusText,
+  getOfferDayCount,
+  getOfferState,
+} from "../../src/config/year-end-offer.ts";
+import { selectFeaturedProjectsBySlugs } from "../../src/modules/portfolio/services/portfolio.helpers.ts";
 import {
   canShowOfferPopup,
   markPopupConverted,
@@ -283,19 +288,37 @@ describe("Year-End Offer Page Structure & Bridges", () => {
       path.resolve("src/components/year-end-offer/OfferForm.tsx"),
       "utf8"
     );
-    const offerStatus = fs.readFileSync(
-      path.resolve("src/components/year-end-offer/OfferStatus.tsx"),
-      "utf8"
-    );
 
     assert.equal(offerForm.includes("This offer has ended"), true);
     assert.equal(offerForm.includes("Request sent"), true);
     assert.equal(offerForm.includes("Request your quote"), true);
     assert.equal(offerForm.includes("Not sure yet"), true);
 
-    assert.equal(offerStatus.includes("Year-end offer opens 1 December, in"), true);
-    assert.equal(offerStatus.includes("Year-end offer is on until 31 December,"), true);
-    assert.equal(offerStatus.includes("This offer has ended. Ask us about current offers."), true);
+    assert.equal(
+      formatOfferStatusText(new Date("2026-11-29T23:59:59+05:30")),
+      "Year-end offer opens 1 December, in 2 days"
+    );
+    assert.equal(
+      formatOfferStatusText(new Date("2026-11-30T00:00:00+05:30")),
+      "Year-end offer opens 1 December, in 1 day"
+    );
+    assert.equal(
+      formatOfferStatusText(new Date("2026-11-30T23:59:59+05:30")),
+      "Year-end offer opens 1 December, in 1 day"
+    );
+    assert.equal(
+      formatOfferStatusText(new Date("2026-12-01T00:00:00+05:30")),
+      "Year-end offer is on until 31 December, 31 days left"
+    );
+    assert.equal(
+      formatOfferStatusText(new Date("2026-12-31T23:59:59+05:30")),
+      "Year-end offer is on until 31 December, 1 day left"
+    );
+    assert.equal(
+      formatOfferStatusText(new Date("2027-01-01T00:00:00+05:30")),
+      "This offer has ended. Ask us about current offers."
+    );
+    assert.equal(getOfferDayCount(new Date("2027-01-01T00:00:00+05:30")), 0);
   });
 
   it("keeps /year-end-offer noindex and excluded from sitemaps", () => {
@@ -310,5 +333,105 @@ describe("Year-End Offer Page Structure & Bridges", () => {
     assert.equal(config.includes("index: false"), true);
     assert.equal(config.includes("follow: false"), true);
     assert.equal(sitemap.includes("year-end-offer"), false);
+  });
+});
+
+describe("Part A: Featured Portfolio Project Selection & Fallbacks", () => {
+  it("uses coverImage first, falls back to gallery[0].imageUrl, and returns null when neither exists", () => {
+    const selected = selectFeaturedProjectsBySlugs(
+      [
+        {
+          slug: "revopz-website",
+          title: "REVOPZ website",
+          shortDescription: "Corporate website",
+          coverImage: "https://example.com/cover.png",
+          category: "WEB_DEV",
+          gallery: [{ imageUrl: "https://example.com/gallery.png" }],
+          technologies: [{ name: "Next.js" }],
+        },
+        {
+          slug: "revopz-internal-management-system",
+          title: "REVOPZ internal management system",
+          shortDescription: "Operations app",
+          coverImage: "",
+          category: "MOBILE_APP",
+          gallery: [{ imageUrl: "https://example.com/app-gallery.png" }],
+          technologies: [{ name: "React Native" }],
+        },
+        {
+          slug: "no-image-project",
+          title: "No Image Project",
+          shortDescription: "Text only",
+          coverImage: null,
+          category: "WEB_DEV",
+          gallery: [],
+          technologies: [],
+        },
+      ],
+      [
+        "revopz-website",
+        "revopz-internal-management-system",
+        "no-image-project",
+        "missing-slug",
+      ]
+    );
+
+    assert.equal(selected.length, 3);
+    assert.equal(selected[0].imageUrl, "https://example.com/cover.png");
+    assert.equal(selected[1].imageUrl, "https://example.com/app-gallery.png");
+    assert.equal(selected[2].imageUrl, null);
+  });
+
+  it("contains no empty src attributes or placeholder strings in offer components", () => {
+    const imageComp = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferProjectImage.tsx"),
+      "utf8"
+    );
+    assert.equal(imageComp.includes('src=""'), false);
+    assert.equal(imageComp.includes("if (!src || !src.trim() || failed)"), true);
+  });
+});
+
+describe("Part B: Scroll-Driven Animation Safety & Accessibility", () => {
+  it("gates all animation-timeline rules behind @supports (animation-timeline: view()) and @media (prefers-reduced-motion: no-preference)", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+
+    const gateIdx = css.indexOf("@supports (animation-timeline: view())");
+    assert.notEqual(gateIdx, -1, "Missing @supports (animation-timeline: view())");
+
+    const beforeGate = css.slice(0, gateIdx);
+    assert.equal(
+      beforeGate.includes("animation-timeline"),
+      false,
+      "Found animation-timeline outside @supports gate"
+    );
+
+    const afterGate = css.slice(gateIdx);
+    assert.equal(
+      afterGate.includes("@media (prefers-reduced-motion: no-preference)"),
+      true,
+      "Missing @media (prefers-reduced-motion: no-preference) inside @supports gate"
+    );
+  });
+
+  it("animates only transform and opacity in keyframes", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+    const keyframeBlocks = css.match(/@keyframes\s+[\w-]+\s*\{[\s\S]*?\n\}/g) ?? [];
+    assert.equal(keyframeBlocks.length > 0, true);
+
+    for (const block of keyframeBlocks) {
+      const forbidden = /\b(width|height|top|left|right|bottom|filter|box-shadow)\s*:/;
+      assert.equal(
+        forbidden.test(block),
+        false,
+        `Forbidden animated property in keyframe block:\n${block}`
+      );
+    }
   });
 });
