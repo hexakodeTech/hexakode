@@ -96,16 +96,56 @@
   pointer-events: auto;
   transform-box: fill-box;
   transform-origin: center;
+  rotate: 0deg;
   animation: offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--i) * 110ms + 150ms);
   transition: scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
     fill-opacity 250ms ease-out 0ms;
 }
 
+.offer-scope .offer-hx-inner {
+  transition: scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+    fill-opacity 250ms ease-out 0ms,
+    rotate 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
+}
+
 @keyframes offer-hx-pop {
   from {
     opacity: 0;
     transform: scale(0.55);
+  }
+}
+
+@keyframes offer-hx-rot-outer {
+  from {
+    rotate: -60deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
+@keyframes offer-hx-rot-center {
+  from {
+    rotate: -120deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .offer-scope .offer-hx {
+    animation:
+      offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both,
+      offer-hx-rot-outer 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both;
+  }
+
+  .offer-scope .offer-hx-center,
+  .offer-scope .offer-hx-inner {
+    animation:
+      offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both,
+      offer-hx-rot-center 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both;
   }
 }
 
@@ -643,6 +683,10 @@
     .offer-scope .offer-hx:hover {
       scale: 1.07;
     }
+
+    .offer-scope .offer-hero-cluster:hover .offer-hx-inner {
+      rotate: 60deg;
+    }
   }
 }
 
@@ -854,6 +898,7 @@
 @media (prefers-reduced-motion: reduce) {
   .offer-scope .offer-hx {
     animation: none;
+    rotate: 0deg;
   }
   .offer-scope .offer-rail-fill {
     animation: none !important;

@@ -398,7 +398,7 @@ export default async function YearEndOfferPage() {
                       </g>
                       <g>
                         <polygon
-                          className="offer-hx"
+                          className="offer-hx offer-hx-center"
                           style={{ "--i": 0 } as CSSProperties}
                           points="0,-54 46.8,-27 46.8,27 0,54 -46.8,27 -46.8,-27"
                           fill="url(#hg)"
@@ -406,7 +406,7 @@ export default async function YearEndOfferPage() {
                       </g>
                       <g>
                         <polygon
-                          className="offer-hx"
+                          className="offer-hx offer-hx-inner"
                           style={{ "--i": 0 } as CSSProperties}
                           points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"
                           fill="none"
