@@ -451,10 +451,23 @@ describe("Round 3: Arrival Animation Safety, Hooks & OfferArrive Logic", () => {
     assert.equal(transitions.length > 0, true);
     for (const tr of transitions) {
       assert.equal(
-        /\b(width|height|top|left|right|bottom|filter|box-shadow|background|color)\b/.test(tr),
+        /\b(width|height|top|left|right|bottom|filter|box-shadow)\b/.test(tr),
         false,
         `Forbidden transitioned property in arrival CSS: ${tr}`
       );
+      const clauses = tr
+        .replace(/^transition:\s*/, "")
+        .replace(/;$/, "")
+        .split(/,\s*(?=[a-z-]+\s+\d)/);
+      for (const clause of clauses) {
+        if (clause.includes("--arrive-delay")) {
+          assert.equal(
+            /^(opacity|transform)\b/.test(clause.trim()),
+            true,
+            `--arrive-delay may only apply to opacity/transform, found: ${clause}`
+          );
+        }
+      }
     }
   });
 
@@ -629,5 +642,91 @@ describe("Round 3: Arrival Animation Safety, Hooks & OfferArrive Logic", () => {
 
     cleanup();
     assert.equal(env.isDisconnected(), true);
+  });
+});
+
+describe("Round 4: Hover Interactions, Touch Guard & Reduced-Motion Safety", () => {
+  it("gates all hover rules inside @media (hover: hover) and (pointer: fine) and motion hovers inside prefers-reduced-motion: no-preference", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+    const colourHoverIdx = css.indexOf(
+      "/* Colour-only and arrow hover states on fine-pointer hover devices */"
+    );
+    const motionHoverIdx = css.indexOf(
+      "/* Motion hover & focus-visible arrow nudges: gated by no-preference */"
+    );
+    const arriveIdx = css.indexOf("/* Progressive arrival transitions:");
+
+    assert.notEqual(colourHoverIdx, -1);
+    assert.notEqual(motionHoverIdx, -1);
+    assert.notEqual(arriveIdx, -1);
+
+    const beforeHoverSection = css.slice(0, colourHoverIdx);
+    assert.equal(
+      beforeHoverSection.includes(":hover"),
+      false,
+      "Found :hover rule before @media (hover: hover) and (pointer: fine)"
+    );
+
+    const colourHoverSection = css.slice(colourHoverIdx, motionHoverIdx);
+    assert.equal(
+      colourHoverSection.includes("@media (hover: hover) and (pointer: fine)"),
+      true
+    );
+    assert.equal(
+      /\b(translate|scale|rotate)\s*:/.test(colourHoverSection),
+      false,
+      "Found motion property in colour-only hover section"
+    );
+
+    const motionHoverSection = css.slice(motionHoverIdx, arriveIdx);
+    assert.equal(
+      motionHoverSection.includes("@media (prefers-reduced-motion: no-preference)"),
+      true
+    );
+    assert.equal(
+      motionHoverSection.includes("@media (hover: hover) and (pointer: fine)"),
+      true
+    );
+  });
+
+  it("never uses transition: all, never transitions box-shadow, and never mutates layout properties on hover", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+    assert.equal(/transition\s*:\s*all\b/.test(css), false);
+
+    const allTransitions = css.match(/transition:\s*[^;]+;/g) ?? [];
+    for (const tr of allTransitions) {
+      assert.equal(
+        /\bbox-shadow\b/.test(tr),
+        false,
+        `Forbidden box-shadow transition found: ${tr}`
+      );
+    }
+
+    const hoverStart = css.indexOf(
+      "/* Colour-only and arrow hover states on fine-pointer hover devices */"
+    );
+    const arriveIdx = css.indexOf("/* Progressive arrival transitions:");
+    const hoverSlice = css.slice(hoverStart, arriveIdx);
+    assert.equal(
+      /\b(width|height|margin|padding|border-width|top|left)\s*:/.test(hoverSlice),
+      false,
+      "Found layout-mutating property inside hover section"
+    );
+  });
+
+  it("uses decorative arrow content with empty alt and 0ms delay on hover transitions for data-arrive elements", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+    assert.equal(css.includes('content: "\\2192" / ""'), true);
+    assert.equal(css.includes("translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms"), true);
+    assert.equal(css.includes("scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms"), true);
   });
 });

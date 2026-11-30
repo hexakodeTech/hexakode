@@ -27,7 +27,7 @@ export default function OfferProjectImage({ src, alt }: OfferProjectImageProps) 
         sizes="(min-width: 1024px) 560px, (min-width: 720px) 45vw, 100vw"
         loading="lazy"
         quality={75}
-        className="object-cover object-top"
+        className="offer-work-img object-cover object-top"
         onError={() => setFailed(true)}
       />
     </div>

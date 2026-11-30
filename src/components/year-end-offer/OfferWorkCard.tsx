@@ -22,7 +22,7 @@ export default function OfferWorkCard({
 }) {
   return (
     <article
-      className="offer-card"
+      className="offer-card offer-card-interactive"
       data-arrive=""
       style={{ flex: "1 1 340px", "--i": index } as CSSProperties}
     >

@@ -326,6 +326,7 @@ export default async function YearEndOfferPage() {
                         display: "block",
                         width: "100%",
                         height: "auto",
+                        pointerEvents: "none",
                         filter: "drop-shadow(0 22px 28px rgba(14,79,160,0.22))",
                       }}
                     >
@@ -469,7 +470,7 @@ export default async function YearEndOfferPage() {
 
                 <div className="offer-grid">
                   <article
-                    className="offer-card"
+                    className="offer-card offer-card-interactive"
                     data-arrive=""
                     style={{ "--i": 0 } as CSSProperties}
                   >
@@ -512,7 +513,7 @@ export default async function YearEndOfferPage() {
                   </article>
 
                   <article
-                    className="offer-card"
+                    className="offer-card offer-card-interactive"
                     data-arrive=""
                     style={{ "--i": 1 } as CSSProperties}
                   >
@@ -558,7 +559,7 @@ export default async function YearEndOfferPage() {
                   </article>
 
                   <article
-                    className="offer-card"
+                    className="offer-card offer-card-interactive"
                     data-arrive=""
                     style={{ "--i": 2 } as CSSProperties}
                   >
@@ -660,7 +661,7 @@ export default async function YearEndOfferPage() {
 
                   <ol role="list" className="m-0 flex list-none flex-wrap gap-5 p-0">
                     <li
-                      className="offer-card"
+                      className="offer-card offer-card-process"
                       data-arrive=""
                       style={{ flex: "1 1 200px", "--i": 0 } as CSSProperties}
                     >
@@ -679,7 +680,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </li>
                     <li
-                      className="offer-card"
+                      className="offer-card offer-card-process"
                       data-arrive=""
                       style={{ flex: "1 1 200px", "--i": 1 } as CSSProperties}
                     >
@@ -699,7 +700,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </li>
                     <li
-                      className="offer-card"
+                      className="offer-card offer-card-process"
                       data-arrive=""
                       style={{ flex: "1 1 200px", "--i": 2 } as CSSProperties}
                     >
@@ -718,7 +719,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </li>
                     <li
-                      className="offer-card"
+                      className="offer-card offer-card-process"
                       data-arrive=""
                       style={{ flex: "1 1 200px", "--i": 3 } as CSSProperties}
                     >
@@ -737,7 +738,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </li>
                     <li
-                      className="offer-card"
+                      className="offer-card offer-card-process"
                       data-arrive=""
                       style={{ flex: "1 1 200px", "--i": 4 } as CSSProperties}
                     >
@@ -761,7 +762,7 @@ export default async function YearEndOfferPage() {
                 <div
                   className="offer-bridge"
                   data-arrive="bridge"
-                  style={{ background: "#fff" }}
+                  data-bridge-surface="white"
                 >
                   <span>Here is why businesses rely on that process.</span>
                   <OfferTrackedLink
@@ -810,7 +811,7 @@ export default async function YearEndOfferPage() {
 
                 <div className="mt-12 flex flex-wrap gap-5">
                   <article
-                    className="offer-card offer-dark"
+                    className="offer-card offer-dark offer-card-tools"
                     data-arrive=""
                     style={
                       {
@@ -821,14 +822,14 @@ export default async function YearEndOfferPage() {
                       } as CSSProperties
                     }
                   >
-                    <div className="flex flex-col gap-[14px]">
+                    <div className="relative z-[1] flex flex-col gap-[14px]">
                       <h3>Built with tools we trust</h3>
                       <p>
                         We choose the stack that fits your project, not the
                         other way round.
                       </p>
                     </div>
-                    <div className="offer-chips">
+                    <div className="offer-chips relative z-[1]">
                       {TRUSTED_TOOLS.map((tool, index) => (
                         <span
                           key={tool}
@@ -844,7 +845,7 @@ export default async function YearEndOfferPage() {
 
                   <div className="flex flex-[1.5_1_480px] flex-wrap gap-5">
                     <article
-                      className="offer-card"
+                      className="offer-card offer-card-why"
                       data-arrive=""
                       style={{ flex: "1 1 220px", "--i": 1 } as CSSProperties}
                     >
@@ -877,7 +878,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </article>
                     <article
-                      className="offer-card"
+                      className="offer-card offer-card-why"
                       data-arrive=""
                       style={{ flex: "1 1 220px", "--i": 2 } as CSSProperties}
                     >
@@ -904,7 +905,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </article>
                     <article
-                      className="offer-card"
+                      className="offer-card offer-card-why"
                       data-arrive=""
                       style={{ flex: "1 1 220px", "--i": 3 } as CSSProperties}
                     >
@@ -932,7 +933,7 @@ export default async function YearEndOfferPage() {
                       </p>
                     </article>
                     <article
-                      className="offer-card"
+                      className="offer-card offer-card-why"
                       data-arrive=""
                       style={{ flex: "1 1 220px", "--i": 4 } as CSSProperties}
                     >
@@ -1022,7 +1023,7 @@ export default async function YearEndOfferPage() {
                 <div
                   className="offer-bridge"
                   data-arrive="bridge"
-                  style={{ background: "#fff" }}
+                  data-bridge-surface="white"
                 >
                   <span>
                     Want the same care for your business? Tell us what you
@@ -1148,7 +1149,7 @@ export default async function YearEndOfferPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       eventName="offer_whatsapp_click"
-                      className="text-[#8CE8F8] underline underline-offset-4"
+                      className="offer-quote-link"
                     >
                       Chat on WhatsApp
                     </OfferTrackedLink>
@@ -1157,7 +1158,7 @@ export default async function YearEndOfferPage() {
                     <OfferTrackedLink
                       href={CONTACT_PHONE_HREF}
                       eventName="offer_phone_click"
-                      className="text-[#8CE8F8] underline underline-offset-4"
+                      className="offer-quote-link"
                     >
                       {CONTACT_PHONE_DISPLAY}
                     </OfferTrackedLink>
@@ -1166,7 +1167,7 @@ export default async function YearEndOfferPage() {
                     <OfferTrackedLink
                       href={CONTACT_EMAIL_HREF}
                       eventName="offer_email_click"
-                      className="text-[#8CE8F8] underline underline-offset-4"
+                      className="offer-quote-link"
                     >
                       {CONTACT_EMAIL}
                     </OfferTrackedLink>

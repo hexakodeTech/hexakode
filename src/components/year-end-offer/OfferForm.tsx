@@ -384,22 +384,7 @@ export default function OfferForm() {
                   markStarted();
                   setService(opt);
                 }}
-                className="offer-btn min-h-[44px] rounded-full px-5 text-[15px]"
-                style={
-                  on
-                    ? {
-                        background: "#0A1B33",
-                        color: "#fff",
-                        border: "1px solid #0A1B33",
-                        fontWeight: 500,
-                      }
-                    : {
-                        background: "#fff",
-                        color: "#0A1B33",
-                        border: "1px solid #7A8FA3",
-                        fontWeight: 400,
-                      }
-                }
+                className="offer-btn offer-service-chip min-h-[44px] rounded-full px-5 text-[15px]"
               >
                 {opt}
               </button>

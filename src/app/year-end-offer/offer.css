@@ -93,10 +93,13 @@
 }
 
 .offer-scope .offer-hx {
+  pointer-events: auto;
   transform-box: fill-box;
   transform-origin: center;
   animation: offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--i) * 110ms + 150ms);
+  transition: scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+    fill-opacity 250ms ease-out 0ms;
 }
 
 @keyframes offer-hx-pop {
@@ -144,6 +147,8 @@
 }
 
 .offer-scope .offer-card {
+  position: relative;
+  z-index: 0;
   flex: 1 1 300px;
   padding: 28px;
   background: #ffffff;
@@ -153,6 +158,19 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  transition: border-color 200ms ease-out 0ms;
+}
+
+.offer-scope .offer-card-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 22px 44px -18px rgba(14, 79, 160, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
 }
 
 .offer-scope .offer-card h3 {
@@ -179,6 +197,26 @@
   color: #e8f1fa;
 }
 
+.offer-scope .offer-card-tools {
+  overflow: hidden;
+}
+
+.offer-scope .offer-card-tools::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    70% 90% at 100% 0%,
+    rgba(18, 192, 238, 0.24),
+    transparent 62%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
+}
+
 .offer-scope .offer-dark h3 {
   color: #ffffff;
 }
@@ -194,10 +232,16 @@
   height: 46px;
   border-radius: 13px;
   background: #e3f3fb;
+  transition: background-color 200ms ease-out 0ms,
+    scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
 }
 
 .offer-scope .offer-dark .offer-tile {
   background: rgba(92, 214, 242, 0.14);
+}
+
+.offer-scope .offer-work-img {
+  transition: scale 400ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
 }
 
 .offer-scope .offer-chips {
@@ -219,6 +263,7 @@
 .offer-scope .offer-dark .offer-chip {
   background: rgba(255, 255, 255, 0.1);
   color: #d5e4f3;
+  transition: background-color 200ms ease-out 0ms;
 }
 
 .offer-scope .offer-more {
@@ -231,11 +276,19 @@
   font-weight: 600;
   color: #0a74ad;
   text-decoration: none;
+  text-underline-offset: 4px;
 }
 
-.offer-scope .offer-more:hover {
+.offer-scope .offer-more::after {
+  content: "\2192" / "";
+  display: inline-block;
+  margin-left: 6px;
+  translate: 0;
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
+}
+
+.offer-scope .offer-more:focus-visible {
   text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 .offer-scope .offer-bridge {
@@ -247,8 +300,14 @@
   padding: 18px 22px;
   border: 1px dashed #a9c6dc;
   border-radius: 16px;
+  background-color: #eaf5fc;
   color: #44556b;
   font-size: 16px;
+  transition: background-color 200ms ease-out 0ms;
+}
+
+.offer-scope .offer-bridge[data-bridge-surface="white"] {
+  background-color: #ffffff;
 }
 
 .offer-scope .offer-bridge a {
@@ -260,6 +319,36 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.offer-scope .offer-bridge-chev {
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
+}
+
+.offer-scope .offer-bridge a:focus-visible {
+  text-decoration-thickness: 2.5px;
+}
+
+.offer-scope .offer-bridge:has(a:focus-visible) {
+  background-color: #dff0fa;
+}
+
+.offer-scope .offer-bridge[data-bridge-surface="white"]:has(a:focus-visible) {
+  background-color: #f4f9fd;
+}
+
+.offer-scope .offer-quote-link {
+  color: #8ce8f8;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color 200ms ease-out 0ms;
+}
+
+.offer-scope .offer-quote-link:focus-visible {
+  color: #ffffff;
+  text-decoration-thickness: 2px;
 }
 
 .offer-scope .offer-process-wrap {
@@ -283,6 +372,8 @@
   color: #ffffff;
   font-weight: 600;
   font-size: 17px;
+  transition: scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+    rotate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
 }
 
 @media (min-width: 1024px) {
@@ -315,6 +406,7 @@
 
 .offer-scope .offer-quote-panel {
   overflow: clip;
+  overflow-clip-margin: 24px;
 }
 
 .offer-scope .offer-quote-bg-hex {
@@ -323,14 +415,17 @@
 
 /* Controls: every click answers (pressed, busy, done) */
 .offer-scope .offer-btn {
-  transition: transform 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 150ms ease-out;
+  transition: translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+    scale 80ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+    background-color 200ms ease-out 0ms,
+    border-color 200ms ease-out 0ms;
   cursor: pointer;
   text-decoration: none;
 }
 
-.offer-scope .offer-btn:active {
-  transform: scale(0.97);
+.offer-scope .offer-btn:not([aria-busy="true"]):not(:disabled):active {
+  translate: 0;
+  scale: 0.97;
 }
 
 .offer-scope .offer-btn[aria-busy="true"] {
@@ -338,26 +433,60 @@
 }
 
 .offer-scope .offer-btn-dark {
+  position: relative;
+  z-index: 0;
   background: #0a1b33;
   color: #ffffff;
 }
 
-.offer-scope .offer-btn-dark:hover {
-  background: #14335a;
+.offer-scope .offer-btn-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 14px 28px -12px rgba(10, 27, 51, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+  transition: opacity 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
 }
 
-.offer-scope .offer-btn-dark:active {
-  background: #06101f;
+.offer-scope .offer-btn-dark:focus-visible {
+  background-color: #14335a;
+}
+
+.offer-scope .offer-btn-dark:not([aria-busy="true"]):not(:disabled):active {
+  background-color: #06101f;
 }
 
 .offer-scope .offer-btn-line {
   border: 1px solid #7a8fa3;
   color: #0a1b33;
-  background: transparent;
+  background-color: transparent;
 }
 
-.offer-scope .offer-btn-line:hover {
-  background: #eaf5fc;
+.offer-scope .offer-btn-line:focus-visible {
+  background-color: #eaf5fc;
+  border-color: #0a1b33;
+}
+
+.offer-scope .offer-service-chip {
+  border: 1px solid #7a8fa3;
+  background-color: #ffffff;
+  color: #0a1b33;
+  font-weight: 400;
+}
+
+.offer-scope .offer-service-chip[aria-pressed="true"] {
+  border-color: #0a1b33;
+  background-color: #0a1b33;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.offer-scope .offer-service-chip[aria-pressed="false"]:focus-visible {
+  background-color: #eaf5fc;
+  border-color: #0a74ad;
 }
 
 .offer-scope a:focus-visible,
@@ -383,6 +512,7 @@
   line-height: 1.4;
   padding: 13px 16px;
   min-height: 48px;
+  transition: border-color 200ms ease-out 0ms;
 }
 
 .offer-scope .offer-field::placeholder {
@@ -392,6 +522,128 @@
 .offer-scope .offer-field[aria-invalid="true"] {
   border-color: #b3261e;
   box-shadow: 0 0 0 1px #b3261e;
+}
+
+/* Colour-only and arrow hover states on fine-pointer hover devices */
+@media (hover: hover) and (pointer: fine) {
+  .offer-scope .offer-btn-dark:not([aria-busy="true"]):not(:disabled):hover {
+    background-color: #14335a;
+  }
+
+  .offer-scope .offer-btn-dark:not([aria-busy="true"]):not(:disabled):hover::after {
+    opacity: 1;
+  }
+
+  .offer-scope .offer-btn-line:not([aria-busy="true"]):not(:disabled):hover {
+    background-color: #eaf5fc;
+    border-color: #0a1b33;
+  }
+
+  .offer-scope .offer-service-chip[aria-pressed="false"]:hover {
+    background-color: #eaf5fc;
+    border-color: #0a74ad;
+  }
+
+  .offer-scope .offer-more:hover {
+    text-decoration: underline;
+  }
+
+  .offer-scope .offer-bridge a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+
+  .offer-scope .offer-bridge:has(a:hover) {
+    background-color: #dff0fa;
+  }
+
+  .offer-scope .offer-bridge[data-bridge-surface="white"]:has(a:hover) {
+    background-color: #f4f9fd;
+  }
+
+  .offer-scope .offer-quote-link:hover {
+    color: #ffffff;
+    text-decoration-thickness: 2px;
+  }
+
+  .offer-scope .offer-card-interactive:hover {
+    border-color: #b9d7ea;
+  }
+
+  .offer-scope .offer-card-interactive:hover::after {
+    opacity: 1;
+  }
+
+  .offer-scope .offer-card-interactive:hover .offer-tile,
+  .offer-scope .offer-card-why:hover .offer-tile {
+    background-color: #d2ecf8;
+  }
+
+  .offer-scope .offer-card-process:hover,
+  .offer-scope .offer-card-why:hover {
+    border-color: #b9d7ea;
+  }
+
+  .offer-scope .offer-card-tools:hover::before {
+    opacity: 1;
+  }
+
+  .offer-scope .offer-card-tools .offer-chip:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
+
+  .offer-scope .offer-hx:hover {
+    fill-opacity: 1;
+  }
+
+  .offer-scope .offer-field:not([aria-invalid="true"]):hover {
+    border-color: #44556b;
+  }
+}
+
+/* Motion hover & focus-visible arrow nudges: gated by no-preference */
+@media (prefers-reduced-motion: no-preference) {
+  .offer-scope .offer-more:focus-visible::after,
+  .offer-scope .offer-bridge a:focus-visible .offer-bridge-chev {
+    translate: 4px 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .offer-scope .offer-btn-dark:not([aria-busy="true"]):not(:disabled):hover,
+    .offer-scope .offer-btn-line:not([aria-busy="true"]):not(:disabled):hover {
+      translate: 0 -2px;
+    }
+
+    .offer-scope .offer-service-chip[aria-pressed="false"]:hover {
+      translate: 0 -1px;
+    }
+
+    .offer-scope .offer-more:hover::after,
+    .offer-scope .offer-bridge a:hover .offer-bridge-chev {
+      translate: 4px 0;
+    }
+
+    .offer-scope .offer-card-interactive:hover {
+      translate: 0 -6px;
+    }
+
+    .offer-scope .offer-card-interactive:hover .offer-tile,
+    .offer-scope .offer-card-why:hover .offer-tile {
+      scale: 1.08;
+    }
+
+    .offer-scope .offer-card-interactive:hover .offer-work-img {
+      scale: 1.04;
+    }
+
+    .offer-scope .offer-card-process:hover .offer-hexnum {
+      scale: 1.1;
+      rotate: 6deg;
+    }
+
+    .offer-scope .offer-hx:hover {
+      scale: 1.07;
+    }
+  }
 }
 
 /* Progressive arrival transitions: gated by BOTH no-preference and .offer-js */
@@ -421,12 +673,16 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .offer-js [data-arrive] {
+    --arrive-delay: 0ms;
     opacity: 0;
     transform: translateY(24px);
     transition:
-      opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: 0ms;
+      opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 0ms),
+      transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 0ms),
+      translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+      scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+      border-color 200ms ease-out 0ms,
+      background-color 200ms ease-out 0ms;
   }
 
   .offer-js [data-arrive].is-in {
@@ -435,12 +691,13 @@
   }
 
   .offer-js [data-arrive="chip"] {
+    --arrive-delay: calc(var(--i, 0) * 50ms);
     opacity: 0;
     transform: translateY(8px);
     transition:
-      opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: calc(var(--i, 0) * 50ms);
+      opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 0ms),
+      transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 0ms),
+      background-color 200ms ease-out 0ms;
   }
 
   .offer-js [data-arrive="chip"].is-in {
@@ -449,6 +706,7 @@
   }
 
   .offer-js [data-arrive="bridge"] {
+    --arrive-delay: 0ms;
     opacity: 0;
     transform: translateX(-16px);
   }
@@ -464,12 +722,12 @@
 
   .offer-js [data-arrive="node"],
   .offer-js [data-arrive="node-final"] {
+    --arrive-delay: 0ms;
     opacity: 0;
     transform: scale(0.6);
     transition:
-      opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
-      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: 0ms;
+      opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms,
+      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 0ms;
   }
 
   .offer-js [data-arrive="node"].is-in,
@@ -483,12 +741,14 @@
   }
 
   .offer-js [data-arrive="badge"] {
+    --arrive-delay: 120ms;
     opacity: 0;
     transform: scale(0.6);
     transition:
-      opacity 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: 120ms;
+      opacity 450ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 120ms),
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--arrive-delay, 120ms),
+      scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+      rotate 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
   }
 
   .offer-js [data-arrive="badge"].is-in {
@@ -497,11 +757,11 @@
   }
 
   .offer-js [data-arrive="process-line"] {
+    --arrive-delay: 0ms;
     opacity: 1;
     transform: scaleX(0);
     transform-origin: left center;
-    transition: transform 1100ms ease-out;
-    transition-delay: 0ms;
+    transition: transform 1100ms ease-out 0ms;
   }
 
   .offer-js [data-arrive="process-line"].is-in {
@@ -509,12 +769,12 @@
   }
 
   .offer-js [data-arrive="panel"] {
+    --arrive-delay: 0ms;
     opacity: 0.9;
     transform: scale(0.98);
     transition:
-      opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    transition-delay: 0ms;
+      opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
+      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
   }
 
   .offer-js [data-arrive="panel"].is-in {
@@ -524,7 +784,7 @@
 
   .offer-js [data-arrive="panel"] .offer-quote-bg-hex {
     opacity: 0;
-    transition: opacity 1000ms ease-out;
+    transition: opacity 1000ms ease-out 0ms;
   }
 
   .offer-js [data-arrive="panel"].is-in .offer-quote-bg-hex {
@@ -533,15 +793,15 @@
 
   @media (min-width: 720px) {
     .offer-js [data-arrive] {
-      transition-delay: calc(var(--i, 0) * 90ms);
+      --arrive-delay: calc(var(--i, 0) * 90ms);
     }
 
     .offer-js [data-arrive="badge"] {
-      transition-delay: calc(var(--i, 0) * 90ms + 120ms);
+      --arrive-delay: calc(var(--i, 0) * 90ms + 120ms);
     }
 
     .offer-js [data-arrive="chip"] {
-      transition-delay: calc(var(--i, 0) * 50ms);
+      --arrive-delay: calc(var(--i, 0) * 50ms);
     }
 
     .offer-js [data-arrive="bridge"],
@@ -549,7 +809,7 @@
     .offer-js [data-arrive="node-final"],
     .offer-js [data-arrive="process-line"],
     .offer-js [data-arrive="panel"] {
-      transition-delay: 0ms;
+      --arrive-delay: 0ms;
     }
   }
 }
