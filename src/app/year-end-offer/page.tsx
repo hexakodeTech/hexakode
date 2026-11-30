@@ -336,6 +336,7 @@ export default async function YearEndOfferPage() {
                           <stop offset="1" stopColor="#0E4FA0" />
                         </linearGradient>
                       </defs>
+                    <g className="offer-hx-orbit">
                       <g transform="translate(95.5 0)">
                         <polygon
                           className="offer-hx"
@@ -396,26 +397,27 @@ export default async function YearEndOfferPage() {
                           strokeLinejoin="round"
                         />
                       </g>
-                      <g>
-                        <polygon
-                          className="offer-hx offer-hx-center"
-                          style={{ "--i": 0 } as CSSProperties}
-                          points="0,-54 46.8,-27 46.8,27 0,54 -46.8,27 -46.8,-27"
-                          fill="url(#hg)"
-                        />
-                      </g>
-                      <g>
-                        <polygon
-                          className="offer-hx offer-hx-inner"
-                          style={{ "--i": 0 } as CSSProperties}
-                          points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"
-                          fill="none"
-                          stroke="#fff"
-                          strokeWidth="3"
-                          strokeLinejoin="round"
-                          strokeOpacity="0.85"
-                        />
-                      </g>
+                    </g>
+                    <g>
+                      <polygon
+                        className="offer-hx offer-hx-center"
+                        style={{ "--i": 0 } as CSSProperties}
+                        points="0,-54 46.8,-27 46.8,27 0,54 -46.8,27 -46.8,-27"
+                        fill="url(#hg)"
+                      />
+                    </g>
+                    <g>
+                      <polygon
+                        className="offer-hx-inner"
+                        style={{ "--i": 0 } as CSSProperties}
+                        points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15"
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                        strokeOpacity="0.85"
+                      />
+                    </g>
                     </svg>
                   </div>
                 </div>

@@ -730,19 +730,36 @@ describe("Round 4: Hover Interactions, Touch Guard & Reduced-Motion Safety", () 
     assert.equal(css.includes("scale 200ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms"), true);
   });
 
-  it("rotates hero hexagons on load and inner hexagon on hover inside prefers-reduced-motion: no-preference with no looping", () => {
+  it("orbits outer hexagons on load, spins centre -180deg, and drives non-flickering 30deg inner hover via :has(.offer-hx-center:hover)", () => {
     const css = fs.readFileSync(
       path.resolve("src/app/year-end-offer/offer.css"),
       "utf8"
     );
+    const offerPage = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/page.tsx"),
+      "utf8"
+    );
+
     assert.equal(css.includes("animation-iteration-count: infinite"), false);
-    assert.equal(css.includes("offer-hx-rot-outer"), true);
+    assert.equal(offerPage.includes('<g className="offer-hx-orbit">'), true);
+    assert.equal(offerPage.includes('className="offer-hx-inner"'), true);
+    assert.equal(offerPage.includes("offer-hx offer-hx-inner"), false);
+
+    assert.equal(css.includes("offer-hx-orbit-in"), true);
     assert.equal(css.includes("offer-hx-rot-center"), true);
-    assert.equal(css.includes("rotate: -60deg;"), true);
     assert.equal(css.includes("rotate: -120deg;"), true);
+    assert.equal(css.includes("rotate: -180deg;"), true);
     assert.equal(css.includes("rotate: 0deg;"), true);
-    assert.equal(css.includes(".offer-hero-cluster:hover .offer-hx-inner"), true);
-    assert.equal(css.includes("rotate: 60deg;"), true);
+
+    assert.equal(
+      css.includes(".offer-scope .offer-hx-inner {\n  pointer-events: none;"),
+      true
+    );
+    assert.equal(
+      css.includes(".offer-hero-cluster:has(.offer-hx-center:hover) .offer-hx-inner"),
+      true
+    );
+    assert.equal(css.includes("rotate: 30deg;"), true);
     assert.equal(css.includes("rotate 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms"), true);
   });
 });

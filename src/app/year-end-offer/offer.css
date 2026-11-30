@@ -97,16 +97,26 @@
   transform-box: fill-box;
   transform-origin: center;
   rotate: 0deg;
-  animation: offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--i) * 110ms + 150ms);
+  animation: offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both;
   transition: scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
     fill-opacity 250ms ease-out 0ms;
 }
 
 .offer-scope .offer-hx-inner {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  rotate: 0deg;
+  scale: 1;
+  animation: offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both;
   transition: scale 250ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms,
-    fill-opacity 250ms ease-out 0ms,
     rotate 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms;
+}
+
+.offer-scope .offer-hx-orbit {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  rotate: 0deg;
 }
 
 @keyframes offer-hx-pop {
@@ -116,16 +126,7 @@
   }
 }
 
-@keyframes offer-hx-rot-outer {
-  from {
-    rotate: -60deg;
-  }
-  to {
-    rotate: 0deg;
-  }
-}
-
-@keyframes offer-hx-rot-center {
+@keyframes offer-hx-orbit-in {
   from {
     rotate: -120deg;
   }
@@ -134,11 +135,18 @@
   }
 }
 
+@keyframes offer-hx-rot-center {
+  from {
+    rotate: -180deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .offer-scope .offer-hx {
-    animation:
-      offer-hx-pop 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both,
-      offer-hx-rot-outer 900ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 110ms + 150ms) both;
+  .offer-scope .offer-hx-orbit {
+    animation: offer-hx-orbit-in 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .offer-scope .offer-hx-center,
@@ -684,8 +692,9 @@
       scale: 1.07;
     }
 
-    .offer-scope .offer-hero-cluster:hover .offer-hx-inner {
-      rotate: 60deg;
+    .offer-scope .offer-hero-cluster:has(.offer-hx-center:hover) .offer-hx-inner {
+      rotate: 30deg;
+      scale: 1.07;
     }
   }
 }
@@ -896,7 +905,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .offer-scope .offer-hx {
+  .offer-scope .offer-hx,
+  .offer-scope .offer-hx-inner,
+  .offer-scope .offer-hx-orbit {
     animation: none;
     rotate: 0deg;
   }
