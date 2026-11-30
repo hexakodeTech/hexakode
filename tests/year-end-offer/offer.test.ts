@@ -9,6 +9,7 @@ import {
   getOfferState,
 } from "../../src/config/year-end-offer.ts";
 import { selectFeaturedProjectsBySlugs } from "../../src/modules/portfolio/services/portfolio.helpers.ts";
+import { initOfferArrive } from "../../src/lib/year-end-offer/arrive.ts";
 import {
   canShowOfferPopup,
   markPopupConverted,
@@ -392,32 +393,40 @@ describe("Part A: Featured Portfolio Project Selection & Fallbacks", () => {
   });
 });
 
-describe("Part B: Scroll-Driven Animation Safety & Accessibility", () => {
-  it("gates all animation-timeline rules behind @supports (animation-timeline: view()) and @media (prefers-reduced-motion: no-preference)", () => {
+describe("Round 3: Arrival Animation Safety, Hooks & OfferArrive Logic", () => {
+  it("removes animation-timeline: view() and keeps only scroll(nearest) inside @supports + no-preference", () => {
     const css = fs.readFileSync(
       path.resolve("src/app/year-end-offer/offer.css"),
       "utf8"
     );
-
-    const gateIdx = css.indexOf("@supports (animation-timeline: view())");
-    assert.notEqual(gateIdx, -1, "Missing @supports (animation-timeline: view())");
-
-    const beforeGate = css.slice(0, gateIdx);
-    assert.equal(
-      beforeGate.includes("animation-timeline"),
-      false,
-      "Found animation-timeline outside @supports gate"
-    );
-
-    const afterGate = css.slice(gateIdx);
-    assert.equal(
-      afterGate.includes("@media (prefers-reduced-motion: no-preference)"),
-      true,
-      "Missing @media (prefers-reduced-motion: no-preference) inside @supports gate"
-    );
+    assert.equal(css.includes("animation-timeline: view()"), false);
+    assert.equal(css.includes("animation-timeline: scroll(nearest)"), true);
+    assert.equal(css.includes("@supports (animation-timeline: scroll())"), true);
   });
 
-  it("animates only transform and opacity in keyframes", () => {
+  it("scopes every [data-arrive] hiding rule under .offer-js and @media (prefers-reduced-motion: no-preference)", () => {
+    const css = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/offer.css"),
+      "utf8"
+    );
+    const arriveSectionStart = css.indexOf(
+      "/* Progressive arrival transitions:"
+    );
+    assert.notEqual(arriveSectionStart, -1);
+
+    const beforeArrive = css.slice(0, arriveSectionStart);
+    assert.equal(beforeArrive.includes("[data-arrive]"), false);
+
+    const arriveBlock = css.slice(arriveSectionStart);
+    assert.equal(
+      arriveBlock.includes("@media (prefers-reduced-motion: no-preference)"),
+      true
+    );
+    assert.equal(arriveBlock.includes(".offer-js [data-arrive]"), true);
+    assert.equal(arriveBlock.includes("@media print"), true);
+  });
+
+  it("transitions and animates only opacity and transform in arrival rules", () => {
     const css = fs.readFileSync(
       path.resolve("src/app/year-end-offer/offer.css"),
       "utf8"
@@ -433,5 +442,192 @@ describe("Part B: Scroll-Driven Animation Safety & Accessibility", () => {
         `Forbidden animated property in keyframe block:\n${block}`
       );
     }
+
+    const arriveSectionStart = css.indexOf(
+      "/* Progressive arrival transitions:"
+    );
+    const arriveBlock = css.slice(arriveSectionStart);
+    const transitions = arriveBlock.match(/transition:\s*([^;]+);/g) ?? [];
+    assert.equal(transitions.length > 0, true);
+    for (const tr of transitions) {
+      assert.equal(
+        /\b(width|height|top|left|right|bottom|filter|box-shadow|background|color)\b/.test(tr),
+        false,
+        `Forbidden transitioned property in arrival CSS: ${tr}`
+      );
+    }
+  });
+
+  it("keeps server markup free of offer-js/is-in and wires expected data-arrive hooks", () => {
+    const offerPage = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/page.tsx"),
+      "utf8"
+    );
+    const workCard = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferWorkCard.tsx"),
+      "utf8"
+    );
+
+    assert.equal(offerPage.includes("<OfferArrive />"), true);
+    assert.equal(offerPage.includes('id="offer-root"'), true);
+    assert.equal(offerPage.includes("offer-js"), false);
+    assert.equal(offerPage.includes("is-in"), false);
+    assert.equal(workCard.includes('data-arrive=""'), true);
+
+    assert.equal((offerPage.match(/data-arrive="bridge"/g) ?? []).length, 5);
+    assert.equal((offerPage.match(/data-arrive="badge"/g) ?? []).length, 5);
+    assert.equal(offerPage.includes('data-arrive="process-line"'), true);
+    assert.equal(offerPage.includes('data-arrive="panel"'), true);
+    assert.equal(offerPage.includes('data-arrive="chip"'), true);
+    assert.equal(offerPage.includes('data-arrive="node"'), true);
+    assert.equal(offerPage.includes('data-arrive="node-final"'), true);
+  });
+
+  it("initOfferArrive handles reduced motion, missing IO, initial visibility, intersection, and focusin", () => {
+    class MockClassList {
+      private set = new Set<string>();
+      add(c: string) {
+        this.set.add(c);
+      }
+      remove(c: string) {
+        this.set.delete(c);
+      }
+      contains(c: string) {
+        return this.set.has(c);
+      }
+    }
+
+    type Listener = (event: unknown) => void;
+    function createMockEl(top: number, bottom: number, arriveAttr: string | null = "") {
+      const listeners = new Map<string, Listener[]>();
+      const el = {
+        classList: new MockClassList(),
+        parentElement: null as unknown,
+        hasAttribute: (name: string) => name === "data-arrive" && arriveAttr !== null,
+        getBoundingClientRect: () => ({ top, bottom }),
+        closest: (sel: string) => (sel === "[data-arrive]" && arriveAttr !== null ? el : null),
+        querySelectorAll: () => [],
+        addEventListener: (type: string, fn: Listener) => {
+          listeners.set(type, [...(listeners.get(type) ?? []), fn]);
+        },
+        removeEventListener: (type: string, fn: Listener) => {
+          listeners.set(
+            type,
+            (listeners.get(type) ?? []).filter((f) => f !== fn)
+          );
+        },
+        dispatchFocusIn: (target: unknown) => {
+          for (const fn of listeners.get("focusin") ?? []) {
+            fn({ target });
+          }
+        },
+      };
+      return el;
+    }
+
+    function createMockRoot(children: ReturnType<typeof createMockEl>[]) {
+      const root = createMockEl(0, 2000, null);
+      const baseContains = (node: unknown) => children.includes(node as never);
+      return Object.assign(root, {
+        contains: baseContains,
+        querySelectorAll: (sel: string) => (sel === "[data-arrive]" ? children : []),
+      });
+    }
+
+    function createMockEnv({
+      reducedMotion = false,
+      hasIO = true,
+    }: {
+      reducedMotion?: boolean;
+      hasIO?: boolean;
+    }) {
+      let ioCallback: ((entries: Array<{ isIntersecting: boolean; target: unknown }>) => void) | null = null;
+      const unobserved: unknown[] = [];
+      const observed: unknown[] = [];
+      let disconnected = false;
+
+      class MockIO {
+        constructor(cb: typeof ioCallback) {
+          ioCallback = cb;
+        }
+        observe(target: unknown) {
+          observed.push(target);
+        }
+        unobserve(target: unknown) {
+          unobserved.push(target);
+        }
+        disconnect() {
+          disconnected = true;
+        }
+      }
+
+      const win = {
+        innerHeight: 800,
+        location: { hash: "" },
+        matchMedia: () => ({
+          matches: reducedMotion,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }),
+        IntersectionObserver: hasIO ? MockIO : undefined,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        setTimeout: () => 1,
+        clearTimeout: () => {},
+      };
+
+      const doc = {
+        documentElement: { clientHeight: 800 },
+        getElementById: () => null,
+      };
+
+      return {
+        win,
+        doc,
+        triggerIntersect: (target: unknown) => {
+          ioCallback?.([{ isIntersecting: true, target }]);
+        },
+        getObserved: () => observed,
+        getUnobserved: () => unobserved,
+        isDisconnected: () => disconnected,
+      };
+    }
+
+    // 1. Reduced motion -> no-op
+    const rmRoot = createMockRoot([createMockEl(1200, 1400)]);
+    const rmEnv = createMockEnv({ reducedMotion: true });
+    const rmCleanup = initOfferArrive(rmRoot as unknown as HTMLElement, rmEnv as never);
+    assert.equal(rmRoot.classList.contains("offer-js"), false);
+    rmCleanup();
+
+    // 2. Missing IntersectionObserver -> no-op
+    const noIoRoot = createMockRoot([createMockEl(1200, 1400)]);
+    const noIoEnv = createMockEnv({ hasIO: false });
+    const noIoCleanup = initOfferArrive(noIoRoot as unknown as HTMLElement, noIoEnv as never);
+    assert.equal(noIoRoot.classList.contains("offer-js"), false);
+    noIoCleanup();
+
+    // 3. Above/in-viewport gets is-in immediately; below-viewport observed, then reveals + unobserves; focusin reveals
+    const onScreen = createMockEl(100, 300);
+    const belowFold = createMockEl(1200, 1400);
+    const focusedBelow = createMockEl(1600, 1800);
+    const root = createMockRoot([onScreen, belowFold, focusedBelow]);
+    const env = createMockEnv({ reducedMotion: false, hasIO: true });
+
+    const cleanup = initOfferArrive(root as unknown as HTMLElement, env as never);
+    assert.equal(root.classList.contains("offer-js"), true);
+    assert.equal(onScreen.classList.contains("is-in"), true);
+    assert.equal(belowFold.classList.contains("is-in"), false);
+    assert.deepEqual(env.getObserved(), [belowFold, focusedBelow]);
+
+    env.triggerIntersect(belowFold);
+    assert.equal(belowFold.classList.contains("is-in"), true);
+    assert.deepEqual(env.getUnobserved(), [belowFold]);
+
+    root.dispatchFocusIn(focusedBelow);
+    assert.equal(focusedBelow.classList.contains("is-in"), true);
+
+    cleanup();
+    assert.equal(env.isDisconnected(), true);
   });
 });

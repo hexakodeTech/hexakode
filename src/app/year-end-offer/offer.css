@@ -49,11 +49,6 @@
   display: block;
 }
 
-.offer-scope .offer-node-fill {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
 /* The thread: a quiet line that fills as you scroll, connecting the story */
 .offer-scope .offer-rail {
   position: absolute;
@@ -71,6 +66,24 @@
   inset: 0;
   background: linear-gradient(#12c0ee, #0e4fa0);
   transform-origin: top center;
+}
+
+@keyframes offer-rail-scale {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .offer-scope .offer-rail-fill {
+      animation: offer-rail-scale linear both;
+      animation-timeline: scroll(nearest);
+    }
+  }
 }
 
 /* Hero hexagons assemble once on load */
@@ -304,6 +317,10 @@
   overflow: clip;
 }
 
+.offer-scope .offer-quote-bg-hex {
+  opacity: 0.12;
+}
+
 /* Controls: every click answers (pressed, busy, done) */
 .offer-scope .offer-btn {
   transition: transform 80ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -377,109 +394,16 @@
   box-shadow: 0 0 0 1px #b3261e;
 }
 
-/* Scroll-driven animations: gated by BOTH view() support and no-preference */
-@keyframes offer-rail-scale {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes offer-rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes offer-node-light {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes offer-bridge-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes offer-chev-nudge {
+/* Progressive arrival transitions: gated by BOTH no-preference and .offer-js */
+@keyframes offer-chev-once {
   0% {
     transform: translateX(0);
   }
-  55% {
-    transform: translateX(4px);
+  50% {
+    transform: translateX(5px);
   }
   100% {
     transform: translateX(0);
-  }
-}
-
-@keyframes offer-line-grow-x {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes offer-hero-drift {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0.85;
-    transform: translateY(-48px);
-  }
-}
-
-@keyframes offer-chip-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes offer-quote-enter {
-  from {
-    opacity: 0.9;
-    transform: scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes offer-hex-drift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-24px);
   }
 }
 
@@ -495,111 +419,145 @@
   }
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .offer-scope .offer-rail-fill {
-      animation: offer-rail-scale linear both;
-      animation-timeline: scroll(nearest);
+@media (prefers-reduced-motion: no-preference) {
+  .offer-js [data-arrive] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 650ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: 0ms;
+  }
+
+  .offer-js [data-arrive].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="chip"] {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 50ms);
+  }
+
+  .offer-js [data-arrive="chip"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="bridge"] {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+
+  .offer-js [data-arrive="bridge"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="bridge"].is-in .offer-bridge-chev {
+    animation: offer-chev-once 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 180ms 1 both;
+  }
+
+  .offer-js [data-arrive="node"],
+  .offer-js [data-arrive="node-final"] {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    transition-delay: 0ms;
+  }
+
+  .offer-js [data-arrive="node"].is-in,
+  .offer-js [data-arrive="node-final"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="node-final"].is-in {
+    animation: offer-final-pulse 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms 1 both;
+  }
+
+  .offer-js [data-arrive="badge"] {
+    opacity: 0;
+    transform: scale(0.6);
+    transition:
+      opacity 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: 120ms;
+  }
+
+  .offer-js [data-arrive="badge"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="process-line"] {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1100ms ease-out;
+    transition-delay: 0ms;
+  }
+
+  .offer-js [data-arrive="process-line"].is-in {
+    transform: none;
+  }
+
+  .offer-js [data-arrive="panel"] {
+    opacity: 0.9;
+    transform: scale(0.98);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: 0ms;
+  }
+
+  .offer-js [data-arrive="panel"].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .offer-js [data-arrive="panel"] .offer-quote-bg-hex {
+    opacity: 0;
+    transition: opacity 1000ms ease-out;
+  }
+
+  .offer-js [data-arrive="panel"].is-in .offer-quote-bg-hex {
+    opacity: 0.12;
+  }
+
+  @media (min-width: 720px) {
+    .offer-js [data-arrive] {
+      transition-delay: calc(var(--i, 0) * 90ms);
     }
 
-    .offer-scope .offer-hero-section {
-      view-timeline-name: --offer-hero-view;
-      view-timeline-axis: block;
+    .offer-js [data-arrive="badge"] {
+      transition-delay: calc(var(--i, 0) * 90ms + 120ms);
     }
 
-    .offer-scope .offer-hero-parallax {
-      animation: offer-hero-drift linear both;
-      animation-timeline: --offer-hero-view;
-      animation-range: exit 0% exit 100%;
+    .offer-js [data-arrive="chip"] {
+      transition-delay: calc(var(--i, 0) * 50ms);
     }
 
-    .offer-scope .offer-rev-pill {
-      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 40%;
+    .offer-js [data-arrive="bridge"],
+    .offer-js [data-arrive="node"],
+    .offer-js [data-arrive="node-final"],
+    .offer-js [data-arrive="process-line"],
+    .offer-js [data-arrive="panel"] {
+      transition-delay: 0ms;
     }
+  }
+}
 
-    .offer-scope .offer-rev-h2 {
-      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 8% entry 43%;
-    }
-
-    .offer-scope .offer-rev-lede {
-      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 11% entry 45%;
-    }
-
-    .offer-scope .offer-stagger-card {
-      animation: offer-rise-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry calc(5% + min(var(--i, 0), 4) * 6%)
-        entry calc(36% + min(var(--i, 0), 4) * 6%);
-    }
-
-    .offer-scope .offer-node-fill {
-      animation: offer-node-light cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 40%;
-    }
-
-    .offer-scope .offer-bridge-anim {
-      animation: offer-bridge-slide cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 50%;
-    }
-
-    .offer-scope .offer-bridge-chev {
-      animation: offer-chev-nudge cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 15% entry 50%;
-    }
-
-    .offer-scope .offer-hexnum {
-      animation: offer-node-light cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry calc(5% + min(var(--i, 0), 4) * 6%)
-        entry calc(36% + min(var(--i, 0), 4) * 6%);
-    }
-
-    .offer-scope .offer-process-line-fill {
-      animation: offer-line-grow-x linear both;
-      animation-timeline: view();
-      animation-range: entry 15% cover 65%;
-    }
-
-    .offer-scope .offer-tool-chip {
-      animation: offer-chip-in cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry calc(10% + var(--i, 0) * 3%)
-        entry calc(36% + var(--i, 0) * 3%);
-    }
-
-    .offer-scope .offer-quote-panel {
-      animation: offer-quote-enter cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-
-    .offer-scope .offer-quote-bg-hex {
-      animation: offer-hex-drift linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-
-    .offer-scope .offer-node-final {
-      animation: offer-final-pulse cubic-bezier(0.2, 0.8, 0.2, 1) both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 60%;
-    }
-
-    @media (max-width: 720px) {
-      .offer-scope .offer-stagger-card,
-      .offer-scope .offer-hexnum {
-        animation-range: entry 5% entry 45%;
-      }
-    }
+@media print {
+  .offer-js [data-arrive] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

@@ -22,7 +22,8 @@ export default function OfferWorkCard({
 }) {
   return (
     <article
-      className="offer-card offer-stagger-card"
+      className="offer-card"
+      data-arrive=""
       style={{ flex: "1 1 340px", "--i": index } as CSSProperties}
     >
       <OfferProjectImage src={card.imageUrl} alt={card.imageAlt} />
