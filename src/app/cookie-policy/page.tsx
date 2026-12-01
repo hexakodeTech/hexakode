@@ -8,30 +8,16 @@ import { cookieMeta, cookieSections } from "@/data/cookie-policy";
 
 // ─── SEO Metadata ────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
   title: "Cookie Policy | HexaKode",
   description:
     "Learn how HexaKode uses cookies and similar technologies to improve website functionality, performance, security, and user experience.",
-  alternates: {
-    canonical: "/cookie-policy",
-  },
-  openGraph: {
-    title: "Cookie Policy | HexaKode",
-    description:
-      "Learn how HexaKode uses cookies and similar technologies to improve website functionality, performance, security, and user experience.",
-    url: "/cookie-policy",
-    siteName: "HexaKode",
-    locale: "en_IN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Cookie Policy | HexaKode",
-    description:
-      "Learn how HexaKode uses cookies and similar technologies on its website.",
-  },
-  robots: { index: true, follow: true },
-};
+  path: "/cookie-policy",
+  image: "/og-image.png",
+  imageAlt: "HexaKode Cookie Policy",
+});
 
 // ─── JSON-LD ─────────────────────────────────────────────────────────────────
 
@@ -44,10 +30,9 @@ const jsonLd = {
   url: "/cookie-policy",
   publisher: {
     "@type": "Organization",
+    "@id": "https://hexakode.in/#organization",
     name: "HexaKode",
-    url: "https://www.hexakode.in",
-    email: "contact@hexakode.in",
-    logo: { "@type": "ImageObject", url: "/logo-icon.png" },
+    url: "https://hexakode.in",
   },
   dateModified: "2026-06-01",
   inLanguage: "en",
@@ -60,11 +45,11 @@ export default function CookiePolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="flex flex-col min-h-screen">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main id="main-content" tabIndex={-1} className="flex-1 pt-20 outline-none">
           <CookieHero meta={cookieMeta} />
           <LegalPageLayout
             meta={cookieMeta}

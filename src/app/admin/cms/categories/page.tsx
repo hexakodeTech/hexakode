@@ -6,8 +6,16 @@ import { Toaster, toast } from "sonner";
 import { FolderPlus, Trash2, Edit2, Check, X, Loader2 } from "lucide-react";
 import { generateSlug } from "@/modules/blog/utils/helpers";
 
+interface CategoryItem {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string | null;
+  _count?: { blogs: number };
+}
+
 export default function AdminCategoriesPage() {
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,26 +31,44 @@ export default function AdminCategoriesPage() {
   const [editSlug, setEditSlug] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
-  useEffect(() => {
+  const handleNameChange = (val: string) => {
+    setName(val);
     if (isSlugAuto) {
+      setSlug(generateSlug(val));
+    }
+  };
+
+  const handleToggleAutoSlug = () => {
+    const next = !isSlugAuto;
+    setIsSlugAuto(next);
+    if (next) {
       setSlug(generateSlug(name));
     }
-  }, [name, isSlugAuto]);
+  };
 
   const loadCategories = async () => {
-    setIsLoading(true);
     try {
       const res = await fetch("/api/blog/categories").then((r) => r.json());
       if (res.success) setCategories(res.categories);
     } catch {
       toast.error("Failed to load categories");
-    } finally {
-      setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    loadCategories();
+    let cancelled = false;
+    async function initLoad() {
+      try {
+        const res = await fetch("/api/blog/categories").then((r) => r.json());
+        if (!cancelled && res.success) setCategories(res.categories);
+      } catch {
+        if (!cancelled) toast.error("Failed to load categories");
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    }
+    initLoad();
+    return () => { cancelled = true; };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -73,7 +99,7 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleStartEdit = (cat: any) => {
+  const handleStartEdit = (cat: CategoryItem) => {
     setEditingId(cat.id);
     setEditName(cat.name);
     setEditSlug(cat.slug);
@@ -144,7 +170,7 @@ export default function AdminCategoriesPage() {
                 <input
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="e.g. Technology"
                   className="w-full bg-surface-container border border-outline-variant/30 rounded-lg px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-secondary"
                   required
@@ -156,7 +182,7 @@ export default function AdminCategoriesPage() {
                   <label className="text-[11px] font-semibold text-primary">Slug</label>
                   <button
                     type="button"
-                    onClick={() => setIsSlugAuto(!isSlugAuto)}
+                    onClick={handleToggleAutoSlug}
                     className="text-[9px] text-secondary font-semibold hover:underline"
                   >
                     {isSlugAuto ? "Manual" : "Auto"}
@@ -308,9 +334,9 @@ export default function AdminCategoriesPage() {
                                 </button>
                                 <button
                                   onClick={() => handleDelete(cat.id)}
-                                  disabled={cat._count?.blogs > 0}
+                                  disabled={(cat._count?.blogs ?? 0) > 0}
                                   className="p-1 text-on-surface-variant hover:text-error hover:bg-surface-container rounded transition-colors cursor-pointer disabled:opacity-30 disabled:hover:text-on-surface-variant disabled:hover:bg-transparent"
-                                  title={cat._count?.blogs > 0 ? "Cannot delete category with posts" : "Delete category"}
+                                  title={(cat._count?.blogs ?? 0) > 0 ? "Cannot delete category with posts" : "Delete category"}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>

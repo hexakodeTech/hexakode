@@ -1,33 +1,21 @@
 import React from "react";
 import { Metadata } from "next";
 import ServiceLandingPageTemplate from "@/components/services/ServiceLandingPageTemplate";
+import Footer from "@/components/layout/Footer";
 import { getPublishedProjects } from "@/modules/portfolio/services/portfolio.service";
 import { mapDbCategoryToPublic } from "@/modules/portfolio/types/portfolio";
 import { Project } from "@/types/home";
 
-export const metadata: Metadata = {
-  title: "UI UX Design Company in Kerala | UI UX Designers | HexaKode",
-  description: "Looking for a top UI UX Design Company in Kerala? HexaKode creates beautiful, intuitive, and WCAG-accessible digital interfaces in Figma to boost engagement.",
-  keywords: [
-    "UI UX Design Company in Kerala",
-    "UI UX Design Company in Palakkad",
-    "UI UX Design Company Near Me",
-    "UI UX Designers Kerala",
-    "User Experience Design",
-    "User Interface Design",
-    "Mobile App UI Design",
-    "Dashboard UI Design",
-    "SaaS UI Design",
-    "Website UI Design",
-    "Figma Designers",
-    "Product Design Company",
-    "UX Research",
-    "UI Design Services Kerala"
-  ],
-  alternates: {
-    canonical: "/services/ui-ux-design",
-  }
-};
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
+  title: "UI/UX Design Company in Kerala | HexaKode",
+  description:
+    "Looking for a top UI UX Design Company in Kerala? HexaKode creates beautiful, intuitive, and WCAG-accessible digital interfaces in Figma to boost engagement.",
+  path: "/services/ui-ux-design",
+  image: "/og-ui-ux-design.png",
+  imageAlt: "HexaKode UI/UX and Product Design Services",
+});
 
 const CHALLENGES = [
   {
@@ -298,8 +286,9 @@ export default async function UiUxDesignPage() {
   try {
     const dbProjects = await getPublishedProjects();
     const uiuxProjects = dbProjects.filter((p) => mapDbCategoryToPublic(p.category) === "UI/UX").slice(0, 6);
+    const displayProjects = uiuxProjects.length > 0 ? uiuxProjects : dbProjects.slice(0, 6);
     
-    mappedProjects = uiuxProjects.map((p) => {
+    mappedProjects = displayProjects.map((p) => {
       const publicCategory = mapDbCategoryToPublic(p.category);
       return {
         id: p.id,
@@ -323,6 +312,8 @@ export default async function UiUxDesignPage() {
       heroDescription="Design products that people love. We combine deep user research, wireframing, and interactive prototyping to build beautiful, intuitive, and accessible digital interfaces that drive business conversions and engagement."
       serviceName="UI/UX Design"
       serviceUrl="/services/ui-ux-design"
+      serviceType="UI/UX & Product Design"
+      serviceImage="/og-ui-ux-design.png"
       metaDescription="Looking for a top UI UX Design Company in Kerala? HexaKode creates beautiful, intuitive, and WCAG-accessible digital interfaces in Figma to boost engagement."
       challenges={CHALLENGES}
       whyChooseDesc="We do not sketch generic visuals. We study actual user behavior to engineer clear, accessible component-based design systems."
@@ -332,6 +323,27 @@ export default async function UiUxDesignPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "What Does a UI/UX Designer Do? A Beginner's Guide (2026)",
+          href: "/blog/what-is-ui-ux-designer",
+          description: "Discover the complete product design process—user research, wireframes, component design systems, and developer handoff best practices.",
+          readTime: "6 MIN READ",
+        },
+        {
+          title: "Web Engineering: Complete Guide to Modern Web Applications",
+          href: "/blog/web-engineering-a-complete-guide-to-building-modern-scalable-web-applications",
+          description: "Learn how UI/UX wireframes and Figma design systems translate into high-performance, accessible Next.js and React frontends.",
+          readTime: "10 MIN READ",
+        },
+        {
+          title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+          href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+          description: "Understand the financial and conversion impact of custom UX design versus off-the-shelf templates when planning an SME website.",
+          readTime: "8 MIN READ",
+        },
+      ]}
+      footer={<Footer />}
     />
   );
 }

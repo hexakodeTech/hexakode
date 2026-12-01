@@ -1,0 +1,74 @@
+{
+  "homepage": [
+    {
+      "score": 88,
+      "fcp": "1.5 s",
+      "lcp": "3.8 s",
+      "tbt": "120 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    },
+    {
+      "score": 88,
+      "fcp": "1.5 s",
+      "lcp": "3.8 s",
+      "tbt": "70 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    }
+  ],
+  "services": [
+    {
+      "score": 86,
+      "fcp": "1.5 s",
+      "lcp": "3.9 s",
+      "tbt": "130 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    },
+    {
+      "score": 86,
+      "fcp": "1.5 s",
+      "lcp": "3.5 s",
+      "tbt": "250 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    }
+  ],
+  "blog": [
+    {
+      "score": 90,
+      "fcp": "1.5 s",
+      "lcp": "3.1 s",
+      "tbt": "210 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    },
+    {
+      "score": 91,
+      "fcp": "1.5 s",
+      "lcp": "3.4 s",
+      "tbt": "70 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    }
+  ],
+  "portfolio": [
+    {
+      "score": 81,
+      "fcp": "1.5 s",
+      "lcp": "4.8 s",
+      "tbt": "120 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    },
+    {
+      "score": 87,
+      "fcp": "1.5 s",
+      "lcp": "3.9 s",
+      "tbt": "100 ms",
+      "cls": "0",
+      "si": "1.5 s"
+    }
+  ]
+}

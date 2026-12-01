@@ -1,30 +1,69 @@
 'use server';
 
 import prisma from '@/lib/prisma';
-import { z } from 'zod';
 import { AdminEnquiry } from '@/types/admin';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { verifyAdminAuth } from '@/lib/auth/utils';
+import {
+  type EnquiryInput,
+  type YearEndOfferInput,
+  validateEnquiryInput,
+  validateYearEndOfferInput,
+} from './validation';
+import {
+  OFFER_BUDGET_MARKER,
+  OFFER_PLACEHOLDER_EMAIL,
+} from '@/config/year-end-offer';
+import {
+  appendSourceLineToNote,
+  parseSourceLineFromNote,
+} from '@/lib/year-end-offer/utm';
+import { notifyNewEnquiry } from './notify';
 
-const enquirySchema = z.object({
-  name: z.string().min(2, { message: "Name must be at least 2 characters" }),
-  email: z.string().email({ message: "Please enter a valid work email" }),
-  phone: z.string().optional().nullable(),
-  company: z.string().optional().nullable(),
-  service: z.string().min(1, { message: "Please select a project type" }),
-  budget: z.string().min(1, { message: "Please select a budget range" }),
-  couponCode: z.string().optional().nullable(),
-  message: z.string().min(10, { message: "Project details must be at least 10 characters" }),
-});
+function scheduleEnquiryNotification(
+  input: Parameters<typeof notifyNewEnquiry>[0]
+) {
+  try {
+    after(async () => {
+      await notifyNewEnquiry(input);
+    });
+  } catch {
+    // Outside request context (e.g. unit tests); fire-and-forget without blocking
+    void notifyNewEnquiry(input);
+  }
+}
 
-export type EnquiryInput = z.infer<typeof enquirySchema>;
+export type { EnquiryInput, YearEndOfferInput };
 
 /**
  * Submits a new contact form enquiry, writes it to the database,
  * and records an ENQUIRY_CREATED audit log.
  */
-export async function submitEnquiryAction(data: EnquiryInput) {
-  const parsed = enquirySchema.safeParse(data);
+export async function submitEnquiryAction(data: EnquiryInput | FormData) {
+  let raw: Record<string, unknown>;
+  if (typeof FormData !== 'undefined' && data instanceof FormData) {
+    raw = {
+      name: data.get('name') ?? '',
+      email: data.get('email') ?? '',
+      phone: data.get('phone') || null,
+      company: data.get('company') || null,
+      service: data.get('projectType') || data.get('service') || '',
+      budget: data.get('budget') || '',
+      couponCode: data.get('couponCode') || null,
+      message: data.get('message') ?? '',
+      botField: data.get('botField') || null,
+    };
+  } else {
+    raw = data as Record<string, unknown>;
+  }
+
+  // Honeypot spam protection
+  if (raw.botField && String(raw.botField).trim().length > 0) {
+    return { success: true };
+  }
+
+  const parsed = validateEnquiryInput(raw);
   if (!parsed.success) {
     return {
       success: false,
@@ -123,9 +162,24 @@ export async function submitEnquiryAction(data: EnquiryInput) {
     }
 
     // Revalidate paths to clear Next.js caches
-    revalidatePath('/admin/dashboard');
-    revalidatePath('/admin/enquiries');
-    revalidatePath('/admin/coupons');
+    try {
+      revalidatePath('/admin/dashboard');
+      revalidatePath('/admin/enquiries');
+      revalidatePath('/admin/coupons');
+    } catch {
+      // Revalidation may fail gracefully outside an active HTTP request context (e.g. testing)
+    }
+
+    scheduleEnquiryNotification({
+      source: 'Contact form',
+      name: payload.name,
+      business: payload.company,
+      phone: payload.phone,
+      email: payload.email,
+      requirement: `${payload.service}${payload.budget ? ` (${payload.budget})` : ''}`,
+      note: payload.message,
+      createdAt: enquiry.createdAt,
+    });
 
     return { success: true };
   } catch (error: unknown) {
@@ -152,6 +206,7 @@ export async function getEnquiriesAction(): Promise<AdminEnquiry[]> {
       phone: e.phone || '',
       company: e.company || '',
       projectType: e.service || '',
+      budget: e.budget || '',
       couponCode: e.couponCode || '',
       referralCode: e.referralCode || e.couponCode || '',
       referredBy: e.referredBy || '',
@@ -289,6 +344,87 @@ export async function getDashboardEnquiryStatsAction() {
       total: 0,
       unread: 0,
       recent: [],
+    };
+  }
+}
+
+/**
+ * Submits a Year-End Offer quote request, writes it to the enquiries table,
+ * and records an ENQUIRY_CREATED audit log.
+ */
+export async function submitYearEndOfferAction(
+  data: YearEndOfferInput
+): Promise<{ success: boolean; error?: string }> {
+  if (data.botField && data.botField.trim().length > 0) {
+    return { success: true };
+  }
+
+  const parsed = validateYearEndOfferInput(data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message || 'Please check your details and try again.',
+    };
+  }
+
+  const payload = parsed.data;
+  const enrichedMessage = appendSourceLineToNote(payload.note, payload.utm, 2000);
+
+  try {
+    const enquiry = await prisma.enquiry.create({
+      data: {
+        name: payload.name,
+        email: payload.email || OFFER_PLACEHOLDER_EMAIL,
+        phone: payload.phone || null,
+        company: payload.business || null,
+        service: `Year-End Offer: ${payload.service}`,
+        budget: OFFER_BUDGET_MARKER,
+        message: enrichedMessage || 'Year-end offer quote request',
+        status: 'NEW',
+      },
+    });
+
+    const systemUser = await prisma.user.findFirst({
+      where: { status: 'ACTIVE' },
+    });
+
+    if (systemUser) {
+      await prisma.auditLog.create({
+        data: {
+          userId: systemUser.id,
+          action: 'ENQUIRY_CREATED',
+          entityType: 'Enquiry',
+          entityId: enquiry.id,
+        },
+      });
+    }
+
+    try {
+      revalidatePath('/admin/dashboard');
+      revalidatePath('/admin/enquiries');
+    } catch {
+      // Revalidation may fail gracefully outside an active HTTP request context
+    }
+
+    const parsedSource = parseSourceLineFromNote(enquiry.message);
+    scheduleEnquiryNotification({
+      source: 'Year-end offer',
+      name: payload.name,
+      business: payload.business,
+      phone: payload.phone,
+      email: payload.email,
+      requirement: `Year-End Offer: ${payload.service}`,
+      note: payload.note || null,
+      sourceLine: parsedSource.sourceLine,
+      createdAt: enquiry.createdAt,
+    });
+
+    return { success: true };
+  } catch (error: unknown) {
+    console.error('Year-end offer enquiry error:', error);
+    return {
+      success: false,
+      error: 'Could not send your request right now. Please try again or message us on WhatsApp.',
     };
   }
 }

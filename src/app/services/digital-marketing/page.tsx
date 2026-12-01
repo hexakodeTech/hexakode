@@ -1,49 +1,21 @@
 import React from "react";
 import { Metadata } from "next";
 import ServiceLandingPageTemplate from "@/components/services/ServiceLandingPageTemplate";
+import Footer from "@/components/layout/Footer";
 import { getPublishedProjects } from "@/modules/portfolio/services/portfolio.service";
 import { mapDbCategoryToPublic } from "@/modules/portfolio/types/portfolio";
 import { Project } from "@/types/home";
 
-export const metadata: Metadata = {
-  title: "Digital Marketing Company in Kerala | SEO & Ads | HexaKode",
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
+  title: "Digital Marketing and SEO in Kerala | HexaKode",
   description:
-    "HexaKode provides data-driven Digital Marketing services in Kerala including Technical SEO, Google Ads, Local SEO, Social Media Marketing & conversion campaigns.",
-  keywords: [
-    "Digital Marketing Kerala",
-    "Digital Marketing Company Kerala",
-    "SEO Services Kerala",
-    "Local SEO Kerala",
-    "Social Media Marketing Kerala",
-    "Google Ads Kerala",
-    "Performance Marketing Kerala",
-    "Online Marketing Kerala",
-    "Website SEO",
-    "Technical SEO",
-    "Content Marketing",
-    "Instagram Marketing",
-    "Facebook Ads",
-    "Search Engine Optimization",
-    "Digital Growth",
-    "Marketing Agency Kerala",
-  ],
-  alternates: {
-    canonical: "/services/digital-marketing",
-  },
-  openGraph: {
-    title: "Digital Marketing Company in Kerala | SEO & Ads | HexaKode",
-    description:
-      "Drive qualified leads and accelerate revenue with data-driven SEO, Google Ads, local search, and performance marketing strategies in Kerala.",
-    url: "/services/digital-marketing",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Digital Marketing Company in Kerala | SEO & Ads | HexaKode",
-    description:
-      "Drive qualified leads and accelerate revenue with data-driven SEO, Google Ads, local search, and performance marketing strategies in Kerala.",
-  },
-};
+    "HexaKode provides data-driven digital marketing in Kerala: technical SEO, Google Ads, local SEO, social media marketing, and conversion campaigns.",
+  path: "/services/digital-marketing",
+  image: "/og-digital-marketing.png",
+  imageAlt: "HexaKode Digital Marketing & Technical SEO Services",
+});
 
 const CHALLENGES = [
   {
@@ -343,6 +315,8 @@ export default async function DigitalMarketingPage() {
       heroDescription="Grow your business with data-driven digital marketing. We help ambitious companies attract qualified customers through technical SEO, local search optimization, Google Ads, social media marketing, and high-converting sales funnels."
       serviceName="Digital Marketing & SEO"
       serviceUrl="/services/digital-marketing"
+      serviceType="Digital Marketing & Technical SEO"
+      serviceImage="/og-digital-marketing.png"
       metaDescription="HexaKode provides data-driven Digital Marketing services in Kerala including Technical SEO, Google Ads, Local SEO, Social Media Marketing & conversion campaigns."
       challenges={CHALLENGES}
       whyChooseDesc="At HexaKode, we do not rely on vanity impressions. We execute data-backed marketing strategies engineered to increase inbound lead flow and maximize your return on investment."
@@ -352,6 +326,27 @@ export default async function DigitalMarketingPage() {
       benefits={BENEFITS}
       faqs={FAQS}
       projects={mappedProjects}
+      relatedGuides={[
+        {
+          title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+          href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+          description: "Learn how search engine optimization, mobile responsiveness, and lead capture funnels determine the true business return of a website.",
+          readTime: "8 MIN READ",
+        },
+        {
+          title: "Why We Built HexaKode: Our Story, Mission & Engineering Vision",
+          href: "/blog/why-we-built-hexakode",
+          description: "Read how our technical marketing and performance engineering approach bridges the gap between software code and commercial growth.",
+          readTime: "7 MIN READ",
+        },
+        {
+          title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+          href: "/blog/hexakode-5-client-promises",
+          description: "Our contractual guarantees ensuring marketing transparency, fixed milestone pricing, and predictable client communications.",
+          readTime: "6 MIN READ",
+        },
+      ]}
+      footer={<Footer />}
     />
   );
 }

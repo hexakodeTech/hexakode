@@ -8,11 +8,20 @@ import PortfolioGrid from "@/modules/portfolio/components/public/PortfolioGrid";
 import PortfolioSkeleton from "@/modules/portfolio/components/public/PortfolioSkeleton";
 import EmptyPortfolio from "@/modules/portfolio/components/public/EmptyPortfolio";
 import ErrorState from "@/modules/portfolio/components/public/ErrorState";
+import PortfolioEditorialGuide from "@/components/portfolio/PortfolioEditorialGuide";
 import PortfolioCTA from "@/components/portfolio/PortfolioCTA";
-import Footer from "@/components/layout/Footer";
 import { usePortfolioProjects } from "@/modules/portfolio/hooks/usePortfolioProjects";
+import { PublicProject } from "@/modules/portfolio/types/portfolio";
 
-export default function PortfolioListingClient() {
+interface PortfolioListingClientProps {
+  initialProjects?: PublicProject[];
+  footer?: React.ReactNode;
+}
+
+export default function PortfolioListingClient({
+  initialProjects,
+  footer,
+}: PortfolioListingClientProps = {}) {
   const {
     projects,
     isLoading,
@@ -20,7 +29,7 @@ export default function PortfolioListingClient() {
     activeFilter,
     setActiveFilter,
     retry,
-  } = usePortfolioProjects();
+  } = usePortfolioProjects("all", initialProjects);
 
   // Normalize inputs and filter projects dynamically using useMemo based on the latest projects state
   const filteredProjects = useMemo(() => {
@@ -55,16 +64,17 @@ export default function PortfolioListingClient() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[112px] md:pt-[100px]">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-[112px] md:pt-[100px] outline-none">
         <PortfolioHero />
         <PortfolioFilters
           currentFilter={activeFilter}
           onFilterChange={setActiveFilter}
         />
         {renderContent()}
+        <PortfolioEditorialGuide />
         <PortfolioCTA />
       </main>
-      <Footer />
+      {footer}
     </>
   );
 }

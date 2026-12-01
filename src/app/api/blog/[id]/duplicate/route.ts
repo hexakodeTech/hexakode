@@ -10,8 +10,9 @@ export async function POST(_req: NextRequest, { params }: Params) {
     const { id } = await params;
     const blog = await duplicateBlog(id);
     return NextResponse.json({ success: true, blog }, { status: 201 });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[POST /api/blog/[id]/duplicate]", error);
-    return NextResponse.json({ success: false, error: error.message || "Failed to duplicate" }, { status: 500 });
+    const message = error instanceof Error ? error.message : "Failed to duplicate";
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

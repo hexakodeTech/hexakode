@@ -29,6 +29,7 @@ export interface AdminEnquiry {
   phone?: string | null;
   company: string;
   projectType: string;
+  budget?: string | null;
   couponCode?: string | null;
   referralCode?: string | null;
   referredBy?: string | null;

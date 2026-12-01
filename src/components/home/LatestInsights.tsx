@@ -7,10 +7,10 @@ import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { getBlogs } from "@/modules/blog/services/blog.service";
 import { formatBlogDate } from "@/modules/blog/utils/helpers";
-import { BlogStatus } from "@/modules/blog/types/blog";
+import { BlogListItem } from "@/modules/blog/types/blog";
 
 export default async function LatestInsights() {
-  let posts: any[] = [];
+  let posts: BlogListItem[] = [];
   try {
     const data = await getBlogs({ limit: 3, status: "PUBLISHED" });
     posts = data.posts;
@@ -56,7 +56,7 @@ export default async function LatestInsights() {
                     src={imageUrl}
                     alt={post.title}
                     fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) 50vw, 33vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -69,21 +69,21 @@ export default async function LatestInsights() {
 
                 <div className="p-6 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-3.5 text-[10px] font-semibold text-slate-400 mb-3">
+                    <div className="flex items-center gap-3.5 text-[10px] font-semibold text-slate-600 mb-3">
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                         {formatBlogDate(postDate)}
                       </span>
                       {post.readingTime > 0 && (
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5" />
+                          <Clock className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
                           {post.readingTime} min read
                         </span>
                       )}
                     </div>
-                    <h4 className="text-base font-bold text-navy-dark leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-2">
+                    <h3 className="text-base font-bold text-navy-dark leading-snug group-hover:text-primary transition-colors duration-200 line-clamp-2">
                       <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                    </h4>
+                    </h3>
                     {post.excerpt && (
                       <p className="text-slate-500 text-xs leading-relaxed mt-2.5 line-clamp-3">
                         {post.excerpt}

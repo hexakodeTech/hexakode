@@ -248,8 +248,8 @@ function CountUpNumber({
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      setCount(target);
-      return;
+      const frameId = requestAnimationFrame(() => setCount(target));
+      return () => cancelAnimationFrame(frameId);
     }
 
     let startTime: number | null = null;
@@ -361,8 +361,8 @@ export default function WhyChooseHexaKode() {
             className="pt-4 border-t border-slate-100"
           >
             <div className="text-center mb-10">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-secondary-container text-primary border border-secondary-container/80 mb-3">
-                <Sparkles className="w-3.5 h-3.5" /> PROVEN TRACK RECORD
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-secondary/10 text-secondary border border-secondary/20 mb-3">
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> PROVEN TRACK RECORD
               </span>
               <h3 className="text-2xl md:text-3xl font-extrabold text-navy-dark tracking-tight">
                 Our Impact in Numbers
@@ -392,9 +392,9 @@ export default function WhyChooseHexaKode() {
                         </div>
                       </div>
 
-                      <h4 className="text-base font-bold text-navy-dark mb-1">
+                      <p className="text-base font-bold text-navy-dark mb-1">
                         {metric.label}
-                      </h4>
+                      </p>
                       <p className="text-xs text-slate-500 leading-relaxed">
                         {metric.subtext}
                       </p>
@@ -422,7 +422,7 @@ export default function WhyChooseHexaKode() {
           {/* Technology Logos Showcase */}
           <motion.div variants={fadeUp} className="pt-2">
             <div className="bg-slate-50/50 rounded-2xl border border-slate-200/60 p-8 md:p-12 text-center flex flex-col items-center">
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-secondary-container text-primary border border-secondary-container/80 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-secondary/10 text-secondary border border-secondary/20 mb-3">
                 TECH STACK
               </span>
               <h3 className="text-2xl md:text-3xl font-extrabold text-navy-dark tracking-tight mb-3">

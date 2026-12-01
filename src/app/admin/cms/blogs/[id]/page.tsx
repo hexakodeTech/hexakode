@@ -26,10 +26,12 @@ export default async function AdminEditBlogPage(props: EditPageProps) {
   if (!rawBlog) notFound();
 
   // Adapt the shape to what BlogForm expects
-  const blog: any = {
+  const blog: React.ComponentProps<typeof BlogForm>["initialData"] = {
     ...rawBlog,
-    category: rawBlog.category ? { id: rawBlog.category.id, name: rawBlog.category.name, slug: rawBlog.category.slug } : null,
-    tags: rawBlog.tags.map((t: any) => ({
+    category: rawBlog.category
+      ? { id: rawBlog.category.id, name: rawBlog.category.name, slug: rawBlog.category.slug }
+      : null,
+    tags: rawBlog.tags.map((t: { tag: { id: string; name: string; slug: string } }) => ({
       tag: { id: t.tag.id, name: t.tag.name, slug: t.tag.slug }
     }))
   };

@@ -1,8 +1,9 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Calendar, User, Tag, Layers, Globe } from "lucide-react";
+import { ArrowLeft, ExternalLink, Calendar, User, Tag, Layers, Globe, ArrowRight, Wrench } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import ScrollIndicator from "@/components/portfolio/ScrollIndicator";
 import Footer from "@/components/layout/Footer";
@@ -13,6 +14,7 @@ import { getPublishedProjects, getPublishedProjectBySlug } from "@/modules/portf
 import { mapDbCategoryToPublic } from "@/modules/portfolio/types/portfolio";
 import PortfolioGallery from "@/modules/portfolio/components/public/PortfolioGallery";
 import { PortfolioViewTracker } from "@/components/common/AnalyticsTracker";
+import Breadcrumbs from "@/components/common/Breadcrumbs";
 
 
 // Type definition for detailed project specification
@@ -84,12 +86,86 @@ const CASE_STUDY_METADATA: Record<string, CaseStudyDetails> = {
   },
 };
 
+interface ProjectRelatedService {
+  title: string;
+  href: string;
+  description: string;
+}
+
+interface ProjectRelatedGuide {
+  title: string;
+  href: string;
+  description: string;
+}
+
+interface ProjectRelatedData {
+  services: ProjectRelatedService[];
+  guides: ProjectRelatedGuide[];
+}
+
+const CASE_STUDY_INTERLINKS: Record<string, ProjectRelatedData> = {
+  "revopz-website": {
+    services: [
+      {
+        title: "Website Development & Engineering",
+        href: "/services/web-development",
+        description: "Explore our Next.js App Router, SSR, and custom corporate web engineering services.",
+      },
+      {
+        title: "UI/UX Design Systems",
+        href: "/services/ui-ux-design",
+        description: "Learn how we engineer responsive, conversion-focused design systems in Figma and clean code.",
+      },
+    ],
+    guides: [
+      {
+        title: "Web Engineering: Complete Guide to Modern Web Applications",
+        href: "/blog/web-engineering-a-complete-guide-to-building-modern-scalable-web-applications",
+        description: "In-depth guide covering frontend performance, Core Web Vitals, API security, and database scalability.",
+      },
+      {
+        title: "How Much Does a Business Website Cost in Kerala? (2026 Pricing Guide)",
+        href: "/blog/how-much-does-a-business-website-cost-in-kerala",
+        description: "Realistic budget allocations, architecture tiers, and scope breakdown for commercial websites in Kerala.",
+      },
+    ],
+  },
+  "revopz-internal-management-system": {
+    services: [
+      {
+        title: "Mobile App Development",
+        href: "/services/mobile-app-development",
+        description: "High-performance cross-platform Android and iOS solutions built on React Native and clean architecture.",
+      },
+      {
+        title: "Website Development & Cloud Engineering",
+        href: "/services/web-development",
+        description: "Real-time cloud database synchronization, administrative portals, and secure API infrastructure.",
+      },
+    ],
+    guides: [
+      {
+        title: "Why We Built HexaKode: Our Story, Mission & Engineering Vision",
+        href: "/blog/why-we-built-hexakode",
+        description: "How our remote-first engineering team develops custom software to automate core business operations.",
+      },
+      {
+        title: "What Does a UI/UX Designer Do? A Beginner's Guide (2026)",
+        href: "/blog/what-is-ui-ux-designer",
+        description: "Explore how workflow ergonomics and interaction architecture power high-efficiency enterprise apps.",
+      },
+    ],
+  },
+};
+
 export async function generateStaticParams() {
   const dbProjects = await getPublishedProjects();
   return dbProjects.map((project) => ({
     slug: project.slug,
   }));
 }
+
+import { constructMetadata, clampTitle, clampDescription } from "@/lib/seo";
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
@@ -98,16 +174,22 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   if (!project) {
     return {
       title: "Project Not Found | HexaKode",
+      robots: { index: false, follow: false },
     };
   }
 
-  return {
-    title: `${project.title} | HexaKode Portfolio`,
-    description: project.shortDescription,
-    alternates: {
-      canonical: `/portfolio/${project.slug}`,
-    },
-  };
+  const fallbackTitle = project.title.length + 11 <= 59 ? `${project.title} | HexaKode` : project.title;
+  const title = clampTitle(project.metaTitle || fallbackTitle);
+  const description = clampDescription(project.metaDescription || project.shortDescription || "");
+  const image = project.ogImage || project.coverImage;
+
+  return constructMetadata({
+    title,
+    description,
+    path: `/portfolio/${project.slug}`,
+    image,
+    imageAlt: `${project.title} — HexaKode Case Study`,
+  });
 }
 
 /**
@@ -155,6 +237,32 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
   };
 
   const mockDetails = CASE_STUDY_METADATA[dbProject.slug];
+  const interlinks: ProjectRelatedData = CASE_STUDY_INTERLINKS[dbProject.slug] || {
+    services: [
+      {
+        title: "Website Development & Engineering",
+        href: "/services/web-development",
+        description: "Custom web applications and high-throughput corporate platforms engineered for speed.",
+      },
+      {
+        title: "UI/UX Design Systems",
+        href: "/services/ui-ux-design",
+        description: "User research, intuitive wireframes, and scalable component libraries.",
+      },
+    ],
+    guides: [
+      {
+        title: "Web Engineering: Complete Guide to Modern Web Applications",
+        href: "/blog/web-engineering-a-complete-guide-to-building-modern-scalable-web-applications",
+        description: "Explore architectural patterns, performance optimization, and scalable web infrastructure.",
+      },
+      {
+        title: "HexaKode's 5 Promises to Clients Before You Hire a Developer",
+        href: "/blog/hexakode-5-client-promises",
+        description: "Guarantees on source code ownership, fixed-price contracts, and post-launch support.",
+      },
+    ],
+  };
   const details = {
     client: dbProject.clientName || mockDetails?.client || "Internal Project",
     year: dbProject.publishedAt 
@@ -199,22 +307,41 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
     <>
       <Navbar />
       <PortfolioViewTracker projectName={project.title} projectSlug={project.slug} category={project.category} />
-      <main className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-0 outline-none">
         
         {/* Hero Section */}
         <section 
           id="hero-section"
-          className="relative w-full bg-cover bg-center bg-no-repeat overflow-hidden flex flex-col min-h-viewport border-b border-outline-variant/10 animate-fade-in"
-          style={{
-            backgroundImage: `linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.35) 50%, rgba(0, 0, 0, 0.75) 100%), url('${project.image}')`
-          }}
+          className="relative w-full overflow-hidden flex flex-col min-h-viewport border-b border-outline-variant/10"
         >
+          {/* Optimized Next.js LCP Hero Image */}
+          <div className="absolute inset-0 -z-10 overflow-hidden">
+            <Image
+              src={project.image}
+              alt={`${project.title} cover`}
+              fill
+              priority
+              fetchPriority="high"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
+              quality={60}
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+          </div>
           <Container className="relative z-10 w-full flex-1 flex flex-col justify-between pt-28 md:pt-32 lg:pt-40 pb-16 md:pb-24">
-            {/* Top portion of Hero: Back Button */}
-            <div>
+            {/* Top portion of Hero: Breadcrumbs & Back Button */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+              <Breadcrumbs
+                variant="dark"
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Portfolio", href: "/portfolio" },
+                  { label: project.title, href: `/portfolio/${project.slug}` },
+                ]}
+              />
               <Link
                 href="/portfolio"
-                className="inline-flex items-center gap-2 text-sm font-label-mono text-label-mono text-white/70 hover:text-white transition-colors duration-200 group focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 rounded"
+                className="inline-flex items-center gap-2 text-sm font-label-mono text-label-mono text-white/70 hover:text-white transition-colors duration-200 group focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 rounded shrink-0"
               >
                 <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" />
                 BACK TO PORTFOLIO
@@ -260,9 +387,9 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
 
                 {/* 4. Redesigned Key Features cards */}
                 <div className="flex flex-col gap-6">
-                  <h3 className="font-headline-md text-headline-sm text-on-background uppercase tracking-wider border-l-2 border-secondary pl-4">
+                  <h2 className="font-headline-md text-headline-sm text-on-background uppercase tracking-wider border-l-2 border-secondary pl-4">
                     Key Features
-                  </h3>
+                  </h2>
                   <div className="flex flex-col gap-6">
                     {dbProject.features && dbProject.features.length > 0 ? (
                       [...dbProject.features]
@@ -272,9 +399,9 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
                             key={feature.id}
                             className="p-6 md:p-8 bg-surface-container-lowest border border-outline-variant/15 rounded-xl hover-lift hover-glow transition-all duration-300 hover:border-secondary/40"
                           >
-                            <h4 className="font-headline-sm text-headline-sm text-on-background mb-3">
+                            <h3 className="font-headline-sm text-headline-sm text-on-background mb-3">
                               {feature.title}
-                            </h4>
+                            </h3>
                             <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
                               {feature.description}
                             </p>
@@ -291,6 +418,62 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
 
               {/* Gallery Section */}
               <PortfolioGallery images={galleryImages} />
+
+              {/* Services Applied to This Project */}
+              <div className="flex flex-col gap-6 pt-6 border-t border-outline-variant/15">
+                <h2 className="font-headline-md text-headline-sm text-on-background uppercase tracking-wider border-l-2 border-secondary pl-4">
+                  Services Applied to This Project
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {interlinks.services.map((serv) => (
+                    <Link
+                      key={serv.href}
+                      href={serv.href}
+                      className="p-6 bg-surface-container-lowest border border-outline-variant/15 rounded-xl hover-lift hover-glow transition-all duration-300 hover:border-secondary/40 flex flex-col justify-between group"
+                    >
+                      <div>
+                        <h3 className="font-headline-sm text-[17px] font-bold text-on-background group-hover:text-primary transition-colors mb-2">
+                          {serv.title}
+                        </h3>
+                        <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                          {serv.description}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center text-xs font-semibold text-secondary group-hover:text-primary mt-4">
+                        Explore Service <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* Related Technical & Strategy Guides */}
+              <div className="flex flex-col gap-6 pt-6 border-t border-outline-variant/15">
+                <h2 className="font-headline-md text-headline-sm text-on-background uppercase tracking-wider border-l-2 border-secondary pl-4">
+                  Related Engineering &amp; Strategy Guides
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {interlinks.guides.map((guide) => (
+                    <Link
+                      key={guide.href}
+                      href={guide.href}
+                      className="p-6 bg-surface-container-lowest border border-outline-variant/15 rounded-xl hover-lift hover-glow transition-all duration-300 hover:border-secondary/40 flex flex-col justify-between group"
+                    >
+                      <div>
+                        <h3 className="font-headline-sm text-[17px] font-bold text-on-background group-hover:text-primary transition-colors mb-2">
+                          {guide.title}
+                        </h3>
+                        <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                          {guide.description}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center text-xs font-semibold text-secondary group-hover:text-primary mt-4">
+                        Read Guide <ArrowRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
 
@@ -298,9 +481,9 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
             <div className="lg:col-span-4">
               <div className="sticky top-28 bg-surface-container-low rounded-xl p-8 border border-outline-variant/10 shadow-sm flex flex-col gap-8">
                 
-                <h4 className="font-headline-sm text-headline-sm text-on-background pb-4 border-b border-outline-variant/10">
+                <h2 className="font-headline-sm text-headline-sm text-on-background pb-4 border-b border-outline-variant/10">
                   Project Specs
-                </h4>
+                </h2>
 
                 <div className="flex flex-col gap-6">
                   {/* Client */}
@@ -336,6 +519,25 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
                     <div>
                       <span className="block font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider">Category</span>
                       <span className="font-body-md text-body-md text-on-surface font-semibold">{project.category}</span>
+                    </div>
+                  </div>
+
+                  {/* Related Services */}
+                  <div className="flex items-start gap-4">
+                    <Wrench className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block font-label-mono text-label-mono text-on-surface-variant uppercase tracking-wider mb-1">Services</span>
+                      <div className="flex flex-col gap-1">
+                        {interlinks.services.map((s) => (
+                          <Link
+                            key={s.href}
+                            href={s.href}
+                            className="font-body-sm text-body-sm text-secondary hover:text-primary font-medium transition-colors"
+                          >
+                            {s.title}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>

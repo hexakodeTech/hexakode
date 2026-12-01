@@ -14,8 +14,8 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     if (!parsed.success) return NextResponse.json({ success: false, error: parsed.error.flatten() }, { status: 400 });
     const tag = await updateTag(id, parsed.data);
     return NextResponse.json({ success: true, tag });
-  } catch (error: any) {
-    if (error?.code === "P2002") return NextResponse.json({ success: false, error: "Slug already in use" }, { status: 409 });
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === "P2002") return NextResponse.json({ success: false, error: "Slug already in use" }, { status: 409 });
     return NextResponse.json({ success: false, error: "Failed to update tag" }, { status: 500 });
   }
 }
@@ -26,8 +26,8 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     const { id } = await params;
     await deleteTag(id);
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    if (error?.code === "P2025") return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
+  } catch (error: unknown) {
+    if ((error as { code?: string })?.code === "P2025") return NextResponse.json({ success: false, error: "Not found" }, { status: 404 });
     return NextResponse.json({ success: false, error: "Failed to delete tag" }, { status: 500 });
   }
 }

@@ -1,25 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Zen_Dots, Kalam, Poppins, JetBrains_Mono } from "next/font/google";
+import { Poppins, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
 
 // ─── Font configuration ──────────────────────────────────────────────────────
-const zenDots = Zen_Dots({
-  variable: "--font-zen-dots",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const kalam = Kalam({
-  variable: "--font-kalam",
-  weight: "400",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
 const poppins = Poppins({
   variable: "--font-poppins",
   weight: ["400", "500", "600", "700"],
@@ -38,27 +22,33 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hexakode.in"),
-  title: "HexaKode | Code that powers growth",
+  title: "Web and Mobile App Development, Palakkad, Kerala | HexaKode",
   description:
-    "Custom software, web applications, mobile apps, and digital experiences built to help businesses scale with technical precision and market-leading innovation.",
-  keywords: [
-    "Software Development",
-    "Web App Development",
-    "Mobile Apps",
-    "UI/UX Design",
-    "API Integrations",
-    "HexaKode",
-    "SaaS Platform",
-    "Looking forward to engineering excellence",
-  ],
+    "HexaKode builds websites and mobile apps for businesses in Palakkad, Kerala, with UI/UX design and digital marketing services.",
   authors: [{ name: "HexaKode" }],
   openGraph: {
-    title: "HexaKode | Code that powers growth",
+    title: "Web and Mobile App Development, Palakkad, Kerala | HexaKode",
     description:
-      "Custom software, web applications, mobile apps, and digital experiences built to help businesses scale with technical precision and market-leading innovation.",
+      "HexaKode builds websites and mobile apps for businesses in Palakkad, Kerala, with UI/UX design and digital marketing services.",
     type: "website",
     url: "https://hexakode.in",
+    siteName: "HexaKode",
     locale: "en_US",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "HexaKode — Code That Powers Growth",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Web and Mobile App Development, Palakkad, Kerala | HexaKode",
+    description:
+      "HexaKode builds websites and mobile apps for businesses in Palakkad, Kerala, with UI/UX design and digital marketing services.",
+    images: ["/og-image.png"],
   },
 };
 
@@ -66,29 +56,48 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 import { DemoModalProvider } from "@/components/common/DemoModal";
 import { Toaster } from "sonner";
 import AnalyticsProvider from "@/components/common/AnalyticsProvider";
+import YearEndOfferPromotion from "@/components/year-end-offer/YearEndOfferPromotion";
+import { getSitewideJsonLd, safeJsonLdStringify } from "@/lib/seo";
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const sitewideJsonLd = getSitewideJsonLd();
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${zenDots.variable} ${kalam.variable} ${poppins.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
+      className={`${poppins.variable} ${jetbrainsMono.variable} h-full antialiased scroll-smooth`}
     >
+      <head>
+        <link rel="preconnect" href="https://fmgpntelhwanasrtvhoj.supabase.co" crossOrigin="anonymous" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: safeJsonLdStringify(sitewideJsonLd),
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background font-sans text-on-background antialiased">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2.5 focus:bg-navy-dark focus:text-white focus:rounded-lg focus:shadow-xl focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 font-medium text-sm transition-all"
+        >
+          Skip to main content
+        </a>
         <DemoModalProvider>
           {children}
         </DemoModalProvider>
+        <YearEndOfferPromotion />
         <Toaster position="bottom-right" richColors />
         <AnalyticsProvider />
         {/*
@@ -107,11 +116,13 @@ export default function RootLayout({
             strategy="lazyOnload"
             dangerouslySetInnerHTML={{
               __html: `
-                (function(c,l,a,r,i,t,y){
-                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-                })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}");
+                if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+                  (function(c,l,a,r,i,t,y){
+                    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                  })(window, document, "clarity", "script", "${process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}");
+                }
               `,
             }}
           />

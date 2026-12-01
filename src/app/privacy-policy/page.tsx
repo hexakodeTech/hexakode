@@ -8,30 +8,16 @@ import { privacyMeta, privacySections } from "@/data/privacy-policy";
 
 // ─── SEO Metadata ────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
+import { constructMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = constructMetadata({
   title: "Privacy Policy | HexaKode",
   description:
     "Learn how HexaKode collects, uses, stores, and protects your personal information when you visit our website or use our services.",
-  alternates: {
-    canonical: "/privacy-policy",
-  },
-  openGraph: {
-    title: "Privacy Policy | HexaKode",
-    description:
-      "Learn how HexaKode collects, uses, stores, and protects your personal information when you visit our website or use our services.",
-    url: "/privacy-policy",
-    siteName: "HexaKode",
-    locale: "en_IN",
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: "Privacy Policy | HexaKode",
-    description:
-      "Learn how HexaKode collects, uses, stores, and protects your personal information.",
-  },
-  robots: { index: true, follow: true },
-};
+  path: "/privacy-policy",
+  image: "/og-image.png",
+  imageAlt: "HexaKode Privacy Policy",
+});
 
 // ─── JSON-LD ─────────────────────────────────────────────────────────────────
 
@@ -44,10 +30,9 @@ const jsonLd = {
   url: "/privacy-policy",
   publisher: {
     "@type": "Organization",
+    "@id": "https://hexakode.in/#organization",
     name: "HexaKode",
-    url: "https://www.hexakode.in",
-    email: "contact@hexakode.in",
-    logo: { "@type": "ImageObject", url: "/logo-icon.png" },
+    url: "https://hexakode.in",
   },
   dateModified: "2026-06-01",
   inLanguage: "en",
@@ -60,11 +45,11 @@ export default function PrivacyPolicyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="flex flex-col min-h-screen">
         <Navbar />
-        <main className="flex-1 pt-20">
+        <main id="main-content" tabIndex={-1} className="flex-1 pt-20 outline-none">
           <PrivacyHero meta={privacyMeta} />
           <LegalPageLayout
             meta={privacyMeta}

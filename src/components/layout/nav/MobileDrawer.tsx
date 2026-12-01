@@ -23,7 +23,11 @@ import {
 import Brand from "../../common/Brand";
 import PrimaryButton from "../../ui/PrimaryButton";
 import MobileAccordion from "./MobileAccordion";
+import SocialLinks from "../../common/SocialLinks";
 import { cn } from "@/lib/utils";
+import { useOfferState } from "@/lib/year-end-offer/useOfferState";
+import { buildOfferHref } from "@/lib/year-end-offer/utm";
+import { trackOfferNavClick } from "@/lib/year-end-offer/analytics";
 
 const SERVICES_ITEMS = [
   { label: "Website Development", href: "/services/web-development", icon: Globe },
@@ -49,6 +53,17 @@ interface MobileDrawerProps {
 export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawerProps) {
   const [openAccordion, setOpenAccordion] = useState<"services" | "company" | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Auto-focus close button when drawer opens
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        closeButtonRef.current?.focus();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   // Lock background scroll when drawer is open
   useEffect(() => {
@@ -100,6 +115,7 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
   const isPortfolioActive = pathname === "/portfolio";
   const isBlogActive = pathname.startsWith("/blog");
   const isCompanyActive = pathname === "/about" || pathname === "/careers";
+  const offerState = useOfferState();
 
   return (
     <AnimatePresence>
@@ -117,6 +133,10 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
           {/* Drawer Container */}
           <motion.div
             ref={drawerRef}
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation Menu"
             drag="x"
             dragDirectionLock
             dragConstraints={{ left: 0, right: 360 }}
@@ -147,12 +167,13 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
                 <Brand variant="navbar" />
               </div>
               <button
+                ref={closeButtonRef}
                 onClick={onClose}
                 type="button"
-                className="p-2 -mr-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg"
+                className="p-2 -mr-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer rounded-lg focus-visible:ring-2 focus-visible:ring-secondary/20 outline-none"
                 aria-label="Close menu"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" focusable="false" />
               </button>
             </div>
 
@@ -217,6 +238,24 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
                     onCloseDrawer={onClose}
                     isParentActive={isCompanyActive}
                   />
+
+                  {/* Year-End Offer (live only) */}
+                  {offerState === "live" && (
+                    <Link
+                      href={buildOfferHref()}
+                      onClick={() => {
+                        trackOfferNavClick("mobile_menu");
+                        onClose();
+                      }}
+                      className="flex items-center gap-3 min-h-[52px] px-3.5 rounded-xl text-[16px] font-medium tracking-tight transition-all duration-200 border-l-2 border-transparent text-on-surface-variant hover:text-primary hover:bg-slate-50 select-none"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F4B860]"
+                      />
+                      <span>Year-End Offer</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </nav>
@@ -233,60 +272,15 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
               </PrimaryButton>
 
               {/* Social Media Links */}
-              <div className="flex items-center justify-center gap-4 mt-3.5">
+              <div className="flex items-center justify-center gap-2 mt-3.5">
                 <a
-                  href="mailto:hello@hexakode.com"
-                  className="p-2.5 rounded-full hover:bg-slate-100 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center"
-                  aria-label="Email Us"
+                  href="mailto:contact@hexakode.in"
+                  className="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-white/10 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"
+                  aria-label="Send email to HexaKode"
                 >
-                  <Mail className="w-4.5 h-4.5" />
+                  <Mail className="w-4.5 h-4.5" aria-hidden="true" />
                 </a>
-                <a
-                  href="https://linkedin.com/company/hexakode"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-full hover:bg-slate-100 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center"
-                  aria-label="LinkedIn"
-                >
-                  <svg className="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-                  </svg>
-                </a>
-                <a
-                  href="https://instagram.com/hexakode"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-full hover:bg-slate-100 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center"
-                  aria-label="Instagram"
-                >
-                  <svg className="w-4.5 h-4.5" stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                  </svg>
-                </a>
-                <a
-                  href="https://facebook.com/hexakode"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-full hover:bg-slate-100 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center"
-                  aria-label="Facebook"
-                >
-                  <svg className="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c4.56-.93 8-4.96 8-9.75z"/>
-                  </svg>
-                </a>
-                <a
-                  href="https://x.com/hexakode"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2.5 rounded-full hover:bg-slate-100 text-on-surface-variant/80 hover:text-secondary transition-all flex items-center justify-center"
-                  aria-label="X (Twitter)"
-                >
-                  <svg className="w-4.5 h-4.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                  </svg>
-                </a>
+                <SocialLinks variant="nav" iconClassName="w-4.5 h-4.5" className="gap-2" />
               </div>
             </div>
           </motion.div>

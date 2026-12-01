@@ -1,17 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 
 export default function SearchBox() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [query, setQuery] = useState(searchParams.get("search") || "");
+  const currentSearch = searchParams.get("search") || "";
+  const [prevSearch, setPrevSearch] = useState(currentSearch);
+  const [query, setQuery] = useState(currentSearch);
 
-  useEffect(() => {
-    setQuery(searchParams.get("search") || "");
-  }, [searchParams]);
+  if (prevSearch !== currentSearch) {
+    setPrevSearch(currentSearch);
+    setQuery(currentSearch);
+  }
 
   const handleSearch = (val: string) => {
     setQuery(val);

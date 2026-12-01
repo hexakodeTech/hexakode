@@ -18,7 +18,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
-    dangerouslyAllowLocalIP: true,
+    deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 80, 96, 128, 256, 384],
+    qualities: [60, 75],
     remotePatterns: [
       {
         protocol: "https",
@@ -57,28 +59,73 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "fmgpntelhwanasrtvhoj.supabase.co",
+        pathname: "/storage/v1/object/public/blog-assets/**",
+      },
+      {
+        protocol: "https",
         hostname: supabaseHost,
         pathname: "/storage/v1/object/public/portfolio-assets/**",
       },
       {
         protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "**",
+        hostname: supabaseHost,
+        pathname: "/storage/v1/object/public/blog-assets/**",
       },
     ],
   },
   experimental: {
+    agentUpgrade: "security",
     optimizePackageImports: ["lucide-react", "framer-motion"],
     serverActions: {
       bodySizeLimit: "20mb",
     },
   },
+  async redirects() {
+    return [
+      {
+        source: "/services/web-engineering",
+        destination: "https://hexakode.in/services/web-development",
+        statusCode: 301,
+      },
+      {
+        source: "/services/web-engineering/:path*",
+        destination: "https://hexakode.in/services/web-development",
+        statusCode: 301,
+      },
+      {
+        source: "/:path*",
+        has: [
+          {
+            type: "host",
+            value: "www.hexakode.in",
+          },
+        ],
+        destination: "https://hexakode.in/:path*",
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
+      {
+        source: "/year-end-offer",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+      {
+        source: "/year-end-offer/",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
       {
         source: "/:path*.(png|jpg|jpeg|gif|webp|avif|ico|svg)",
         headers: [

@@ -13,10 +13,11 @@ interface FormSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> 
   placeholder?: string;
   error?: string;
   isDark?: boolean;
+  required?: boolean;
 }
 
 const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
-  ({ label, options, placeholder, error, className, id, onFocus, onBlur, isDark = false, value, defaultValue, ...props }, ref) => {
+  ({ label, options, placeholder, error, className, id, onFocus, onBlur, isDark = false, required, value, defaultValue, ...props }, ref) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
     const [selectedValue, setSelectedValue] = useState<string>((value || defaultValue || "") as string);
@@ -91,6 +92,7 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
     return (
       <div className="space-y-2 flex flex-col w-full relative" ref={containerRef}>
         <label
+          id={`${id}-label`}
           htmlFor={id}
           className={cn(
             "font-label-mono text-label-mono uppercase transition-colors duration-200 self-start cursor-pointer",
@@ -106,6 +108,11 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
           }}
         >
           {label}
+          {required && (
+            <span className="text-secondary ml-1" aria-hidden="true">
+              *
+            </span>
+          )}
         </label>
 
         <div className="relative w-full">
@@ -134,6 +141,10 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
               if (props.onChange) props.onChange(e);
             }}
             className="sr-only"
+            required={required}
+            aria-required={required ? "true" : undefined}
+            aria-invalid={error ? "true" : undefined}
+            aria-describedby={error ? `${id}-error` : undefined}
             {...props}
           >
             {placeholder && (
@@ -159,6 +170,8 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
             onKeyDown={handleKeyDown}
             aria-haspopup="listbox"
             aria-expanded={isOpen}
+            aria-labelledby={`${id}-label ${id}-trigger`}
+            aria-describedby={error ? `${id}-error` : undefined}
             className={cn(
               "w-full border rounded-lg pl-4 pr-10 py-3 font-body-md text-left transition-all outline-none appearance-none cursor-pointer duration-250 ease-out flex items-center justify-between",
               isDark
@@ -176,14 +189,14 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
           >
             <span className={cn(
               "truncate",
-              !selectedOption && (isDark ? "text-slate-400" : "text-outline/60")
+              !selectedOption && (isDark ? "text-slate-300" : "text-slate-600")
             )}>
               {displayLabel}
             </span>
             <ChevronDown className={cn(
               "w-4 h-4 text-on-surface-variant/80 transition-transform duration-200 flex-shrink-0 ml-2",
               isOpen && "transform rotate-180"
-            )} />
+            )} aria-hidden="true" focusable="false" />
           </button>
 
           {/* Custom Dropdown Options Menu */}
@@ -228,7 +241,13 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(
         </div>
 
         {error && (
-          <span className="text-error font-body-sm mt-1 text-left">{error}</span>
+          <span
+            id={`${id}-error`}
+            role="alert"
+            className="text-error font-body-sm mt-1 text-left"
+          >
+            {error}
+          </span>
         )}
       </div>
     );

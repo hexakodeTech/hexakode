@@ -1,18 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Section from "../common/Section";
 import Container from "../common/Container";
 import SectionHeading from "../common/SectionHeading";
 import { fadeUp, staggerContainer } from "@/lib/motion";
 import Link from "next/link";
+import { constructFaqPageJsonLd, safeJsonLdStringify } from "@/lib/seo";
 
 const FAQ_ITEMS = [
   {
     question: "What services does HexaKode provide?",
-    answerText: "We design and develop custom websites, mobile applications, business management systems, enterprise software, UI/UX solutions, and cloud-based digital products tailored to your business needs.",
+    answerText: "We design and develop custom websites, high-performance mobile applications, business management systems, enterprise software, custom UI/UX solutions, and cloud-based digital products tailored to your business needs.",
     answer: (
       <span>
         We design and develop custom{" "}
@@ -98,7 +99,7 @@ const FAQ_ITEMS = [
     answerText: "Simply book a free consultation or contact us through our website. We'll discuss your goals, understand your requirements, and recommend the best solution for your business.",
     answer: (
       <span>
-        Simply book a free consultation or contact us through our website. We'll discuss your goals, understand your requirements, and recommend the best solution for your business.
+        Simply book a free consultation or contact us through our website. We&apos;ll discuss your goals, understand your requirements, and recommend the best solution for your business.
       </span>
     ),
   },
@@ -112,25 +113,20 @@ export default function HomepageFAQ() {
   };
 
   // Generate structured FAQ JSON-LD data
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": FAQ_ITEMS.map((item) => ({
-      "@type": "Question",
-      "name": item.question,
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": item.answerText,
-      },
+  const faqJsonLd = constructFaqPageJsonLd({
+    path: "/",
+    faqs: FAQ_ITEMS.map((item) => ({
+      question: item.question,
+      answer: item.answerText,
     })),
-  };
+  });
 
   return (
     <Section id="faq" variant="muted" spacing="large" className="border-b border-outline-variant/30">
       {/* JSON-LD Schema structured data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(faqJsonLd) }}
       />
 
       {/* Subtle absolute glowing decorative graphic */}
@@ -161,52 +157,37 @@ export default function HomepageFAQ() {
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = activeIndex === idx;
               return (
-                <div
+                <details
                   key={idx}
-                  className="rounded-xl border border-outline-variant/30 bg-white/70 backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-secondary/35 shadow-sm"
+                  name="homepage-faq"
+                  open={isOpen}
+                  className="group rounded-xl border border-outline-variant/30 bg-white/70 backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-secondary/35 shadow-sm open:border-secondary/40"
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleAccordion(idx)}
+                  <summary
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toggleAccordion(idx);
+                    }}
                     id={`faq-btn-${idx}`}
-                    aria-expanded={isOpen}
                     aria-controls={`faq-content-${idx}`}
-                    className="w-full flex justify-between items-center px-6 py-5 text-left font-headline-sm text-[16px] md:text-[18px] font-semibold text-navy-dark hover:text-primary transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:bg-secondary/5 rounded-t-xl"
+                    className="w-full flex justify-between items-center px-6 py-5 text-left font-headline-sm text-[16px] md:text-[18px] font-semibold text-navy-dark hover:text-primary transition-colors cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:bg-secondary/5 list-none [&::-webkit-details-marker]:hidden"
                   >
-                    <span>{item.question}</span>
+                    <span className="pr-4">{item.question}</span>
                     <ChevronDown
-                      className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ease-in-out ${
-                        isOpen ? "rotate-180 text-secondary" : ""
-                      }`}
+                      className="w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ease-in-out group-open:rotate-180 group-open:text-secondary"
+                      aria-hidden="true"
                     />
-                  </button>
+                  </summary>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={`faq-content-${idx}`}
-                        role="region"
-                        aria-labelledby={`faq-btn-${idx}`}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{
-                          height: "auto",
-                          opacity: 1,
-                          transition: { height: { duration: 0.35, ease: "easeOut" }, opacity: { duration: 0.25 } }
-                        }}
-                        exit={{
-                          height: 0,
-                          opacity: 0,
-                          transition: { height: { duration: 0.3, ease: "easeIn" }, opacity: { duration: 0.2 } }
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-6 pb-6 pt-1 text-on-surface-variant font-body-md leading-relaxed border-t border-outline-variant/10 bg-slate-50/20">
-                          {item.answer}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                  <div
+                    id={`faq-content-${idx}`}
+                    role="region"
+                    aria-labelledby={`faq-btn-${idx}`}
+                    className="px-6 pb-6 pt-1 text-on-surface-variant font-body-md leading-relaxed border-t border-outline-variant/10 bg-slate-50/20"
+                  >
+                    {item.answer}
+                  </div>
+                </details>
               );
             })}
           </motion.div>

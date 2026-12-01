@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Briefcase } from "lucide-react";
 import { jobs } from "@/data/jobs";
 import { JobCategory, Job } from "@/types/careers";
+import { LinkedInIcon } from "@/components/common/SocialIcons";
 import JobCard from "./JobCard";
 import JobDetailsModal from "./JobDetailsModal";
 import GeneralApplicationModal from "./GeneralApplicationModal";
@@ -129,9 +130,11 @@ export default function OpenRoles() {
                 href="https://www.linkedin.com/company/hexakodeteh"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-on-surface px-8 py-3.5 rounded-full font-body-md font-semibold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+                aria-label="Follow HexaKode on LinkedIn"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-on-surface px-8 py-3.5 rounded-full font-body-md font-semibold transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                Follow HexaKode on LinkedIn
+                <LinkedInIcon className="w-5 h-5 text-[#0A66C2]" />
+                <span>Follow HexaKode on LinkedIn</span>
               </a>
             </div>
 
