@@ -267,6 +267,7 @@ export default function ContactForm({ isDark = false }: { isDark?: boolean }) {
           {!isSubmitted ? (
             <motion.form
               key="contact-form-element"
+              data-clarity-mask="true"
               initial={false}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

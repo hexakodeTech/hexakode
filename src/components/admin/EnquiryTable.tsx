@@ -6,6 +6,8 @@ import DataTable from "./DataTable";
 import { Eye, CheckSquare, Archive, X, Mail, Landmark, Trash2, Loader2, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { getEnquiriesAction, updateEnquiryStatusAction, deleteEnquiryAction } from "@/lib/enquiries/actions";
+import { OFFER_BUDGET_MARKER, OFFER_PLACEHOLDER_EMAIL } from "@/config/year-end-offer";
+import { parseSourceLineFromNote } from "@/lib/year-end-offer/utm";
 
 export default function EnquiryTable() {
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);
@@ -174,14 +176,41 @@ export default function EnquiryTable() {
             </td>
           </tr>
         ) : (
-          displayedEnquiries.map((e) => (
+          displayedEnquiries.map((e) => {
+            const parsedSource = parseSourceLineFromNote(e.message);
+            const sourceChipLabel = parsedSource.utms.utm_source
+              ? `Source: ${parsedSource.utms.utm_source}`
+              : parsedSource.sourceLine
+              ? "Source"
+              : null;
+            return (
             <tr key={e.id} className="hover:bg-surface-container-low/30 transition-colors">
               <td className="px-6 py-4">
-                <span className="text-xs font-semibold text-primary block">{e.name}</span>
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-primary block">{e.name}</span>
+                  <div className="flex flex-wrap gap-1">
+                    {e.budget === OFFER_BUDGET_MARKER && (
+                      <span className="inline-block w-fit rounded-full bg-secondary-container/30 px-2 py-0.5 text-[9px] font-semibold uppercase text-on-secondary-container">
+                        Year-end offer
+                      </span>
+                    )}
+                    {sourceChipLabel && (
+                      <span className="inline-block w-fit rounded-full bg-surface-container-high px-2 py-0.5 text-[9px] font-medium text-on-surface-variant">
+                        {sourceChipLabel}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </td>
               <td className="px-6 py-4">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-xs text-primary leading-none">{e.email}</span>
+                  {e.email === OFFER_PLACEHOLDER_EMAIL ? (
+                    <span className="text-xs text-on-surface-variant/60 leading-none">
+                      No email (phone only)
+                    </span>
+                  ) : (
+                    <span className="text-xs text-primary leading-none">{e.email}</span>
+                  )}
                 </div>
               </td>
               <td className="px-6 py-4">
@@ -255,7 +284,8 @@ export default function EnquiryTable() {
                 </div>
               </td>
             </tr>
-          ))
+            );
+          })
         )}
       </DataTable>
 
@@ -298,18 +328,40 @@ export default function EnquiryTable() {
                     <span className="font-label-mono text-[8px] uppercase text-on-surface-variant/60">
                       Contact
                     </span>
-                    <p className="font-semibold text-primary leading-tight break-all text-[11px]">
-                      {activeEnquiry.email}
-                    </p>
+                    {activeEnquiry.email === OFFER_PLACEHOLDER_EMAIL ? (
+                      <p className="text-[11px] text-on-surface-variant/60 leading-tight">
+                        No email (phone only)
+                      </p>
+                    ) : (
+                      <p className="font-semibold text-primary leading-tight break-all text-[11px]">
+                        {activeEnquiry.email}
+                      </p>
+                    )}
                     {activeEnquiry.phone && (
                       <p className="text-[10px] text-on-surface-variant mt-1 flex items-center gap-1 font-mono">
                         <Phone className="w-3.5 h-3.5 text-secondary" />
                         {activeEnquiry.phone}
                       </p>
                     )}
-                    <span className="font-label-mono text-[8px] bg-secondary-container/30 text-on-secondary-container px-1 py-0.5 rounded uppercase mt-1.5 inline-block">
-                      {activeEnquiry.projectType || "-"}
-                    </span>
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      <span className="font-label-mono text-[8px] bg-secondary-container/30 text-on-secondary-container px-1 py-0.5 rounded uppercase inline-block">
+                        {activeEnquiry.projectType || "-"}
+                      </span>
+                      {activeEnquiry.budget === OFFER_BUDGET_MARKER && (
+                        <span className="font-label-mono text-[8px] bg-secondary-container/30 text-on-secondary-container px-1 py-0.5 rounded uppercase inline-block">
+                          Year-end offer
+                        </span>
+                      )}
+                      {(() => {
+                        const parsed = parseSourceLineFromNote(activeEnquiry.message);
+                        if (!parsed.sourceLine) return null;
+                        return (
+                          <span className="font-label-mono text-[8px] bg-surface-container-high text-on-surface-variant px-1 py-0.5 rounded uppercase inline-block">
+                            {parsed.utms.utm_source ? `Source: ${parsed.utms.utm_source}` : "Source"}
+                          </span>
+                        );
+                      })()}
+                    </div>
                   </div>
                 </div>
               </div>

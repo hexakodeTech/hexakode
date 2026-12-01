@@ -25,6 +25,9 @@ import PrimaryButton from "../../ui/PrimaryButton";
 import MobileAccordion from "./MobileAccordion";
 import SocialLinks from "../../common/SocialLinks";
 import { cn } from "@/lib/utils";
+import { useOfferState } from "@/lib/year-end-offer/useOfferState";
+import { buildOfferHref } from "@/lib/year-end-offer/utm";
+import { trackOfferNavClick } from "@/lib/year-end-offer/analytics";
 
 const SERVICES_ITEMS = [
   { label: "Website Development", href: "/services/web-development", icon: Globe },
@@ -112,6 +115,7 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
   const isPortfolioActive = pathname === "/portfolio";
   const isBlogActive = pathname.startsWith("/blog");
   const isCompanyActive = pathname === "/about" || pathname === "/careers";
+  const offerState = useOfferState();
 
   return (
     <AnimatePresence>
@@ -234,6 +238,24 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
                     onCloseDrawer={onClose}
                     isParentActive={isCompanyActive}
                   />
+
+                  {/* Year-End Offer (live only) */}
+                  {offerState === "live" && (
+                    <Link
+                      href={buildOfferHref()}
+                      onClick={() => {
+                        trackOfferNavClick("mobile_menu");
+                        onClose();
+                      }}
+                      className="flex items-center gap-3 min-h-[52px] px-3.5 rounded-xl text-[16px] font-medium tracking-tight transition-all duration-200 border-l-2 border-transparent text-on-surface-variant hover:text-primary hover:bg-slate-50 select-none"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#F4B860]"
+                      />
+                      <span>Year-End Offer</span>
+                    </Link>
+                  )}
                 </div>
               </div>
             </nav>

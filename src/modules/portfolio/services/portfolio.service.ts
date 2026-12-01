@@ -94,3 +94,32 @@ export async function getPublishedProjectBySlug(slug: string) {
     },
   });
 }
+
+import {
+  selectFeaturedProjectsBySlugs,
+  type FeaturedOfferProject,
+} from "./portfolio.helpers";
+
+export type { FeaturedOfferProject };
+export { selectFeaturedProjectsBySlugs };
+
+/**
+ * Cached lookup of featured published projects by slug list for the Year-End Offer page.
+ * Uses the same query and 60s revalidation cache as the portfolio listing.
+ */
+export const getFeaturedPortfolioProjectsBySlugs = unstable_cache(
+  async (slugs: readonly string[]): Promise<FeaturedOfferProject[]> => {
+    try {
+      const dbProjects = await getPublishedProjects();
+      return selectFeaturedProjectsBySlugs(dbProjects, slugs);
+    } catch (error: unknown) {
+      console.error("Failed to fetch featured portfolio projects:", error);
+      return [];
+    }
+  },
+  ["featured-portfolio-projects-by-slugs"],
+  {
+    revalidate: 60,
+    tags: ["portfolio", "public-projects"],
+  }
+);

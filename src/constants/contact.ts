@@ -21,6 +21,12 @@ export const BUDGET_RANGES = [
 export const GOOGLE_BUSINESS_PROFILE_URL =
   "https://www.google.com/search?kgmid=%2Fg%2F11npyfhq8b&hl=ml-IN&q=HexaKode&shem=epsd1%2Cesd2e%2Cltae%2Crimspwouoe%2Csdpie&shndl=30&source=sh%2Fx%2Floc%2Fosrp%2Fm5%2F1&kgs=73fee9171bc13cab";
 
+export const WHATSAPP_URL = "https://wa.me/919539828694";
+export const CONTACT_PHONE_DISPLAY = "+91 95398 28694";
+export const CONTACT_PHONE_HREF = "tel:+919539828694";
+export const CONTACT_EMAIL = "contact@hexakode.in";
+export const CONTACT_EMAIL_HREF = "mailto:contact@hexakode.in";
+
 export const CONTACT_DETAILS: ContactDetail[] = [
   {
     id: "cd-location",
