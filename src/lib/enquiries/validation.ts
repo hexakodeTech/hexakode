@@ -1,5 +1,26 @@
 import { z } from "zod";
 
+const ALLOWED_UTM_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+] as const;
+
+function sanitizeUtmParams(input: unknown): Partial<Record<(typeof ALLOWED_UTM_KEYS)[number], string>> {
+  if (!input || typeof input !== "object") return {};
+  const record = input as Record<string, unknown>;
+  const out: Partial<Record<(typeof ALLOWED_UTM_KEYS)[number], string>> = {};
+  for (const key of ALLOWED_UTM_KEYS) {
+    const raw = record[key];
+    if (typeof raw !== "string") continue;
+    const cleaned = raw.replace(/[^a-zA-Z0-9\-_.+ ]/g, "").trim().slice(0, 64);
+    if (cleaned.length > 0) out[key] = cleaned;
+  }
+  return out;
+}
+
 /**
  * Normalizes and strips control characters from plain-text enquiry fields.
  */
@@ -63,6 +84,11 @@ export const yearEndOfferSchema = z
       .nullable()
       .transform(sanitizeOptionalText)
       .pipe(z.string().max(2000, { message: "Notes must be 2000 characters or fewer." }).nullable()),
+    utm: z
+      .unknown()
+      .optional()
+      .nullable()
+      .transform((val) => sanitizeUtmParams(val)),
     botField: z.string().optional().nullable(),
   })
   .superRefine((data, ctx) => {

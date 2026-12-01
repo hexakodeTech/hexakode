@@ -11,6 +11,21 @@ import {
 import { selectFeaturedProjectsBySlugs } from "../../src/modules/portfolio/services/portfolio.helpers.ts";
 import { initOfferArrive } from "../../src/lib/year-end-offer/arrive.ts";
 import {
+  appendSourceLineToNote,
+  captureAndLoadSessionUtm,
+  parseSourceLineFromNote,
+  sanitizeUtmParams,
+} from "../../src/lib/year-end-offer/utm.ts";
+import {
+  checkRateLimit,
+  getTrustedClientIp,
+} from "../../src/lib/security/rate-limit.ts";
+import {
+  buildEnquiryEmailContent,
+  notifyNewEnquiry,
+  PLACEHOLDER_OFFER_EMAIL,
+} from "../../src/lib/enquiries/notify.ts";
+import {
   canShowOfferPopup,
   markPopupConverted,
   markPopupDismissed,
@@ -761,5 +776,298 @@ describe("Round 4: Hover Interactions, Touch Guard & Reduced-Motion Safety", () 
     );
     assert.equal(css.includes("rotate: 30deg;"), true);
     assert.equal(css.includes("rotate 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 0ms"), true);
+  });
+});
+
+describe("Audit Fixes: Clarity Mask, Privacy Notice, Admin Placeholder & X-Robots-Tag", () => {
+  it("adds data-clarity-mask=\"true\" to OfferForm form/success/failure panels and ContactForm", () => {
+    const offerForm = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferForm.tsx"),
+      "utf8"
+    );
+    const contactForm = fs.readFileSync(
+      path.resolve("src/components/contact/ContactForm.tsx"),
+      "utf8"
+    );
+    assert.equal(
+      (offerForm.match(/data-clarity-mask="true"/g) ?? []).length >= 3,
+      true
+    );
+    assert.equal(contactForm.includes('data-clarity-mask="true"'), true);
+  });
+
+  it("includes the privacy notice and /privacy-policy Link under OfferForm submit", () => {
+    const offerForm = fs.readFileSync(
+      path.resolve("src/components/year-end-offer/OfferForm.tsx"),
+      "utf8"
+    );
+    assert.equal(
+      offerForm.includes("We use your details only to reply to your enquiry."),
+      true
+    );
+    assert.equal(offerForm.includes('href="/privacy-policy"'), true);
+    assert.equal(
+      fs.existsSync(path.resolve("src/app/privacy-policy/page.tsx")),
+      true
+    );
+  });
+
+  it("renders 'No email (phone only)' without mailto and shows 'Year-end offer' tag in EnquiryTable", () => {
+    const table = fs.readFileSync(
+      path.resolve("src/components/admin/EnquiryTable.tsx"),
+      "utf8"
+    );
+    const actions = fs.readFileSync(
+      path.resolve("src/lib/enquiries/actions.ts"),
+      "utf8"
+    );
+    assert.equal(table.includes("OFFER_PLACEHOLDER_EMAIL"), true);
+    assert.equal(table.includes("No email (phone only)"), true);
+    assert.equal(table.includes("mailto:"), false);
+    assert.equal(table.includes("OFFER_BUDGET_MARKER"), true);
+    assert.equal(table.includes("Year-end offer"), true);
+    assert.equal(actions.includes("budget: e.budget || ''"), true);
+  });
+
+  it("configures X-Robots-Tag: noindex, nofollow in next.config.ts while keeping Open Graph metadata", () => {
+    const nextConfig = fs.readFileSync(
+      path.resolve("next.config.ts"),
+      "utf8"
+    );
+    const offerPage = fs.readFileSync(
+      path.resolve("src/app/year-end-offer/page.tsx"),
+      "utf8"
+    );
+    assert.equal(nextConfig.includes('source: "/year-end-offer"'), true);
+    assert.equal(nextConfig.includes('key: "X-Robots-Tag"'), true);
+    assert.equal(nextConfig.includes('value: "noindex, nofollow"'), true);
+    assert.equal(offerPage.includes("openGraph:"), true);
+    assert.equal(offerPage.includes("robots: OFFER_ROBOTS"), true);
+  });
+});
+
+describe("Group B: Image Host Pattern Hardening", () => {
+  it("contains no *.supabase.co wildcard in images.remotePatterns and allows exact portfolio-assets and blog-assets paths", () => {
+    const nextConfig = fs.readFileSync(
+      path.resolve("next.config.ts"),
+      "utf8"
+    );
+    const imagesBlock = nextConfig.slice(
+      nextConfig.indexOf("images:"),
+      nextConfig.indexOf("experimental:")
+    );
+    assert.equal(imagesBlock.includes("*.supabase.co"), false);
+    assert.equal(
+      imagesBlock.includes("/storage/v1/object/public/portfolio-assets/**"),
+      true
+    );
+    assert.equal(
+      imagesBlock.includes("/storage/v1/object/public/blog-assets/**"),
+      true
+    );
+  });
+});
+
+describe("Group C: UTM & Source Capture", () => {
+  it("sanitizes UTM values, drops disallowed chars, truncates to 64 chars, and ignores unknown keys", () => {
+    const longVal = "a".repeat(80);
+    const cleaned = sanitizeUtmParams({
+      utm_source: "insta<script>!gram",
+      utm_medium: "paid social+feed_1.0",
+      utm_campaign: longVal,
+      unknown_key: "should-be-ignored",
+    });
+
+    assert.equal(cleaned.utm_source, "instascriptgram");
+    assert.equal(cleaned.utm_medium, "paid social+feed_1.0");
+    assert.equal(cleaned.utm_campaign?.length, 64);
+    assert.equal("unknown_key" in cleaned, false);
+  });
+
+  it("persists URL UTMs to sessionStorage and restores them when URL has none", () => {
+    const storage = createMemoryStorage();
+    const initial = captureAndLoadSessionUtm(
+      "?utm_source=instagram&utm_medium=social&utm_campaign=year-end&foo=bar",
+      storage
+    );
+    assert.deepEqual(initial, {
+      utm_source: "instagram",
+      utm_medium: "social",
+      utm_campaign: "year-end",
+    });
+
+    const later = captureAndLoadSessionUtm("", storage);
+    assert.deepEqual(later, initial);
+  });
+
+  it("appends [Source] line, handles empty notes, preserves [Source] when truncating long notes, and parses back", () => {
+    const utms = {
+      utm_source: "instagram",
+      utm_medium: "social",
+      utm_campaign: "year-end",
+    };
+
+    const onlySource = appendSourceLineToNote(null, utms, 2000);
+    assert.equal(
+      onlySource,
+      "[Source] utm_source=instagram; utm_medium=social; utm_campaign=year-end"
+    );
+
+    const noUtms = appendSourceLineToNote("Need a website", {}, 2000);
+    assert.equal(noUtms, "Need a website");
+    assert.equal(parseSourceLineFromNote(noUtms ?? "").sourceLine, null);
+
+    const longNote = "x".repeat(2000);
+    const combined = appendSourceLineToNote(longNote, utms, 2000);
+    assert.ok(combined);
+    assert.equal(combined.length <= 2000, true);
+    assert.equal(
+      combined.endsWith(
+        "[Source] utm_source=instagram; utm_medium=social; utm_campaign=year-end"
+      ),
+      true
+    );
+
+    const parsed = parseSourceLineFromNote(combined);
+    assert.deepEqual(parsed.utms, utms);
+  });
+});
+
+describe("Group D: Trusted IP & Optional Shared Rate Limiting", () => {
+  it("prefers platform headers and falls back to last hop in x-forwarded-for (ignoring spoofed first hop)", () => {
+    const withVercel = new Headers({
+      "x-forwarded-for": "1.2.3.4, 5.6.7.8",
+      "x-vercel-forwarded-for": "203.0.113.9",
+    });
+    assert.equal(getTrustedClientIp(withVercel), "203.0.113.9");
+
+    const withSpoofedFirst = new Headers({
+      "x-forwarded-for": "9.9.9.9, 198.51.100.42",
+    });
+    assert.equal(getTrustedClientIp(withSpoofedFirst), "198.51.100.42");
+
+    const withRealIp = new Headers({
+      "x-real-ip": "198.51.100.77",
+      "x-forwarded-for": "9.9.9.9",
+    });
+    assert.equal(getTrustedClientIp(withRealIp), "198.51.100.77");
+  });
+
+  it("falls back to in-memory limiter when Upstash is not configured and enforces limit", async () => {
+    const ip = `198.51.100.${Math.floor(Math.random() * 200) + 1}`;
+    for (let i = 0; i < 5; i++) {
+      const limited = await checkRateLimit({
+        ip,
+        actionKey: "forms-test",
+        limit: 5,
+        windowMs: 60000,
+        upstashLimiter: null,
+      });
+      assert.equal(limited, false);
+    }
+    const sixth = await checkRateLimit({
+      ip,
+      actionKey: "forms-test",
+      limit: 5,
+      windowMs: 60000,
+      upstashLimiter: null,
+    });
+    assert.equal(sixth, true);
+  });
+
+  it("fails open when Upstash limiter throws an error", async () => {
+    const limited = await checkRateLimit({
+      ip: "203.0.113.55",
+      actionKey: "forms-fail-open",
+      limit: 5,
+      windowMs: 60000,
+      upstashLimiter: {
+        limit: async () => {
+          throw new Error("Redis timeout");
+        },
+      },
+    });
+    assert.equal(limited, false);
+  });
+});
+
+describe("Group E: Enquiry Email Notification Helper", () => {
+  it("formats Year-end offer and Contact form subjects/fields, escapes HTML, and strips subject CR/LF", () => {
+    const offerMail = buildEnquiryEmailContent({
+      source: "Year-end offer",
+      name: "Asha\r\nBcc: evil@attacker.com",
+      business: "Malabar <Crafts> & Co",
+      phone: "9539828694",
+      email: "asha@example.com",
+      requirement: "Year-End Offer: Website",
+      note: "<script>alert(1)</script>",
+      sourceLine: "[Source] utm_source=instagram",
+    });
+
+    assert.equal(offerMail.subject.includes("\r"), false);
+    assert.equal(offerMail.subject.includes("\n"), false);
+    assert.equal(offerMail.subject.length <= 120, true);
+    assert.equal(offerMail.subject.includes("(Year-end offer)"), true);
+    assert.equal(offerMail.replyTo, "asha@example.com");
+    assert.equal(offerMail.html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"), true);
+    assert.equal(offerMail.html.includes("Malabar &lt;Crafts&gt; &amp; Co"), true);
+    assert.equal(offerMail.text.includes("[Source] utm_source=instagram"), true);
+
+    const contactMail = buildEnquiryEmailContent({
+      source: "Contact form",
+      name: "Navaneeth",
+      email: "navaneeth@example.com",
+      requirement: "web-development (50k-100k)",
+      note: "Looking for a redesign.",
+    });
+    assert.equal(contactMail.subject, "New enquiry: Navaneeth (Contact form)");
+    assert.equal(contactMail.replyTo, "navaneeth@example.com");
+  });
+
+  it("never uses placeholder email as replyTo and includes WhatsApp link for phone-only enquiries", () => {
+    const phoneOnly = buildEnquiryEmailContent({
+      source: "Year-end offer",
+      name: "Ravi",
+      phone: "9539828694",
+      email: PLACEHOLDER_OFFER_EMAIL,
+      requirement: "Year-End Offer: Mobile app",
+    });
+
+    assert.equal(phoneOnly.replyTo, undefined);
+    assert.equal(phoneOnly.text.includes(PLACEHOLDER_OFFER_EMAIL), false);
+    assert.equal(phoneOnly.html.includes(PLACEHOLDER_OFFER_EMAIL), false);
+    assert.equal(phoneOnly.text.includes("Reply by phone or WhatsApp: 9539828694"), true);
+    assert.equal(phoneOnly.text.includes("https://wa.me/919539828694"), true);
+  });
+
+  it("skips sending silently when SMTP env vars are missing and never throws on transport failure", async () => {
+    const skipped = await notifyNewEnquiry(
+      {
+        source: "Year-end offer",
+        name: "Asha",
+        email: "asha@example.com",
+        requirement: "Website",
+      },
+      { env: {} }
+    );
+    assert.deepEqual(skipped, { sent: false, skipped: true });
+
+    const failed = await notifyNewEnquiry(
+      {
+        source: "Year-end offer",
+        name: "Asha",
+        email: "asha@example.com",
+        requirement: "Website",
+      },
+      {
+        env: { ENQUIRY_NOTIFY_FROM: "noreply@hexakode.in" },
+        transport: {
+          sendMail: async () => {
+            throw new Error("SMTP down");
+          },
+        },
+      }
+    );
+    assert.deepEqual(failed, { sent: false, error: true });
   });
 });

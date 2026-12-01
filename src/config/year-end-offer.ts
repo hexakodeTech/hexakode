@@ -1,4 +1,6 @@
 export const OFFER_ID = "year-end-2026" as const;
+export const OFFER_PLACEHOLDER_EMAIL = "year-end-offer@hexakode.in" as const;
+export const OFFER_BUDGET_MARKER = "year-end-offer" as const;
 
 export const OFFER_STARTS_AT = "2026-12-01T00:00:00+05:30" as const;
 export const OFFER_ENDS_AT = "2026-12-31T23:59:59+05:30" as const;

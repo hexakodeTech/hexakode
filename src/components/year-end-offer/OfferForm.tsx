@@ -12,6 +12,10 @@ import {
   trackOfferWhatsappClick,
 } from "@/lib/year-end-offer/analytics";
 import { WHATSAPP_URL } from "@/constants/contact";
+import {
+  captureAndLoadSessionUtm,
+  type UtmParams,
+} from "@/lib/year-end-offer/utm";
 
 const SERVICE_OPTIONS = ["Website", "Mobile app", "Both", "Not sure yet"] as const;
 type ServiceOption = (typeof SERVICE_OPTIONS)[number];
@@ -36,10 +40,18 @@ export default function OfferForm() {
   const [serverError, setServerError] = useState(false);
 
   const startedRef = useRef(false);
+  const utmRef = useRef<UtmParams>({});
   const nameInputRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const sentTitleRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    utmRef.current = captureAndLoadSessionUtm(
+      window.location.search,
+      window.sessionStorage
+    );
+  }, []);
 
   useEffect(() => {
     if (done) {
@@ -138,6 +150,13 @@ export default function OfferForm() {
     trackOfferFormSubmit(service);
     setBusy(true);
     try {
+      const currentUtm = captureAndLoadSessionUtm(
+        window.location.search,
+        window.sessionStorage
+      );
+      const activeUtm =
+        Object.keys(currentUtm).length > 0 ? currentUtm : utmRef.current;
+
       const result = await submitYearEndOfferAction({
         name: name.trim(),
         business: business.trim() || null,
@@ -145,6 +164,7 @@ export default function OfferForm() {
         email: trimmedEmail || null,
         service,
         note: note.trim() || null,
+        utm: activeUtm,
         botField,
       });
 
@@ -154,7 +174,10 @@ export default function OfferForm() {
         return;
       }
 
-      trackOfferLeadSuccess(service);
+      trackOfferLeadSuccess(service, {
+        utm_source: activeUtm.utm_source,
+        utm_campaign: activeUtm.utm_campaign,
+      });
       setDone(true);
     } catch {
       trackOfferFormError("submit");
@@ -174,6 +197,7 @@ export default function OfferForm() {
       <div
         role="status"
         aria-live="polite"
+        data-clarity-mask="true"
         className="flex flex-col gap-[14px] py-2"
       >
         <svg
@@ -228,7 +252,12 @@ export default function OfferForm() {
   const hasAnyFieldError = Boolean(errName || errPhone || errEmail);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-[18px]">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      data-clarity-mask="true"
+      className="flex flex-col gap-[18px]"
+    >
       <div aria-hidden="true" className="hidden">
         <label htmlFor="f-website-url">Website</label>
         <input
@@ -415,6 +444,7 @@ export default function OfferForm() {
       {serverError ? (
         <div
           role="alert"
+          data-clarity-mask="true"
           className="flex flex-col gap-3 rounded-[12px] bg-[#FDECEA] p-4 text-[14px] text-[#8C1D18]"
         >
           <p className="m-0 font-medium">
@@ -460,6 +490,17 @@ export default function OfferForm() {
       <p className="m-0 text-[14px] text-[#5B6B80]">
         Offer applies to eligible website and mobile app projects. Final pricing depends on
         scope. Domain, hosting and third-party services are listed separately in your quote.
+      </p>
+
+      <p className="m-0 text-[14px] text-[#5B6B80]">
+        We use your details only to reply to your enquiry. Read our{" "}
+        <Link
+          href="/privacy-policy"
+          className="text-[#0A74AD] underline underline-offset-4"
+        >
+          Privacy Policy
+        </Link>
+        .
       </p>
     </form>
   );

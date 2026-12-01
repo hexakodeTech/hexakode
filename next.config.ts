@@ -59,13 +59,18 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "fmgpntelhwanasrtvhoj.supabase.co",
+        pathname: "/storage/v1/object/public/blog-assets/**",
+      },
+      {
+        protocol: "https",
         hostname: supabaseHost,
         pathname: "/storage/v1/object/public/portfolio-assets/**",
       },
       {
         protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/**",
+        hostname: supabaseHost,
+        pathname: "/storage/v1/object/public/blog-assets/**",
       },
     ],
   },
@@ -103,6 +108,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/year-end-offer",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
       {
         source: "/:path*.(png|jpg|jpeg|gif|webp|avif|ico|svg)",
         headers: [

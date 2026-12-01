@@ -92,12 +92,17 @@ export function trackOfferFormSubmit(serviceInterest: string) {
   trackOfferGA("offer_form_submit", { service_interest: serviceInterest });
 }
 
-export function trackOfferLeadSuccess(serviceInterest: string) {
+export function trackOfferLeadSuccess(
+  serviceInterest: string,
+  utm?: { utm_source?: string; utm_campaign?: string }
+) {
   sendGAEvent("generate_lead", {
     form_name: "year_end_offer",
     source: "year-end-offer",
     service_interest: serviceInterest,
     offer_id: OFFER_ID,
+    ...(utm?.utm_source ? { utm_source: utm.utm_source } : {}),
+    ...(utm?.utm_campaign ? { utm_campaign: utm.utm_campaign } : {}),
   });
   if (typeof window !== "undefined" && typeof window.clarity === "function") {
     window.clarity("event", "lead");

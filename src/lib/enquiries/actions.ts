@@ -3,6 +3,7 @@
 import prisma from '@/lib/prisma';
 import { AdminEnquiry } from '@/types/admin';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
 import { verifyAdminAuth } from '@/lib/auth/utils';
 import {
   type EnquiryInput,
@@ -10,6 +11,28 @@ import {
   validateEnquiryInput,
   validateYearEndOfferInput,
 } from './validation';
+import {
+  OFFER_BUDGET_MARKER,
+  OFFER_PLACEHOLDER_EMAIL,
+} from '@/config/year-end-offer';
+import {
+  appendSourceLineToNote,
+  parseSourceLineFromNote,
+} from '@/lib/year-end-offer/utm';
+import { notifyNewEnquiry } from './notify';
+
+function scheduleEnquiryNotification(
+  input: Parameters<typeof notifyNewEnquiry>[0]
+) {
+  try {
+    after(async () => {
+      await notifyNewEnquiry(input);
+    });
+  } catch {
+    // Outside request context (e.g. unit tests); fire-and-forget without blocking
+    void notifyNewEnquiry(input);
+  }
+}
 
 export type { EnquiryInput, YearEndOfferInput };
 
@@ -147,6 +170,17 @@ export async function submitEnquiryAction(data: EnquiryInput | FormData) {
       // Revalidation may fail gracefully outside an active HTTP request context (e.g. testing)
     }
 
+    scheduleEnquiryNotification({
+      source: 'Contact form',
+      name: payload.name,
+      business: payload.company,
+      phone: payload.phone,
+      email: payload.email,
+      requirement: `${payload.service}${payload.budget ? ` (${payload.budget})` : ''}`,
+      note: payload.message,
+      createdAt: enquiry.createdAt,
+    });
+
     return { success: true };
   } catch (error: unknown) {
     console.error('Enquiry creation error:', error);
@@ -172,6 +206,7 @@ export async function getEnquiriesAction(): Promise<AdminEnquiry[]> {
       phone: e.phone || '',
       company: e.company || '',
       projectType: e.service || '',
+      budget: e.budget || '',
       couponCode: e.couponCode || '',
       referralCode: e.referralCode || e.couponCode || '',
       referredBy: e.referredBy || '',
@@ -333,17 +368,18 @@ export async function submitYearEndOfferAction(
   }
 
   const payload = parsed.data;
+  const enrichedMessage = appendSourceLineToNote(payload.note, payload.utm, 2000);
 
   try {
     const enquiry = await prisma.enquiry.create({
       data: {
         name: payload.name,
-        email: payload.email || 'year-end-offer@hexakode.in',
+        email: payload.email || OFFER_PLACEHOLDER_EMAIL,
         phone: payload.phone || null,
         company: payload.business || null,
         service: `Year-End Offer: ${payload.service}`,
-        budget: 'year-end-offer',
-        message: payload.note && payload.note.length > 0 ? payload.note : 'Year-end offer quote request',
+        budget: OFFER_BUDGET_MARKER,
+        message: enrichedMessage || 'Year-end offer quote request',
         status: 'NEW',
       },
     });
@@ -369,6 +405,19 @@ export async function submitYearEndOfferAction(
     } catch {
       // Revalidation may fail gracefully outside an active HTTP request context
     }
+
+    const parsedSource = parseSourceLineFromNote(enquiry.message);
+    scheduleEnquiryNotification({
+      source: 'Year-end offer',
+      name: payload.name,
+      business: payload.business,
+      phone: payload.phone,
+      email: payload.email,
+      requirement: `Year-End Offer: ${payload.service}`,
+      note: payload.note || null,
+      sourceLine: parsedSource.sourceLine,
+      createdAt: enquiry.createdAt,
+    });
 
     return { success: true };
   } catch (error: unknown) {
