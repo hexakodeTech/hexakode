@@ -118,6 +118,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/year-end-offer/",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+      {
         source: "/:path*.(png|jpg|jpeg|gif|webp|avif|ico|svg)",
         headers: [
           {

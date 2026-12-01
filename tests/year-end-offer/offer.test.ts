@@ -839,10 +839,20 @@ describe("Audit Fixes: Clarity Mask, Privacy Notice, Admin Placeholder & X-Robot
       "utf8"
     );
     assert.equal(nextConfig.includes('source: "/year-end-offer"'), true);
+    assert.equal(nextConfig.includes('source: "/year-end-offer/"'), true);
     assert.equal(nextConfig.includes('key: "X-Robots-Tag"'), true);
     assert.equal(nextConfig.includes('value: "noindex, nofollow"'), true);
     assert.equal(offerPage.includes("openGraph:"), true);
     assert.equal(offerPage.includes("robots: OFFER_ROBOTS"), true);
+
+    const builtHtmlPath = path.resolve(".next/server/app/year-end-offer.html");
+    if (fs.existsSync(builtHtmlPath)) {
+      const html = fs.readFileSync(builtHtmlPath, "utf8");
+      const robotsMetas = html.match(/<meta\s+name="robots"[^>]*>/gi) ?? [];
+      assert.equal(robotsMetas.length, 1);
+      assert.equal(robotsMetas[0].includes('content="noindex, nofollow"'), true);
+      assert.equal(html.includes("index, follow"), false);
+    }
   });
 });
 
