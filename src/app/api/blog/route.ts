@@ -3,25 +3,30 @@ import { revalidateTag, revalidatePath } from "next/cache";
 import { verifyAdminAuth } from "@/lib/auth/utils";
 import { getBlogs, createBlog } from "@/modules/blog/services/blog.service";
 import { createBlogSchema } from "@/modules/blog/validation/schemas";
+import { parseBlogListQuery } from "@/modules/blog/validation/query";
 import { BlogStatus, CreateBlogInput } from "@/modules/blog/types/blog";
 
 // GET /api/blog — list blogs
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const search = searchParams.get("search") || undefined;
-    const category = searchParams.get("category") || undefined;
-    const tag = searchParams.get("tag") || undefined;
-    const rawStatus = searchParams.get("status");
-    const status = (!rawStatus || rawStatus.toLowerCase() === "all") ? undefined : (rawStatus as BlogStatus);
-    const featured = searchParams.get("featured") === "true" ? true : undefined;
-    const sort = (searchParams.get("sort") as "newest" | "oldest") || "newest";
-    const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = parseInt(searchParams.get("limit") || "12", 10);
 
     // Public endpoint — filter to published only when no auth
     let authed = false;
     try { await verifyAdminAuth(); authed = true; } catch {}
+
+    const {
+      search,
+      category,
+      tag,
+      rawStatus,
+      featured,
+      sort,
+      page,
+      limit,
+    } = parseBlogListQuery(searchParams, authed);
+
+    const status = (!rawStatus || rawStatus.toLowerCase() === "all") ? undefined : (rawStatus as BlogStatus);
 
     const result = await getBlogs({
       search, category, tag,

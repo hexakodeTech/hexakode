@@ -6,14 +6,13 @@ import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 import SearchBox from "@/components/blog/SearchBox";
 import CategoryFilter from "@/components/blog/CategoryFilter";
-import FeaturedBlog from "@/components/blog/FeaturedBlog";
-import BlogGrid from "@/components/blog/BlogGrid";
+import BlogListingClient from "@/components/blog/BlogListingClient";
 import Breadcrumbs from "@/components/common/Breadcrumbs";
 import { getBlogs, getFeaturedBlog } from "@/modules/blog/services/blog.service";
 import { getAllCategories } from "@/modules/blog/services/category.service";
 import { BlogCategoryData, BlogListItem } from "@/modules/blog/types/blog";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 import { constructMetadata } from "@/lib/seo";
 
@@ -26,29 +25,13 @@ export const metadata: Metadata = constructMetadata({
   imageAlt: "HexaKode Blog — Engineering and Product Insights",
 });
 
-interface PageProps {
-  searchParams: Promise<{
-    search?: string;
-    category?: string;
-    tag?: string;
-    sort?: "newest" | "oldest";
-    page?: string;
-  }>;
-}
-
-export default async function BlogIndexPage(props: PageProps) {
-  const searchParams = await props.searchParams;
-  const search = searchParams.search || "";
-  const category = searchParams.category || "";
-  const tag = searchParams.tag || "";
-  const sort = (searchParams.sort as "newest" | "oldest") || "newest";
-  const page = parseInt(searchParams.page || "1", 10);
+export default async function BlogIndexPage() {
   const limit = 12;
 
   const [rawCategories, featuredPost, blogsData] = await Promise.all([
     getAllCategories().catch(() => []),
     getFeaturedBlog().catch(() => null),
-    getBlogs({ search, category, tag, sort, page, limit, status: "PUBLISHED" }).catch(() => ({ posts: [], total: 0 })),
+    getBlogs({ sort: "newest", page: 1, limit, status: "PUBLISHED" }).catch(() => ({ posts: [], total: 0 })),
   ]);
 
   // Adapt to CategoryFilter's expected shape
@@ -59,8 +42,6 @@ export default async function BlogIndexPage(props: PageProps) {
   }));
 
   const { posts, total } = blogsData;
-
-  const showFeatured = page === 1 && !search && !category && !tag && !!featuredPost;
 
   // Adapt posts to match BlogCard/Grid expected shape
   const adaptPost = (p: BlogListItem) => ({
@@ -79,9 +60,7 @@ export default async function BlogIndexPage(props: PageProps) {
   });
 
   const adaptedFeatured = featuredPost ? adaptPost(featuredPost) : null;
-  const displayPosts = showFeatured
-    ? posts.filter((p: BlogListItem) => p.id !== featuredPost!.id).map(adaptPost)
-    : posts.map(adaptPost);
+  const adaptedPosts = posts.map(adaptPost);
 
   return (
     <>
@@ -121,28 +100,22 @@ export default async function BlogIndexPage(props: PageProps) {
 
         <Section variant="white" spacing="large" className="pt-16 pb-24">
           <Container className="flex flex-col gap-16">
-            {showFeatured && adaptedFeatured && (
-              <div className="w-full">
-                <FeaturedBlog post={adaptedFeatured} />
-              </div>
-            )}
-            <div className="w-full">
-              <Suspense
-                fallback={
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {Array.from({ length: 6 }).map((_, idx) => (
-                      <div key={idx} className="h-96 bg-slate-100 rounded-2xl animate-pulse" />
-                    ))}
-                  </div>
-                }
-              >
-                <BlogGrid
-                  posts={displayPosts}
-                  total={showFeatured ? total - 1 : total}
-                  limit={limit}
-                />
-              </Suspense>
-            </div>
+            <Suspense
+              fallback={
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="h-96 bg-slate-100 rounded-2xl motion-safe:animate-pulse" />
+                  ))}
+                </div>
+              }
+            >
+              <BlogListingClient
+                initialFeatured={adaptedFeatured}
+                initialPosts={adaptedPosts}
+                initialTotal={total}
+                limit={limit}
+              />
+            </Suspense>
           </Container>
         </Section>
       </main>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import BlogLinkHint from "./BlogLinkHint";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -225,6 +226,7 @@ export default function MobileDrawer({ isOpen, onClose, pathname }: MobileDrawer
                   >
                     <BookOpen className="w-4.5 h-4.5 text-secondary/80 shrink-0" />
                     <span>Blog</span>
+                    <BlogLinkHint />
                   </Link>
 
                   {/* Company Accordion */}

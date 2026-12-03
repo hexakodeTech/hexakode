@@ -54,6 +54,25 @@ const blogInclude = {
   tags: { include: { tag: { select: { id: true, name: true, slug: true } } } },
 };
 
+const blogListSelect = {
+  id: true,
+  title: true,
+  slug: true,
+  excerpt: true,
+  featuredImage: true,
+  authorName: true,
+  authorAvatar: true,
+  status: true,
+  featured: true,
+  publishedAt: true,
+  readingTime: true,
+  views: true,
+  createdAt: true,
+  updatedAt: true,
+  contentUpdatedAt: true,
+  ...blogInclude,
+};
+
 /**
  * Fetch paginated, filtered list of blogs.
  */
@@ -67,6 +86,11 @@ export async function getBlogs({
   page = 1,
   limit = 12,
 }: GetBlogsParams = {}): Promise<GetBlogsResult> {
+  const safePage = Number.isInteger(page) ? Math.min(1000, Math.max(1, page)) : 1;
+  const safeLimit = Number.isInteger(limit) ? Math.min(100, Math.max(1, limit)) : 12;
+  const safeSort = sort === "oldest" ? "oldest" : "newest";
+  const safeSearch = search ? search.slice(0, 100) : undefined;
+
   const where: Prisma.BlogWhereInput = {};
 
   if (status) where.status = status;
@@ -78,10 +102,10 @@ export async function getBlogs({
   if (tag) {
     where.tags = { some: { tag: { slug: tag } } };
   }
-  if (search) {
+  if (safeSearch) {
     where.OR = [
-      { title: { contains: search, mode: "insensitive" } },
-      { excerpt: { contains: search, mode: "insensitive" } },
+      { title: { contains: safeSearch, mode: "insensitive" } },
+      { excerpt: { contains: safeSearch, mode: "insensitive" } },
     ];
   }
 
@@ -89,12 +113,12 @@ export async function getBlogs({
     const [posts, total] = await Promise.all([
       prisma.blog.findMany({
         where,
-        include: blogInclude,
-        orderBy: sort === "oldest"
+        select: blogListSelect,
+        orderBy: safeSort === "oldest"
           ? [{ publishedAt: "asc" }, { id: "asc" }]
           : [{ publishedAt: "desc" }, { id: "desc" }],
-        skip: (page - 1) * limit,
-        take: limit,
+        skip: (safePage - 1) * safeLimit,
+        take: safeLimit,
       }),
       prisma.blog.count({ where }),
     ]);
@@ -143,7 +167,7 @@ export async function getFeaturedBlog() {
   try {
     return await prisma.blog.findFirst({
       where: { status: BlogStatus.PUBLISHED, featured: true },
-      include: blogInclude,
+      select: blogListSelect,
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
     });
   } catch (error) {
@@ -163,7 +187,7 @@ export async function getRelatedBlogs(blogId: string, categoryId?: string | null
         status: BlogStatus.PUBLISHED,
         ...(categoryId ? { categoryId } : {}),
       },
-      include: blogInclude,
+      select: blogListSelect,
       orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
       take: limit,
     });
@@ -174,7 +198,7 @@ export async function getRelatedBlogs(blogId: string, categoryId?: string | null
           id: { notIn: [blogId, ...related.map((r) => r.id)] },
           status: BlogStatus.PUBLISHED,
         },
-        include: blogInclude,
+        select: blogListSelect,
         orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
         take: limit - related.length,
       });
