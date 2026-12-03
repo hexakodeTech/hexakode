@@ -320,7 +320,7 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
               src={dbProject.coverImage}
               alt={`${project.title} cover`}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
           </div>
           <Container className="relative z-10 w-full flex-1 flex flex-col justify-between pt-28 md:pt-32 lg:pt-40 pb-16 md:pb-24">
             {/* Top portion of Hero: Breadcrumbs & Back Button */}

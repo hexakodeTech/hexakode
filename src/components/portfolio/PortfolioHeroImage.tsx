@@ -25,7 +25,7 @@ export default function PortfolioHeroImage({ src, alt }: PortfolioHeroImageProps
       fetchPriority="high"
       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
       quality={75}
-      className="object-cover object-center"
+      className="object-cover object-center z-0"
       onError={() => setHasError(true)}
     />
   );
