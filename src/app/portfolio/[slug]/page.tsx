@@ -1,11 +1,11 @@
 import React from "react";
 import { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Calendar, User, Tag, Layers, Globe, ArrowRight, Wrench } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import ScrollIndicator from "@/components/portfolio/ScrollIndicator";
+import PortfolioHeroImage from "@/components/portfolio/PortfolioHeroImage";
 import Footer from "@/components/layout/Footer";
 import PortfolioCTA from "@/components/portfolio/PortfolioCTA";
 import Container from "@/components/ui/Container";
@@ -310,23 +310,17 @@ export default async function ProjectDetailPage(props: { params: Promise<{ slug:
       <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full bg-background overflow-x-hidden pt-0 outline-none">
         
         {/* Hero Section */}
-        <section 
+        <section
           id="hero-section"
-          className="relative w-full overflow-hidden flex flex-col min-h-viewport border-b border-outline-variant/10"
+          className="relative isolate w-full overflow-hidden flex flex-col min-h-viewport border-b border-outline-variant/10 bg-navy-dark"
         >
           {/* Optimized Next.js LCP Hero Image */}
-          <div className="absolute inset-0 -z-10 overflow-hidden">
-            <Image
-              src={project.image}
+          <div className="absolute inset-0 z-0 overflow-hidden bg-gradient-to-br from-slate-950 via-navy-dark to-slate-900">
+            <PortfolioHeroImage
+              src={dbProject.coverImage}
               alt={`${project.title} cover`}
-              fill
-              priority
-              fetchPriority="high"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1200px"
-              quality={60}
-              className="object-cover object-center"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
           </div>
           <Container className="relative z-10 w-full flex-1 flex flex-col justify-between pt-28 md:pt-32 lg:pt-40 pb-16 md:pb-24">
             {/* Top portion of Hero: Breadcrumbs & Back Button */}

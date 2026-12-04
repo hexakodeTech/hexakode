@@ -13,7 +13,7 @@ import {
 import { extractFaqEntries } from "@/modules/blog/utils/helpers";
 import { resolveAuthor } from "@/modules/blog/constants/authors";
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
