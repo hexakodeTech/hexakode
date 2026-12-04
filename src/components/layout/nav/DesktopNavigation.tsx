@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import BlogLinkHint from "./BlogLinkHint";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -318,6 +319,7 @@ export default function DesktopNavigation({ pathname }: DesktopNavigationProps) 
           )}
         >
           <span>Blog</span>
+          <BlogLinkHint className="absolute -right-2.5 top-1/2 -translate-y-1/2" />
           {isBlogActive && (
             <motion.span
               layoutId="nav-underline"
