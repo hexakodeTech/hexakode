@@ -6,8 +6,8 @@ import DataTable from "./DataTable";
 import { Eye, CheckSquare, Archive, X, Mail, Landmark, Trash2, Loader2, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { getEnquiriesAction, updateEnquiryStatusAction, deleteEnquiryAction } from "@/lib/enquiries/actions";
-import { OFFER_BUDGET_MARKER, OFFER_PLACEHOLDER_EMAIL } from "@/config/year-end-offer";
-import { parseSourceLineFromNote } from "@/lib/year-end-offer/utm";
+import { OFFER_BUDGET_MARKER, OFFER_PLACEHOLDER_EMAIL } from "@/lib/enquiries/constants";
+import { parseSourceLineFromNote } from "@/lib/enquiries/source";
 
 export default function EnquiryTable() {
   const [enquiries, setEnquiries] = useState<AdminEnquiry[]>([]);

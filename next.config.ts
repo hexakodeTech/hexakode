@@ -95,6 +95,16 @@ const nextConfig: NextConfig = {
         statusCode: 301,
       },
       {
+        source: "/year-end-offer",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
+        source: "/year-end-offer/",
+        destination: "/contact",
+        permanent: true,
+      },
+      {
         source: "/:path*",
         has: [
           {
@@ -109,24 +119,6 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      {
-        source: "/year-end-offer",
-        headers: [
-          {
-            key: "X-Robots-Tag",
-            value: "noindex, nofollow",
-          },
-        ],
-      },
-      {
-        source: "/year-end-offer/",
-        headers: [
-          {
-            key: "X-Robots-Tag",
-            value: "noindex, nofollow",
-          },
-        ],
-      },
       {
         source: "/:path*.(png|jpg|jpeg|gif|webp|avif|ico|svg)",
         headers: [

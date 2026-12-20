@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import DesktopNavigation from "./nav/DesktopNavigation";
 import MobileNavigation from "./nav/MobileNavigation";
-import YearEndPromoBanner from "../common/YearEndPromoBanner";
 import { cn } from "@/lib/utils";
 
 export default function Navbar() {
@@ -28,7 +27,6 @@ export default function Navbar() {
           : "bg-surface/70 border-outline-variant/10 backdrop-blur-sm"
       )}
     >
-      <YearEndPromoBanner />
       <div className="px-4 sm:px-6 md:px-margin-desktop max-w-container-max mx-auto">
         {/* Desktop Navigation System (>= 1024px) */}
         <DesktopNavigation pathname={pathname} />

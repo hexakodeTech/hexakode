@@ -40,9 +40,9 @@ export async function middleware(request: NextRequest) {
       }
     }
 
-    // 2. Contact form, Year-End Offer & Demo requests (Server Actions POST request with next-action header)
+    // 2. Contact form & Demo requests (Server Actions POST request with next-action header)
     const isNextAction = request.headers.has('next-action');
-    if (isNextAction && (pathname === '/contact' || pathname === '/year-end-offer' || pathname === '/' || pathname === '/careers')) {
+    if (isNextAction && (pathname === '/contact' || pathname === '/' || pathname === '/careers')) {
       if (await checkRateLimit({ ip, actionKey: 'forms', limit: 5, windowMs: 60000 })) {
         return NextResponse.json(
           { success: false, error: 'Too many form submissions. Please try again in a minute.' },

@@ -61,7 +61,6 @@ export const viewport: Viewport = {
 import { DemoModalProvider } from "@/components/common/DemoModal";
 import { Toaster } from "sonner";
 import AnalyticsProvider from "@/components/common/AnalyticsProvider";
-import YearEndOfferPromotion from "@/components/year-end-offer/YearEndOfferPromotion";
 import { getSitewideJsonLd, safeJsonLdStringify } from "@/lib/seo";
 
 export default function RootLayout({
@@ -97,7 +96,6 @@ export default function RootLayout({
         <DemoModalProvider>
           {children}
         </DemoModalProvider>
-        <YearEndOfferPromotion />
         <Toaster position="bottom-right" richColors />
         <AnalyticsProvider />
         {/*

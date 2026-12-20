@@ -7,18 +7,8 @@ import { after } from 'next/server';
 import { verifyAdminAuth } from '@/lib/auth/utils';
 import {
   type EnquiryInput,
-  type YearEndOfferInput,
   validateEnquiryInput,
-  validateYearEndOfferInput,
 } from './validation';
-import {
-  OFFER_BUDGET_MARKER,
-  OFFER_PLACEHOLDER_EMAIL,
-} from '@/config/year-end-offer';
-import {
-  appendSourceLineToNote,
-  parseSourceLineFromNote,
-} from '@/lib/year-end-offer/utm';
 import { notifyNewEnquiry } from './notify';
 
 function scheduleEnquiryNotification(
@@ -34,7 +24,7 @@ function scheduleEnquiryNotification(
   }
 }
 
-export type { EnquiryInput, YearEndOfferInput };
+export type { EnquiryInput };
 
 /**
  * Submits a new contact form enquiry, writes it to the database,
@@ -344,87 +334,6 @@ export async function getDashboardEnquiryStatsAction() {
       total: 0,
       unread: 0,
       recent: [],
-    };
-  }
-}
-
-/**
- * Submits a Year-End Offer quote request, writes it to the enquiries table,
- * and records an ENQUIRY_CREATED audit log.
- */
-export async function submitYearEndOfferAction(
-  data: YearEndOfferInput
-): Promise<{ success: boolean; error?: string }> {
-  if (data.botField && data.botField.trim().length > 0) {
-    return { success: true };
-  }
-
-  const parsed = validateYearEndOfferInput(data);
-  if (!parsed.success) {
-    return {
-      success: false,
-      error: parsed.error.issues[0]?.message || 'Please check your details and try again.',
-    };
-  }
-
-  const payload = parsed.data;
-  const enrichedMessage = appendSourceLineToNote(payload.note, payload.utm, 2000);
-
-  try {
-    const enquiry = await prisma.enquiry.create({
-      data: {
-        name: payload.name,
-        email: payload.email || OFFER_PLACEHOLDER_EMAIL,
-        phone: payload.phone || null,
-        company: payload.business || null,
-        service: `Year-End Offer: ${payload.service}`,
-        budget: OFFER_BUDGET_MARKER,
-        message: enrichedMessage || 'Year-end offer quote request',
-        status: 'NEW',
-      },
-    });
-
-    const systemUser = await prisma.user.findFirst({
-      where: { status: 'ACTIVE' },
-    });
-
-    if (systemUser) {
-      await prisma.auditLog.create({
-        data: {
-          userId: systemUser.id,
-          action: 'ENQUIRY_CREATED',
-          entityType: 'Enquiry',
-          entityId: enquiry.id,
-        },
-      });
-    }
-
-    try {
-      revalidatePath('/admin/dashboard');
-      revalidatePath('/admin/enquiries');
-    } catch {
-      // Revalidation may fail gracefully outside an active HTTP request context
-    }
-
-    const parsedSource = parseSourceLineFromNote(enquiry.message);
-    scheduleEnquiryNotification({
-      source: 'Year-end offer',
-      name: payload.name,
-      business: payload.business,
-      phone: payload.phone,
-      email: payload.email,
-      requirement: `Year-End Offer: ${payload.service}`,
-      note: payload.note || null,
-      sourceLine: parsedSource.sourceLine,
-      createdAt: enquiry.createdAt,
-    });
-
-    return { success: true };
-  } catch (error: unknown) {
-    console.error('Year-end offer enquiry error:', error);
-    return {
-      success: false,
-      error: 'Could not send your request right now. Please try again or message us on WhatsApp.',
     };
   }
 }
