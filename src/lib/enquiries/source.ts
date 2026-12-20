@@ -1,7 +1,7 @@
 // Kept after removing the December 2026 year-end offer so historical
 // enquiries' appended "[Source] ..." line remains readable as a chip
 // in the admin panel.
-export const UTM_KEYS = [
+const UTM_KEYS = [
   "utm_source",
   "utm_medium",
   "utm_campaign",
@@ -9,15 +9,15 @@ export const UTM_KEYS = [
   "utm_term",
 ] as const;
 
-export type UtmKey = (typeof UTM_KEYS)[number];
-export type UtmParams = Partial<Record<UtmKey, string>>;
+type UtmKey = (typeof UTM_KEYS)[number];
+type UtmParams = Partial<Record<UtmKey, string>>;
 
 const UTM_MAX_LEN = 64;
 
 /**
  * Sanitizes a single UTM value: letters, numbers, -, _, ., +, and spaces only; max 64 chars.
  */
-export function sanitizeUtmValue(raw: unknown): string {
+function sanitizeUtmValue(raw: unknown): string {
   if (typeof raw !== "string") return "";
   return raw
     .replace(/[^a-zA-Z0-9\-_.+ ]/g, "")

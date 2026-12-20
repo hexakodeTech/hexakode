@@ -5,7 +5,7 @@ export const DEFAULT_NOTIFY_TO = "contact@hexakode.in";
 export const ADMIN_ENQUIRIES_URL = "https://hexakode.in/admin/enquiries";
 
 export interface EnquiryNotificationInput {
-  source: "Year-end offer" | "Contact form";
+  source: "Contact form";
   name: string;
   business?: string | null;
   phone?: string | null;
