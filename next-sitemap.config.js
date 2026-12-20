@@ -91,8 +91,6 @@ module.exports = {
     "/api/*",
     "/services/web-engineering",
     "/services/web-engineering/*",
-    "/year-end-offer",
-    "/year-end-offer/*",
     "/_not-found",
     "/404",
   ],
@@ -105,8 +103,7 @@ module.exports = {
       cleanPath.startsWith("/api") ||
       cleanPath.startsWith("/studio") ||
       cleanPath.startsWith("/_") ||
-      cleanPath.startsWith("/services/web-engineering") ||
-      cleanPath.startsWith("/year-end-offer")
+      cleanPath.startsWith("/services/web-engineering")
     ) {
       return null;
     }

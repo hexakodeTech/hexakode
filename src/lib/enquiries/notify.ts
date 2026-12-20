@@ -1,11 +1,11 @@
 import nodemailer from "nodemailer";
+import { OFFER_PLACEHOLDER_EMAIL } from "./constants.ts";
 
 export const DEFAULT_NOTIFY_TO = "contact@hexakode.in";
-export const PLACEHOLDER_OFFER_EMAIL = "year-end-offer@hexakode.in";
 export const ADMIN_ENQUIRIES_URL = "https://hexakode.in/admin/enquiries";
 
 export interface EnquiryNotificationInput {
-  source: "Year-end offer" | "Contact form";
+  source: "Contact form";
   name: string;
   business?: string | null;
   phone?: string | null;
@@ -96,7 +96,7 @@ export function buildEnquiryEmailContent(input: EnquiryNotificationInput) {
 
   const rawEmail = input.email?.trim() || "";
   const realEmail =
-    rawEmail && rawEmail.toLowerCase() !== PLACEHOLDER_OFFER_EMAIL ? rawEmail : null;
+    rawEmail && rawEmail.toLowerCase() !== OFFER_PLACEHOLDER_EMAIL ? rawEmail : null;
 
   const phone = input.phone?.trim() || null;
   const waLink = phone ? buildWhatsAppLink(phone) : null;
