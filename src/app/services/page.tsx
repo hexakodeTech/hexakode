@@ -13,7 +13,7 @@ const CTASection = dynamic(() => import("@/components/services/CTASection"));
 import { constructMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Services | HexaKode Engineering",
+  title: "Services | HexaKode",
   description:
     "Explore HexaKode's engineering services: custom web applications, mobile apps, UI/UX design, and digital marketing built to scale your business.",
   path: "/services",

@@ -24,15 +24,14 @@ export default function HeroSection() {
             ENGINEERED EXCELLENCE
           </span>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-navy-dark leading-[1.08] mb-6">
-            Build Digital Products{" "}
+            Web and Mobile App Development{" "}
             <span className="text-primary relative inline-block">
-              That
+              in Kerala
               <span className="absolute -bottom-1 left-0 w-full h-[3px] bg-gradient-to-r from-secondary to-cyan-400 rounded-full" />
-            </span>{" "}
-            Drive Business Growth
+            </span>
           </h1>
           <p className="text-slate-500 text-base sm:text-lg md:text-xl leading-relaxed mb-10 font-normal">
-            Custom software, web applications, mobile apps, and digital experiences built to help businesses scale with technical precision and market-leading innovation.
+            Code that powers growth. HexaKode builds websites, mobile apps and custom software for businesses in Palakkad, Malappuram, Thrissur and across Kerala.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
             <PrimaryButton href="/contact#contact-form" variant="dark" showArrow className="btn-gradient-hover">

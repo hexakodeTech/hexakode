@@ -351,7 +351,7 @@ export default function ContactForm({ isDark = false }: { isDark?: boolean }) {
                 <FormInput
                   label="Company Name"
                   id="company"
-                  placeholder="HexaKode Engineering"
+                  placeholder="HexaKode"
                   required={false}
                   autoComplete="organization"
                   error={errors.company?.message}

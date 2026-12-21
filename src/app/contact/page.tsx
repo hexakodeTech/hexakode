@@ -8,38 +8,27 @@ import FAQSection from "../../components/contact/FAQSection";
 import GoogleReviewCTA from "../../components/common/GoogleReviewCTA";
 import { FAQ_ITEMS } from "../../constants/contact";
 
-import { constructMetadata, constructFaqPageJsonLd, safeJsonLdStringify, GOOGLE_BUSINESS_PROFILE_URL } from "@/lib/seo";
+import { constructMetadata, constructFaqPageJsonLd, safeJsonLdStringify } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Contact Us | HexaKode Engineering",
+  title: "Contact Us | HexaKode",
   description:
     "Ready to engineer excellence? Contact HexaKode to scope your project, hire a dedicated development team, or schedule a free consultation.",
   path: "/contact",
   image: "/og-image.png",
-  imageAlt: "Contact HexaKode Engineering",
+  imageAlt: "Contact HexaKode",
 });
 
 const contactJsonLd = {
   "@context": "https://schema.org",
   "@type": "ContactPage",
-  name: "Contact Us | HexaKode Engineering",
+  name: "Contact Us | HexaKode",
   url: "https://hexakode.in/contact",
   description:
     "Ready to engineer excellence? Contact HexaKode to scope your project, hire a dedicated development team, or schedule a free consultation.",
   mainEntity: {
-    "@type": "Organization",
     "@id": "https://hexakode.in/#organization",
-    name: "HexaKode",
-    url: "https://hexakode.in",
-    telephone: "+91 95398 28694",
-    email: "contact@hexakode.in",
-    address: {
-      "@type": "PostalAddress",
-      addressRegion: "Kerala",
-      addressCountry: "IN",
-    },
-    sameAs: [GOOGLE_BUSINESS_PROFILE_URL],
   },
 };
 

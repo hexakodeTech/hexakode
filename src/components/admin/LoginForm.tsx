@@ -311,7 +311,7 @@ export default function LoginForm() {
         {/* Footer Meta */}
         <footer className="mt-10 text-center">
           <p className="font-label-mono text-[10px] text-on-surface-variant/40 tracking-wider">
-            © 2026 HexaKode Engineering. All rights reserved.
+            © 2026 HexaKode. All rights reserved.
           </p>
           <div className="mt-4 flex justify-center gap-5">
             <a

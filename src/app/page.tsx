@@ -20,12 +20,12 @@ const GoogleReviewCTA = dynamic(() => import("@/components/common/GoogleReviewCT
 import { constructMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Web and Mobile App Development, Palakkad, Kerala | HexaKode",
+  title: "Web and Mobile App Development Company in Kerala | HexaKode",
   description:
-    "HexaKode builds websites and mobile apps for businesses in Palakkad, Kerala, with UI/UX design and digital marketing services.",
+    "HexaKode builds websites, mobile apps and custom software for businesses across Kerala. Based in Palakkad. Get a customised quote for your project.",
   path: "/",
   image: "/og-image.png",
-  imageAlt: "HexaKode — Web and Mobile App Development in Palakkad, Kerala",
+  imageAlt: "HexaKode — Web and Mobile App Development Company in Kerala",
 });
 
 export const revalidate = 3600;
