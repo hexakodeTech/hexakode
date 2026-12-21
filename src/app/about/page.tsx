@@ -19,12 +19,12 @@ import { FOUNDERS } from "@/constants/about";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = constructMetadata({
-  title: "About Us | HexaKode Engineering",
+  title: "About Us | HexaKode",
   description:
     "We bridge the gap between complex engineering challenges and elegant digital solutions, delivering scalable excellence for global enterprises.",
   path: "/about",
   image: "/og-image.png",
-  imageAlt: "About HexaKode Engineering",
+  imageAlt: "About HexaKode",
 });
 
 export default function AboutPage() {

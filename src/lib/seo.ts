@@ -138,6 +138,16 @@ export function constructMetadata({
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 
+const SITE_DESCRIPTION =
+  "HexaKode builds websites, mobile apps and custom software for businesses across Kerala. Based in Palakkad. Get a customised quote for your project.";
+
+const POSTAL_ADDRESS = {
+  "@type": "PostalAddress",
+  addressLocality: "Palakkad",
+  addressRegion: "Kerala",
+  addressCountry: "IN",
+};
+
 /**
  * Safely serialize JSON-LD structured data escaping angle brackets to prevent XSS.
  */
@@ -146,8 +156,9 @@ export function safeJsonLdStringify(data: unknown): string {
 }
 
 /**
- * Authoritative sitewide JSON-LD describing HexaKode as an Organization
- * and ProfessionalService, plus the primary WebSite entity.
+ * Authoritative sitewide JSON-LD describing HexaKode as a combined
+ * Organization and ProfessionalService (remote-first service-area business),
+ * plus the primary WebSite entity.
  */
 export function getSitewideJsonLd() {
   return {
@@ -157,21 +168,45 @@ export function getSitewideJsonLd() {
         "@type": ["Organization", "ProfessionalService"],
         "@id": ORGANIZATION_ID,
         name: "HexaKode",
-        alternateName: "HexaKode Engineering",
         url: SITE_URL,
         logo: `${SITE_URL}/logo.png`,
         image: `${SITE_URL}/og-image.png`,
-        description:
-          "HexaKode is a premier software engineering company and professional services provider specializing in custom web applications, mobile apps, UI/UX design, and digital marketing.",
-        slogan: "Code That Powers Growth",
-        telephone: "+91 95398 28694",
+        description: SITE_DESCRIPTION,
+        slogan: "Code that powers growth",
         email: "contact@hexakode.in",
-        address: {
-          "@type": "PostalAddress",
-          addressRegion: "Kerala",
-          addressCountry: "IN",
-        },
+        telephone: "+919539828694",
+        foundingDate: "2026-05",
+        address: POSTAL_ADDRESS,
+        sameAs: [
+          "https://in.linkedin.com/company/hexakodeteh",
+          "https://www.instagram.com/hexakode_tech/",
+          "https://www.facebook.com/profile.php?id=61589246312714",
+          "https://x.com/HexaKode98190",
+          "https://github.com/hexakode",
+        ],
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            telephone: "+919539828694",
+            contactType: "customer service",
+            email: "contact@hexakode.in",
+            areaServed: "IN",
+            availableLanguage: ["en", "ml"],
+          },
+        ],
         areaServed: [
+          {
+            "@type": "AdministrativeArea",
+            name: "Palakkad",
+          },
+          {
+            "@type": "AdministrativeArea",
+            name: "Malappuram",
+          },
+          {
+            "@type": "AdministrativeArea",
+            name: "Thrissur",
+          },
           {
             "@type": "State",
             name: "Kerala",
@@ -182,23 +217,12 @@ export function getSitewideJsonLd() {
             name: "India",
           },
         ],
-        sameAs: [
-          GOOGLE_BUSINESS_PROFILE_URL,
-          "https://in.linkedin.com/company/hexakodeteh",
-          "https://www.instagram.com/hexakode_tech/",
-          "https://www.facebook.com/profile.php?id=61589246312714",
-          "https://x.com/HexaKode98190",
-          "https://github.com/hexakode",
-        ],
-        contactPoint: [
-          {
-            "@type": "ContactPoint",
-            telephone: "+91 95398 28694",
-            contactType: "customer service",
-            email: "contact@hexakode.in",
-            areaServed: ["IN", "Worldwide"],
-            availableLanguage: ["en", "ml"],
-          },
+        serviceType: [
+          "Web Development",
+          "Mobile App Development",
+          "UI/UX Design",
+          "Digital Marketing",
+          "Custom Software",
         ],
       },
       {
@@ -206,9 +230,7 @@ export function getSitewideJsonLd() {
         "@id": WEBSITE_ID,
         url: SITE_URL,
         name: "HexaKode",
-        alternateName: "HexaKode Engineering",
-        description:
-          "Custom software, web applications, mobile apps, and digital experiences built to help businesses scale with technical precision and market-leading innovation.",
+        description: SITE_DESCRIPTION,
         publisher: {
           "@id": ORGANIZATION_ID,
         },
@@ -509,7 +531,7 @@ export function constructAboutPageJsonLd({
         "@type": "AboutPage",
         "@id": `${SITE_URL}/about#webpage`,
         url: `${SITE_URL}/about`,
-        name: "About Us | HexaKode Engineering",
+        name: "About Us | HexaKode",
         description:
           "Learn about HexaKode: our founders, remote engineering team, and our commitment to high-standard web and mobile development based in Kerala, India.",
         isPartOf: {

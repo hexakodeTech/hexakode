@@ -183,7 +183,7 @@ export default function DemoModalContent({
                       <FormInput
                         label="Company Name"
                         id="demo-company"
-                        placeholder="HexaKode Engineering"
+                        placeholder="HexaKode"
                         error={errors.company?.message}
                         {...register("company")}
                         disabled={isLoading}

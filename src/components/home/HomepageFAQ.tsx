@@ -13,93 +13,101 @@ import { constructFaqPageJsonLd, safeJsonLdStringify } from "@/lib/seo";
 const FAQ_ITEMS = [
   {
     question: "What services does HexaKode provide?",
-    answerText: "We design and develop custom websites, high-performance mobile applications, business management systems, enterprise software, custom UI/UX solutions, and cloud-based digital products tailored to your business needs.",
+    answerText: "HexaKode provides web development, mobile app development, UI/UX design, digital marketing, business management systems, enterprise software, and cloud-based digital products. Each solution is tailored to your business needs.",
     answer: (
       <span>
-        We design and develop custom{" "}
+        HexaKode provides{" "}
         <Link href="/services/web-development" className="text-secondary font-semibold hover:underline" prefetch={true}>
-          websites
+          web development
         </Link>
-        , high-performance{" "}
+        ,{" "}
         <Link href="/services/mobile-app-development" className="text-secondary font-semibold hover:underline" prefetch={true}>
-          mobile applications
+          mobile app development
         </Link>
-        , business management systems, enterprise software, custom{" "}
+        ,{" "}
         <Link href="/services/ui-ux-design" className="text-secondary font-semibold hover:underline" prefetch={true}>
-          UI/UX solutions
+          UI/UX design
         </Link>
-        , and cloud-based digital products tailored to your business needs.
+        ,{" "}
+        <Link href="/services/digital-marketing" className="text-secondary font-semibold hover:underline" prefetch={true}>
+          digital marketing
+        </Link>
+        , business management systems, enterprise software, and cloud-based digital products. Each solution is tailored to your business needs.
       </span>
     ),
   },
   {
     question: "How long does it take to complete a project?",
-    answerText: "Project timelines depend on complexity. Small business websites are typically completed within 2–4 weeks, while larger web applications and mobile apps may take several weeks to a few months.",
+    answerText: "Small business websites are typically completed within 2–4 weeks, while larger web applications and mobile apps may take several weeks to a few months. Exact project timelines depend on complexity.",
     answer: (
       <span>
-        Project timelines depend on complexity. Small business websites are typically completed within 2–4 weeks, while larger web applications and mobile apps may take several weeks to a few months.
+        Small business websites are typically completed within 2–4 weeks, while larger web applications and mobile apps may take several weeks to a few months. Exact project timelines depend on complexity.
       </span>
     ),
   },
   {
     question: "Do you develop mobile applications for Android and iOS?",
-    answerText: "Yes. We build high-performance cross-platform mobile applications using Flutter, enabling a single codebase for both Android and iOS while maintaining a native-like experience.",
+    answerText: "Yes, HexaKode builds cross-platform mobile applications for both Android and iOS using Flutter. A single codebase delivers a native-like experience on both platforms.",
     answer: (
       <span>
-        Yes. We build high-performance cross-platform{" "}
+        Yes, HexaKode builds cross-platform{" "}
         <Link href="/services/mobile-app-development" className="text-secondary font-semibold hover:underline" prefetch={true}>
           mobile applications
         </Link>{" "}
-        using Flutter, enabling a single codebase for both Android and iOS while maintaining a native-like experience.
+        for both Android and iOS using Flutter. A single codebase delivers a native-like experience on both platforms.
       </span>
     ),
   },
   {
     question: "Can you redesign or improve my existing website?",
-    answerText: "Absolutely. We modernize outdated websites with improved design, better performance, enhanced security, and SEO best practices while preserving your existing business content where possible.",
+    answerText: "Yes, HexaKode modernizes outdated websites with improved design, better performance, enhanced security, and SEO best practices. Existing business content is preserved where possible.",
     answer: (
       <span>
-        Absolutely. We modernize outdated websites with improved design, better performance, enhanced security, and SEO best practices while preserving your existing business content where possible.
+        Yes, HexaKode modernizes outdated websites with improved design, better performance, enhanced security, and SEO best practices. Existing business content is preserved where possible.
       </span>
     ),
   },
   {
     question: "Will my website be SEO-friendly?",
-    answerText: "Yes. Every website we develop follows modern technical SEO practices, including semantic HTML, structured metadata, optimized performance, responsive design, and clean URLs to improve search visibility.",
+    answerText: "Yes, every website HexaKode develops follows modern technical SEO practices to improve search visibility. This includes semantic HTML, structured metadata, optimized performance, responsive design, and clean URLs.",
     answer: (
       <span>
-        Yes. Every{" "}
+        Yes, every{" "}
         <Link href="/services/web-development" className="text-secondary font-semibold hover:underline" prefetch={true}>
-          website we develop
+          website HexaKode develops
         </Link>{" "}
-        follows modern technical SEO practices, including semantic HTML, structured metadata, optimized performance, responsive design, and clean URLs to improve search visibility.
+        follows modern technical SEO practices to improve search visibility. This includes semantic HTML, structured metadata, optimized performance, responsive design, and clean URLs.
       </span>
     ),
   },
   {
     question: "Do you provide ongoing maintenance and support?",
-    answerText: "Yes. We offer post-launch maintenance, security updates, performance monitoring, bug fixes, and feature enhancements to keep your digital products running smoothly.",
+    answerText: "Yes, HexaKode provides post-launch maintenance and support to keep digital products running smoothly. This covers security updates, performance monitoring, bug fixes, and feature enhancements.",
     answer: (
       <span>
-        Yes. We offer post-launch maintenance, security updates, performance monitoring, bug fixes, and feature enhancements to keep your digital products running smoothly.
+        Yes, HexaKode provides post-launch maintenance and support to keep digital products running smoothly. This covers security updates, performance monitoring, bug fixes, and feature enhancements.
       </span>
     ),
   },
   {
     question: "How much does a website or mobile app cost?",
-    answerText: "Every project is unique. Pricing depends on the scope, features, and business requirements. Contact us for a free consultation and a customized quotation.",
+    answerText: "Project pricing depends on scope, features, and business requirements, so every quotation is customized after a free consultation. For a breakdown of what drives website pricing locally, read our guide on how much a business website costs in Kerala.",
     answer: (
       <span>
-        Every project is unique. Pricing depends on the scope, features, and business requirements. Contact us for a free consultation and a customized quotation.
+        Project pricing depends on scope, features, and business requirements, so every quotation is customized after a free consultation. For a breakdown of what drives website pricing locally, read our guide on{" "}
+        <Link href="/blog/how-much-does-a-business-website-cost-in-kerala" className="text-secondary font-semibold hover:underline" prefetch={true}>
+          how much a business website costs in Kerala
+        </Link>
+        .
       </span>
     ),
   },
   {
     question: "How do I get started with HexaKode?",
-    answerText: "Simply book a free consultation or contact us through our website. We'll discuss your goals, understand your requirements, and recommend the best solution for your business.",
+    answerText: "Book a free consultation or contact HexaKode through the website — the team typically responds within 24 business hours. We will discuss your goals, review your requirements, and recommend the best solution for your business.",
     answer: (
       <span>
-        Simply book a free consultation or contact us through our website. We&apos;ll discuss your goals, understand your requirements, and recommend the best solution for your business.
+        Book a free consultation or contact HexaKode through the website — the team typically responds within 24 business hours. We will discuss your goals, review your requirements, and recommend the best solution for your business.
       </span>
     ),
   },

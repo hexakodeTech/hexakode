@@ -9,7 +9,7 @@ export const revalidate = 60;
 import { constructMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = constructMetadata({
-  title: "Portfolio | HexaKode Engineering",
+  title: "Portfolio | HexaKode",
   description:
     "Explore HexaKode's portfolio of enterprise software, high-performance web apps, intuitive mobile products, and custom UI/UX engineering case studies.",
   path: "/portfolio",
