@@ -284,8 +284,6 @@ export default function ServiceLandingPageTemplate({
                     Trusted Technology Partner
                   </p>
                   <div className="flex gap-4 text-sm font-bold text-navy-dark/70 items-center">
-                    <span>⚡ ISO compliant standards</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
                     <span>🤝 100% transparent delivery</span>
                   </div>
                 </div>

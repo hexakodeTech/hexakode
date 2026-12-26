@@ -296,6 +296,35 @@ describe("SEO / GEO / AEO Phase 1 — Home Page Structured Data & Metadata", () 
     }
   });
 
+  it("contains no 'ISO compliant' or 'ISO certified' claim in any built page HTML", () => {
+    const htmlFiles = collectBuiltHtmlFiles(APP_BUILD_DIR);
+    assert.ok(htmlFiles.length > 0, "No built HTML files found under .next/server/app");
+    const offenders: string[] = [];
+    for (const file of htmlFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      if (/iso\s+(compliant|certified)/i.test(content)) {
+        offenders.push(path.relative(process.cwd(), file));
+      }
+    }
+    assert.deepEqual(offenders, [], `Found ISO claim in built HTML: ${offenders.join(", ")}`);
+  });
+
+  it("contains no fabricated mock portfolio clients or HIPAA claim in any built page HTML", () => {
+    const htmlFiles = collectBuiltHtmlFiles(APP_BUILD_DIR);
+    assert.ok(htmlFiles.length > 0, "No built HTML files found under .next/server/app");
+    const forbidden = ["NovaPay", "VitaSync", "Timberlane", "LearnPath", "Ember & Oak", "HIPAA"];
+    const offenders: string[] = [];
+    for (const file of htmlFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      for (const term of forbidden) {
+        if (content.includes(term)) {
+          offenders.push(`${path.relative(process.cwd(), file)}: ${term}`);
+        }
+      }
+    }
+    assert.deepEqual(offenders, [], `Found fabricated mock claim in built HTML: ${offenders.join(", ")}`);
+  });
+
   it("renders exactly one <h1> on the home page", () => {
     const html = readHomeHtml();
     const h1Matches = html.match(/<h1[\s>]/gi) ?? [];
